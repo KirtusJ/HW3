@@ -102,26 +102,34 @@ smooth ribbon-b 750 919 302
  key 600 0 0 -24 997 990 1000
  key 834 0 0 14 1010 1020 1000
  key 1000 0 0 20 1000 1030 1000
-smooth camera 12000 1150 250
+# The world stays put. The viewer controls any magnification.
+slide camera 12000 0 0 0 0
+# Hold formation in the sky above the bill. The hinges are in each
+# bird's own space, with opposite-handed parents for the port wings.
+smooth terns 12000 1490 130
  key 0 0 0 0 1000 1000 1000
- key 167 0 0 0 1000 1000 1000
- key 230 0 8 0 1040 1040 1000
- key 315 -55 83 0 1360 1360 1000
- key 385 -155 185 0 1770 1770 1000
- key 442 -225 222 0 1930 1930 1000
- key 510 -230 228 0 1950 1950 1000
- key 555 -228 224 0 1940 1940 1000
- key 647 -134 136 0 1570 1570 1000
- key 732 -14 18 0 1070 1070 1000
- key 790 0 0 0 1000 1000 1000
+ key 235 -64 -11 -38 980 980 1000
+ key 460 -23 -28 0 954 954 1000
+ key 765 126 4 32 1025 1025 1000
  key 1000 0 0 0 1000 1000 1000
-smooth terns 12000 1500 155
- key 0 0 0 0 1000 1000 1000
- key 310 -112 -50 -34 920 920 1000
- key 410 -175 -72 0 850 850 0
- key 625 500 30 0 1000 1000 0
- key 660 420 12 0 1000 1000 1000
- key 1000 0 0 0 1000 1000 1000
+smooth lead 800 0 0
+ key 0 0 0 -196 1000 1000 1000
+ key 378 0 0 348 1000 1000 1000
+ key 740 0 0 24 1000 1000 1000
+ key 1000 0 0 -196 1000 1000 1000
+follow lead-port lead
+smooth second 750 0 0
+ key 0 0 0 316 1000 1000 1000
+ key 465 0 0 -207 1000 1000 1000
+ key 880 0 0 365 1000 1000 1000
+ key 1000 0 0 316 1000 1000 1000
+follow second-port second
+smooth third 600 0 0
+ key 0 0 0 42 1000 1000 1000
+ key 215 0 0 -236 1000 1000 1000
+ key 651 0 0 312 1000 1000 1000
+ key 1000 0 0 42 1000 1000 1000
+follow third-port third
 smooth sea-gleam 1500 0 0
  key 0 0 0 0 1000 1000 300
  key 350 -20 2 0 1000 1000 1000
@@ -131,7 +139,24 @@ smooth sea-gleam 1500 0 0
 # Ground, foreshore and distant headland have different apparent speeds.
 slide cape-scroll 12000 0 0 -1920 0
 slide palm-scroll 6000 0 0 -1920 0
-slide ripples 4000 0 0 -1920 0
+slide ripples 2400 0 0 -1152 0
+slide regatta 6000 0 0 -1920 0
+# Heel around the waterline, independently of the advancing water.
+smooth racer 3000 0 0
+ key 0 0 1 -25 1000 1000 1000
+ key 500 0 -2 33 1000 1000 1000
+ key 1000 0 1 -25 1000 1000 1000
+follow racer-next racer
+smooth dinghy 2400 0 0
+ key 0 0 -2 38 1000 1000 1000
+ key 500 0 1 -30 1000 1000 1000
+ key 1000 0 -2 38 1000 1000 1000
+follow dinghy-next dinghy
+smooth tender 2000 0 0
+ key 0 0 0 -23 1000 1000 1000
+ key 500 0 -1 41 1000 1000 1000
+ key 1000 0 0 -23 1000 1000 1000
+follow tender-next tender
 dash chain 1000 0 0 -402
 turn rear-cog 500 596 790 3600
 follow pinch steering-wing

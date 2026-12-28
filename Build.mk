@@ -2,8 +2,8 @@
 .DELETE_ON_ERROR:
 .PHONY: film
 film: index.html
-S := $(WH_ROOT)/src
-RUN = "$(H)" run
+S := $${WH_ROOT}/src
+RUN = "$${H}" run
 %.part:
 	$(RUN) "$(S)/$*.hn" --output $@
 motion.wasm:
@@ -22,3 +22,13 @@ player.css:
 	$(RUN) "$(S)/Player.hn" --output $@
 index.html: stage.svg motion.css player.css first.svg
 	$(RUN) "$(S)/Screen.hn" stage.svg motion.css player.css --output $@
+# A frozen checkout contains the exact files consumed by both renderers.
+.PHONY: offline bundle
+offline: offline.html
+bundle: index.html source.html
+source.html:
+	$(RUN) "$(S)/Source.hn" --read "$${WH_ROOT}" --output $@
+source.part:
+	$(RUN) "$(S)/Source.hn" =embed --read "$${WH_ROOT}" --output $@
+offline.html: stage.svg motion.css player.css first.svg source.part
+	$(RUN) "$(S)/Screen.hn" stage.svg motion.css player.css source.part --output $@

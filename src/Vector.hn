@@ -8,7 +8,7 @@ fn main(scene,motion,cover) {
         if cover[i] < '0' or cover[i] > '9' { stop("invalid cover time") }
     }
     if number(cover) > 86400000 { stop("cover outside clock range") }
-    if len(scene)<6 or scene[0:4] != "<svg" or scene[4] > 32 { stop("scene must begin with an svg root") }
+    if len(scene)<6 or scene[0:4] != "<svg" or (scene[4] > 32 and scene[4] != '>') { stop("scene must begin with an svg root") }
     i = 4
     while i < len(scene) {
         if scene[i] == 34 or scene[i] == 39 {

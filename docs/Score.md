@@ -1,4 +1,4 @@
-# Motion scores · 0.2
+# Motion scores · 0.3
 
 A score is plain text. Each instruction starts with an operation and the SVG id of its target. Whitespace separates fields. A # at the start of a token introduces a line comment. Use one track per element and nest groups to combine independent movements.
 
@@ -61,7 +61,7 @@ The frame exporter accepts 1–240 fps and 1–14400 frames. Give it a new direc
 
 ## Scene contract
 
-Use trusted inline SVG beginning with an svg root, explicit closing root tag and quoted attributes. The scanner handles quoted decoys, spaces around equals, comments and double or single quotes. It rejects ambiguous targets and conflicting animation attributes. The page builder reserves pause, reset, wide and credits. The SVG-only and pose modes do not need those HTML controls.
+Use trusted inline SVG beginning with an svg root, explicit closing root tag and quoted attributes. The scanner handles quoted decoys, spaces around equals, comments and double or single quotes. It rejects ambiguous targets and conflicting animation attributes. The page builder reserves pause, reset, wide, credits, seek, zoom, desk, clock, source, transport, loupe, run, film and browse. Encoded IDs are rejected. The root must be a complete SVG, with no unrelated second root. The SVG-only and pose modes do not need those HTML controls.
 
 Supply bare target groups without existing transforms, opacity, inline styles or other ownership of the animated properties. Keep authored transforms on parent or child groups. Use local references only for portable exports. No sanitization, isolation of hostile documents, arbitrary XML or complete CSS cascade analysis is provided.
 

@@ -1,0 +1,128 @@
+# Emit two presentations of exactly the same trusted tree.
+# Run from its root with --read . and no network capability.
+fn escape(code) {
+    start = 0
+    for k in 0 .. len(code) {
+        c = code[k]
+        if c == 38 or c == 60 or c == 62 {
+            put(code[start:k])
+            if c == 38 { put("&amp;") }
+            if c == 60 { put("&lt;") }
+            if c == 62 { put("&gt;") }
+            start = k+1
+        }
+    }
+    put(code[start:len(code)])
+}
+fn entry(pass,file,about,portable) {
+    if pass == 2 {
+        put("#source:has([id='wh-",file,"']:target) a[href='#wh-",file,"']")
+        if file == "Ride.wh" { put(",#source:not(:has(article:target)) nav a:first-of-type") }
+        put("{background:#17384c;color:#7efbe0}")
+        return 0
+    }
+    if pass == 0 {
+        put("<a href='#wh-",file,"'>",file,"</a>")
+        return 0
+    }
+    path = file
+    if file != "wh" and file != "Build.mk" { path = join("src/",file) }
+    if pass == 3 { put(path,"\n") return 0 }
+    src = read(path)
+    if kind(src) != 2 or len(src) == 0 { stop("source file missing ",path) }
+    put("<article id='wh-",file,"'><div class='codehead'><div><strong>",path,"</strong>",
+        "<p>",about,"</p></div><span>",decimal(len(src))," B</span>")
+    if portable == 0 {
+        put("<a class='raw' href='",path,"' target='_blank' rel='noopener'>Raw ↗</a>")
+    }
+    put("</div><pre tabindex='0' data-path='",path,"'>")
+    escape(src)
+    put("</pre></article>")
+}
+fn section(pass,title) {
+    if pass == 0 { put("<b>",title,"</b>") }
+}
+fn files(p,z) {
+    section(p,"Choreography")
+    entry(p,"Ride.wh","The twelve-second ride. Look for the lift in steering-wing and the wingbeats in lead, second and third.",z)
+    entry(p,"Lens.wh","Fingertips, glass tilt, passing rails and the lamps on the pier.",z)
+    entry(p,"Pedal.hn","Solve the leg joints and generate the opposing pedal tracks.",z)
+    entry(p,"Join.hn","Assemble one animation score from generated and handwritten parts.",z)
+    section(p,"Playback")
+    entry(p,"transport.txt","Bind a Chrome range control to the compiled timelines in centiseconds.",z)
+    entry(p,"Screen.hn","Assemble the offline film, controls and source link.",z)
+    entry(p,"Player.hn","Layout, close-up, reduced motion and player styling.",z)
+    entry(p,"Page.hn","The small, general-purpose player for other scores.",z)
+    entry(p,"Vector.hn","Export a standalone animated SVG with a reduced-motion cover.",z)
+    entry(p,"Source.hn","Generate this viewer directly from the checkout.",z)
+    section(p,"Drawing")
+    entry(p,"Scene.hn","Assemble the drawing in paint order.",z)
+    entry(p,"Coast.hn","The sea, distant boats, gulls and moving coast.",z)
+    entry(p,"Rider.hn","Pelican pose, scarf, limbs and head.",z)
+    entry(p,"eyewear.txt","Draw the shades, the clipped reflections and the feather grip.",z)
+    entry(p,"Cycle.hn","The bicycle frame, drivetrain, wheel spokes and brake hardware.",z)
+    entry(p,"marks.txt","Shared drawing primitives and palette.",z)
+    entry(p,"layout.txt","Geometric dimensions in the design coordinate system.",z)
+    section(p,"Web Humboldt")
+    entry(p,"Web.hn","Public motion compiler entry point.",z)
+    entry(p,"webcore.txt","Parse and validate a score, sample its curves and emit CSS or a fixed pose.",z)
+    entry(p,"depth.txt","Project repeating motion into depth.",z)
+    entry(p,"Kernel.hn","Write the binary WebAssembly curve module.",z)
+    entry(p,"wasm.txt","The WebAssembly bytes and the restricted build-time evaluator.",z)
+    entry(p,"Conformance.hn","Produce the standard-engine check and a deliberate negative control.",z)
+    entry(p,"Verify.hn","Check cubic samples against the reference expression.",z)
+    entry(p,"Batch.hn","Sample a sequence with bounded workers.",z)
+    entry(p,"Frames.hn","Validate the requested batch and distribute work.",z)
+    entry(p,"clock.txt","Translate frame numbers into absolute sample times.",z)
+    entry(p,"Test.wh","Minimal linear test score.",z)
+    section(p,"Build")
+    entry(p,"wh","Command line and orchestration.",z)
+    entry(p,"Build.mk","Schedule independent build steps and join their outputs.",z)
+}
+fn presentation() {
+    put("<style>",
+        "#source{--paper:#eff5f7;--mint:#64e2d4;--dim:#9fbbcb;color:var(--paper);font:15px system-ui,sans-serif;position:fixed;inset:0;background:#081726;z-index:30;grid-template-rows:auto 1fr;display:grid}",
+        "#source *{box-sizing:border-box}#source a{color:inherit;text-decoration:none}#source a:hover,#source a:focus-visible{color:var(--mint);background:#153343}",
+        "#source .topline{display:flex;gap:18px;align-items:center;padding:18px clamp(16px,3vw,42px);border-bottom:1px solid #294052}",
+        "#source .topline a{font-weight:650;color:var(--mint);padding:7px 0}#source .topline strong{margin-left:auto;font-size:16px}#source small{color:var(--dim)}",
+        "#source .shelf{min-height:0;display:grid;grid-template-columns:clamp(212px,22vw,308px) minmax(0,1fr)}",
+        "#source nav{overflow:auto;padding:8px 16px 28px;border-right:1px solid #294052;scrollbar-color:#365065 transparent}",
+        "#source nav a{display:block;border-radius:6px;padding:7px 12px;font:14px ui-monospace,monospace;color:#cadce7}",
+        "#source nav b{display:block;letter-spacing:.14em;text-transform:uppercase;font-size:11px;padding:19px 12px 10px;color:#ffbd56}",
+        "#source article{display:none;grid-template-rows:auto 1fr;min-height:0;min-width:0;background:#0b1e30}",
+        "#source article:target,#source:not(:has(article:target)) article:first-of-type{display:grid}",
+        "#source .codehead{display:flex;align-items:center;gap:20px;padding:20px clamp(16px,3vw,40px);border-bottom:1px solid #294052}",
+        "#source .codehead p{margin:6px 0 0;font-size:14px;color:var(--dim);line-height:1.45}",
+        "#source .codehead strong{font:600 18px ui-monospace,monospace}#source .codehead span{margin-left:auto;white-space:nowrap;font:12px monospace;color:var(--dim)}#source .raw{color:var(--mint);white-space:nowrap}",
+        "#source pre{margin:0;overflow:auto;tab-size:4;color:#d8ecf4;line-height:1.62;font-size:clamp(13px,1.12vw,19px);padding:24px clamp(16px,3vw,40px);scrollbar-color:#365065 transparent;background:#081929}",
+        "#source pre::selection{background:#2f6178;color:white}",
+        "@media(max-width:760px){#source .topline{gap:8px;padding:10px 16px}#source .topline strong{font-size:14px}#source small,#source .codehead span{display:none}",
+        "#source .shelf{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)}#source nav{display:flex;gap:8px;white-space:nowrap;border:0;padding:9px 7px}",
+        "#source nav b{display:none}#source .codehead{padding:13px 16px;justify-content:space-between}#source .codehead strong{font-size:15px}#source .codehead p{font-size:12px}#source pre{padding:16px}}",
+        "</style>")
+}
+fn main(mode) {
+    portable = 0
+    if kind(mode) == 2 {
+        if mode == "list" { files(3,0) return 0 }
+        if mode != "embed" { stop("expected embed") }
+        portable = 1
+    }
+    if portable == 0 {
+        put("<!doctype html><html lang='en'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Slipstream • Web Humboldt source</title><body>")
+    } else {
+        put("<style>body #source:not(:target):not(:has(article:target)){display:none}",
+            "body:has(#source:target,#source article:target) main{--play:paused!important;visibility:hidden}</style>")
+    }
+    presentation()
+    put("<style>") files(2,portable) put("</style>")
+    put("<section id='source' aria-label='Source code'><div class='topline'><a href='")
+    if portable { put("#film") } else { put("index.html") }
+    put("'>← Slipstream</a><strong>Web Humboldt</strong><small>0.3 &nbsp; / &nbsp; Source</small></div>",
+        "<div class='shelf'><nav aria-label='Source files'>")
+    files(0,portable)
+    put("</nav>")
+    files(1,portable)
+    put("</div></section>")
+    if portable == 0 { put("</body></html>") }
+}

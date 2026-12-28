@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Exercise the tree that ships, separate from any preview or source server.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+./wh offline >"$tmp/single.html"
+./wh bundle "$tmp/kit"
+cmp index.html "$tmp/kit/index.html"
+cmp source.html "$tmp/kit/source.html"
+"$tmp/kit/wh" offline |cmp - "$tmp/single.html"
+test "$(find "$tmp/kit" -type f |wc -l)" -eq 32
+if ./wh bundle "$tmp/kit" >"$tmp/out" 2>"$tmp/log"; then exit 1; fi
+cmp "$tmp/kit/index.html" index.html
+# Reject absent files, and avoid silently collecting unrelated files.
+touch "$tmp/kit/src/unrelated.hn"
+"$tmp/kit/wh" bundle "$tmp/minimum"
+test ! -e "$tmp/minimum/src/unrelated.hn"
+rm "$tmp/minimum/src/Test.wh"
+if "$tmp/minimum/wh" bundle "$tmp/failed" >"$tmp/out" 2>"$tmp/log"; then exit 1; fi
+test ! -e "$tmp/failed"
+test ! -s "$tmp/out"
+# Preserve the exact score, including comments that look like markup.
+printf '%s\n' '# </pre><b>hello</b> & "quote"' 'turn cue 1500 0 0 3600' >"$tmp/probe.wh"
+./wh page "$tmp/probe.wh" "=<svg><g id='cue'/></svg>" >"$tmp/probe.html"
+grep -Fq '&lt;/pre&gt;&lt;b&gt;hello&lt;/b&gt; &amp;' "$tmp/probe.html"
+grep -Fq "max='1500'" "$tmp/probe.html"
+export PYTHONDONTWRITEBYTECODE=1
+python3 tests/periods.py index.html "$tmp/single.html"
+python3 tests/offline/check.py . "$tmp/single.html"
+bash tests/offline/clock-test index.html "$tmp/single.html"
+echo 'Offline package, isolated rebuild, manifest selection, source escaping, controls and negative checks passed.'

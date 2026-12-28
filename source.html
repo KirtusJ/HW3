@@ -1,0 +1,2793 @@
+<!doctype html><html lang='en'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Slipstream • Web Humboldt source</title><body><style>#source{--paper:#eff5f7;--mint:#64e2d4;--dim:#9fbbcb;color:var(--paper);font:15px system-ui,sans-serif;position:fixed;inset:0;background:#081726;z-index:30;grid-template-rows:auto 1fr;display:grid}#source *{box-sizing:border-box}#source a{color:inherit;text-decoration:none}#source a:hover,#source a:focus-visible{color:var(--mint);background:#153343}#source .topline{display:flex;gap:18px;align-items:center;padding:18px clamp(16px,3vw,42px);border-bottom:1px solid #294052}#source .topline a{font-weight:650;color:var(--mint);padding:7px 0}#source .topline strong{margin-left:auto;font-size:16px}#source small{color:var(--dim)}#source .shelf{min-height:0;display:grid;grid-template-columns:clamp(212px,22vw,308px) minmax(0,1fr)}#source nav{overflow:auto;padding:8px 16px 28px;border-right:1px solid #294052;scrollbar-color:#365065 transparent}#source nav a{display:block;border-radius:6px;padding:7px 12px;font:14px ui-monospace,monospace;color:#cadce7}#source nav b{display:block;letter-spacing:.14em;text-transform:uppercase;font-size:11px;padding:19px 12px 10px;color:#ffbd56}#source article{display:none;grid-template-rows:auto 1fr;min-height:0;min-width:0;background:#0b1e30}#source article:target,#source:not(:has(article:target)) article:first-of-type{display:grid}#source .codehead{display:flex;align-items:center;gap:20px;padding:20px clamp(16px,3vw,40px);border-bottom:1px solid #294052}#source .codehead p{margin:6px 0 0;font-size:14px;color:var(--dim);line-height:1.45}#source .codehead strong{font:600 18px ui-monospace,monospace}#source .codehead span{margin-left:auto;white-space:nowrap;font:12px monospace;color:var(--dim)}#source .raw{color:var(--mint);white-space:nowrap}#source pre{margin:0;overflow:auto;tab-size:4;color:#d8ecf4;line-height:1.62;font-size:clamp(13px,1.12vw,19px);padding:24px clamp(16px,3vw,40px);scrollbar-color:#365065 transparent;background:#081929}#source pre::selection{background:#2f6178;color:white}@media(max-width:760px){#source .topline{gap:8px;padding:10px 16px}#source .topline strong{font-size:14px}#source small,#source .codehead span{display:none}#source .shelf{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)}#source nav{display:flex;gap:8px;white-space:nowrap;border:0;padding:9px 7px}#source nav b{display:none}#source .codehead{padding:13px 16px;justify-content:space-between}#source .codehead strong{font-size:15px}#source .codehead p{font-size:12px}#source pre{padding:16px}}</style><style>#source:has([id='wh-Ride.wh']:target) a[href='#wh-Ride.wh'],#source:not(:has(article:target)) nav a:first-of-type{background:#17384c;color:#7efbe0}#source:has([id='wh-Lens.wh']:target) a[href='#wh-Lens.wh']{background:#17384c;color:#7efbe0}#source:has([id='wh-Pedal.hn']:target) a[href='#wh-Pedal.hn']{background:#17384c;color:#7efbe0}#source:has([id='wh-Join.hn']:target) a[href='#wh-Join.hn']{background:#17384c;color:#7efbe0}#source:has([id='wh-transport.txt']:target) a[href='#wh-transport.txt']{background:#17384c;color:#7efbe0}#source:has([id='wh-Screen.hn']:target) a[href='#wh-Screen.hn']{background:#17384c;color:#7efbe0}#source:has([id='wh-Player.hn']:target) a[href='#wh-Player.hn']{background:#17384c;color:#7efbe0}#source:has([id='wh-Page.hn']:target) a[href='#wh-Page.hn']{background:#17384c;color:#7efbe0}#source:has([id='wh-Vector.hn']:target) a[href='#wh-Vector.hn']{background:#17384c;color:#7efbe0}#source:has([id='wh-Source.hn']:target) a[href='#wh-Source.hn']{background:#17384c;color:#7efbe0}#source:has([id='wh-Scene.hn']:target) a[href='#wh-Scene.hn']{background:#17384c;color:#7efbe0}#source:has([id='wh-Coast.hn']:target) a[href='#wh-Coast.hn']{background:#17384c;color:#7efbe0}#source:has([id='wh-Rider.hn']:target) a[href='#wh-Rider.hn']{background:#17384c;color:#7efbe0}#source:has([id='wh-eyewear.txt']:target) a[href='#wh-eyewear.txt']{background:#17384c;color:#7efbe0}#source:has([id='wh-Cycle.hn']:target) a[href='#wh-Cycle.hn']{background:#17384c;color:#7efbe0}#source:has([id='wh-marks.txt']:target) a[href='#wh-marks.txt']{background:#17384c;color:#7efbe0}#source:has([id='wh-layout.txt']:target) a[href='#wh-layout.txt']{background:#17384c;color:#7efbe0}#source:has([id='wh-Web.hn']:target) a[href='#wh-Web.hn']{background:#17384c;color:#7efbe0}#source:has([id='wh-webcore.txt']:target) a[href='#wh-webcore.txt']{background:#17384c;color:#7efbe0}#source:has([id='wh-depth.txt']:target) a[href='#wh-depth.txt']{background:#17384c;color:#7efbe0}#source:has([id='wh-Kernel.hn']:target) a[href='#wh-Kernel.hn']{background:#17384c;color:#7efbe0}#source:has([id='wh-wasm.txt']:target) a[href='#wh-wasm.txt']{background:#17384c;color:#7efbe0}#source:has([id='wh-Conformance.hn']:target) a[href='#wh-Conformance.hn']{background:#17384c;color:#7efbe0}#source:has([id='wh-Verify.hn']:target) a[href='#wh-Verify.hn']{background:#17384c;color:#7efbe0}#source:has([id='wh-Batch.hn']:target) a[href='#wh-Batch.hn']{background:#17384c;color:#7efbe0}#source:has([id='wh-Frames.hn']:target) a[href='#wh-Frames.hn']{background:#17384c;color:#7efbe0}#source:has([id='wh-clock.txt']:target) a[href='#wh-clock.txt']{background:#17384c;color:#7efbe0}#source:has([id='wh-Test.wh']:target) a[href='#wh-Test.wh']{background:#17384c;color:#7efbe0}#source:has([id='wh-wh']:target) a[href='#wh-wh']{background:#17384c;color:#7efbe0}#source:has([id='wh-Build.mk']:target) a[href='#wh-Build.mk']{background:#17384c;color:#7efbe0}</style><section id='source' aria-label='Source code'><div class='topline'><a href='index.html'>← Slipstream</a><strong>Web Humboldt</strong><small>0.3 &nbsp; / &nbsp; Source</small></div><div class='shelf'><nav aria-label='Source files'><b>Choreography</b><a href='#wh-Ride.wh'>Ride.wh</a><a href='#wh-Lens.wh'>Lens.wh</a><a href='#wh-Pedal.hn'>Pedal.hn</a><a href='#wh-Join.hn'>Join.hn</a><b>Playback</b><a href='#wh-transport.txt'>transport.txt</a><a href='#wh-Screen.hn'>Screen.hn</a><a href='#wh-Player.hn'>Player.hn</a><a href='#wh-Page.hn'>Page.hn</a><a href='#wh-Vector.hn'>Vector.hn</a><a href='#wh-Source.hn'>Source.hn</a><b>Drawing</b><a href='#wh-Scene.hn'>Scene.hn</a><a href='#wh-Coast.hn'>Coast.hn</a><a href='#wh-Rider.hn'>Rider.hn</a><a href='#wh-eyewear.txt'>eyewear.txt</a><a href='#wh-Cycle.hn'>Cycle.hn</a><a href='#wh-marks.txt'>marks.txt</a><a href='#wh-layout.txt'>layout.txt</a><b>Web Humboldt</b><a href='#wh-Web.hn'>Web.hn</a><a href='#wh-webcore.txt'>webcore.txt</a><a href='#wh-depth.txt'>depth.txt</a><a href='#wh-Kernel.hn'>Kernel.hn</a><a href='#wh-wasm.txt'>wasm.txt</a><a href='#wh-Conformance.hn'>Conformance.hn</a><a href='#wh-Verify.hn'>Verify.hn</a><a href='#wh-Batch.hn'>Batch.hn</a><a href='#wh-Frames.hn'>Frames.hn</a><a href='#wh-clock.txt'>clock.txt</a><a href='#wh-Test.wh'>Test.wh</a><b>Build</b><a href='#wh-wh'>wh</a><a href='#wh-Build.mk'>Build.mk</a></nav><article id='wh-Ride.wh'><div class='codehead'><div><strong>src/Ride.wh</strong><p>The twelve-second ride. Look for the lift in steering-wing and the wingbeats in lead, second and third.</p></div><span>6256 B</span><a class='raw' href='src/Ride.wh' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/Ride.wh'># The Coast Run / twelve seconds / twenty-four revolutions
+turn rear-rim 500 0 0 3600
+turn front-rim 500 0 0 3600
+# Lift: shoulder swings the hinge from (1227,433) to the temple.
+# One grip, two rotations. The frames stay with the head when the wing drops.
+# Keep the outer feather group above the frame by binding the same pose.
+smooth steering-wing 12000 741 417
+ key 0 0 0 0 1000 1000 1000
+ key 235 0 0 0 1000 1000 1000
+ key 263 0 0 20 1000 1000 1000
+ key 287 0 0 -8 1000 1000 1000
+ key 322 0 0 -145 1000 1000 1000
+ key 356 0 0 -285 1000 1000 1000
+ key 382 0 0 -343 1000 1000 1000
+ key 398 0 0 -330 1000 1000 1000
+ key 417 0 0 -330 1000 1000 1000
+ key 432 0 0 -310 1000 1000 1000
+ key 449 0 0 -332 1000 1000 1000
+ key 464 0 0 -321 1000 1000 1000
+ key 500 0 0 -140 1000 1000 1000
+ key 525 0 0 -32 1000 1000 1000
+ key 546 0 0 6 1000 1000 1000
+ key 565 0 0 0 1000 1000 1000
+ key 802 0 0 0 1000 1000 1000
+ key 821 0 0 -25 1000 1000 1000
+ key 850 0 0 -214 1000 1000 1000
+ key 875 0 0 -330 1000 1000 1000
+ key 895 0 0 -330 1000 1000 1000
+ key 918 0 0 -255 1000 1000 1000
+ key 952 0 0 -58 1000 1000 1000
+ key 974 0 0 5 1000 1000 1000
+ key 1000 0 0 0 1000 1000 1000
+smooth carrier 12000 741 417
+ key 0 0 0 0 1000 1000 1000
+ key 235 0 0 0 1000 1000 1000
+ key 263 0 0 20 1000 1000 1000
+ key 287 0 0 -8 1000 1000 1000
+ key 322 0 0 -145 1000 1000 1000
+ key 356 0 0 -285 1000 1000 1000
+ key 382 0 0 -343 1000 1000 1000
+ key 398 0 0 -330 1000 1000 1000
+ key 437 0 0 -330 1000 1000 1000
+ key 449 0 0 -332 1000 1000 1000
+ key 460 0 0 -330 1000 1000 1000
+ key 895 0 0 -330 1000 1000 1000
+ key 918 0 0 -255 1000 1000 1000
+ key 952 0 0 -58 1000 1000 1000
+ key 974 0 0 5 1000 1000 1000
+ key 1000 0 0 0 1000 1000 1000
+smooth sunglasses 12000 1157 166
+ key 0 0 0 175 780 780 1000
+ key 235 0 0 175 780 780 1000
+ key 263 0 0 260 780 780 1000
+ key 304 0 0 380 905 905 1000
+ key 340 0 0 282 1050 1050 1000
+ key 364 0 0 310 1030 1030 1000
+ key 393 0 0 330 1000 1000 1000
+ key 895 0 0 330 1000 1000 1000
+ key 930 0 0 454 940 940 1000
+ key 974 0 0 154 780 780 1000
+ key 1000 0 0 175 780 780 1000
+smooth spark 12000 1310 139
+ key 0 0 0 0 0 0 0
+ key 433 0 0 -400 0 0 0
+ key 455 0 0 0 1450 1450 1000
+ key 478 0 0 350 470 470 1000
+ key 497 0 0 900 970 970 1000
+ key 585 0 0 900 440 440 800
+ key 652 0 0 1200 1180 1180 1000
+ key 678 0 0 1420 550 550 1000
+ key 708 0 0 1800 860 860 1000
+ key 841 0 0 1800 0 0 0
+ key 1000 0 0 1800 0 0 0
+# Tracking shot and coasting layers
+slide roadway 500 0 0 -1326 0
+smooth draft 750 430 480
+ key 0 80 0 0 760 1000 0
+ key 200 36 0 0 850 1000 760
+ key 580 -20 0 0 1120 1000 860
+ key 1000 -173 0 0 1300 1000 0
+smooth rider-tuck 1000 760 475
+ key 0 0 0 0 1000 1000 1000
+ key 120 1 -6 0 1000 1000 1000
+ key 250 2 -9 0 1000 1000 1000
+ key 370 1 -4 0 1000 1000 1000
+ key 500 0 0 0 1000 1000 1000
+ key 620 1 -6 0 1000 1000 1000
+ key 750 2 -9 0 1000 1000 1000
+ key 870 1 -4 0 1000 1000 1000
+ key 1000 0 0 0 1000 1000 1000
+smooth ribbon-a 1000 921 305
+ key 0 0 0 0 1000 1000 1000
+ key 200 0 0 23 989 975 1000
+ key 450 0 0 0 1000 990 1000
+ key 720 0 0 -23 995 1030 1000
+ key 870 0 0 -16 990 1020 1000
+ key 1000 0 0 0 1000 1000 1000
+smooth ribbon-b 750 919 302
+ key 0 0 0 20 1000 1030 1000
+ key 160 0 0 7 990 1020 1000
+ key 426 0 0 -36 985 940 1000
+ key 600 0 0 -24 997 990 1000
+ key 834 0 0 14 1010 1020 1000
+ key 1000 0 0 20 1000 1030 1000
+# The world stays put. The viewer controls any magnification.
+slide camera 12000 0 0 0 0
+# Hold formation in the sky above the bill. The hinges are in each
+# bird's own space, with opposite-handed parents for the port wings.
+smooth terns 12000 1490 130
+ key 0 0 0 0 1000 1000 1000
+ key 235 -64 -11 -38 980 980 1000
+ key 460 -23 -28 0 954 954 1000
+ key 765 126 4 32 1025 1025 1000
+ key 1000 0 0 0 1000 1000 1000
+smooth lead 800 0 0
+ key 0 0 0 -196 1000 1000 1000
+ key 378 0 0 348 1000 1000 1000
+ key 740 0 0 24 1000 1000 1000
+ key 1000 0 0 -196 1000 1000 1000
+follow lead-port lead
+smooth second 750 0 0
+ key 0 0 0 316 1000 1000 1000
+ key 465 0 0 -207 1000 1000 1000
+ key 880 0 0 365 1000 1000 1000
+ key 1000 0 0 316 1000 1000 1000
+follow second-port second
+smooth third 600 0 0
+ key 0 0 0 42 1000 1000 1000
+ key 215 0 0 -236 1000 1000 1000
+ key 651 0 0 312 1000 1000 1000
+ key 1000 0 0 42 1000 1000 1000
+follow third-port third
+smooth sea-gleam 1500 0 0
+ key 0 0 0 0 1000 1000 300
+ key 350 -20 2 0 1000 1000 1000
+ key 750 -49 -3 0 1000 1000 0
+ key 760 25 0 0 1000 1000 0
+ key 1000 0 0 0 1000 1000 300
+# Ground, foreshore and distant headland have different apparent speeds.
+slide cape-scroll 12000 0 0 -1920 0
+slide palm-scroll 6000 0 0 -1920 0
+slide ripples 2400 0 0 -1152 0
+slide regatta 6000 0 0 -1920 0
+# Heel around the waterline, independently of the advancing water.
+smooth racer 3000 0 0
+ key 0 0 1 -25 1000 1000 1000
+ key 500 0 -2 33 1000 1000 1000
+ key 1000 0 1 -25 1000 1000 1000
+follow racer-next racer
+smooth dinghy 2400 0 0
+ key 0 0 -2 38 1000 1000 1000
+ key 500 0 1 -30 1000 1000 1000
+ key 1000 0 -2 38 1000 1000 1000
+follow dinghy-next dinghy
+smooth tender 2000 0 0
+ key 0 0 0 -23 1000 1000 1000
+ key 500 0 -1 41 1000 1000 1000
+ key 1000 0 0 -23 1000 1000 1000
+follow tender-next tender
+dash chain 1000 0 0 -402
+turn rear-cog 500 596 790 3600
+follow pinch steering-wing
+# The lids cover a fixed iris. At closure the two arcs meet.
+track blink 12000 1219 202
+ key 0 0 0 0 1000 1000 1000
+ key 105 0 0 0 1000 1000 1000
+ key 110 0 54 0 1000 1000 1000
+ key 112 0 54 0 1000 1000 1000
+ key 118 0 0 0 1000 1000 1000
+ key 316 0 0 0 1000 1000 1000
+ key 323 0 54 0 1000 1000 1000
+ key 326 0 54 0 1000 1000 1000
+ key 334 0 0 0 1000 1000 1000
+ key 930 0 0 0 1000 1000 1000
+ key 935 0 54 0 1000 1000 1000
+ key 937 0 54 0 1000 1000 1000
+ key 944 0 0 0 1000 1000 1000
+ key 1000 0 0 0 1000 1000 1000
+# The lids cover a fixed iris. At closure the two arcs meet.
+track lower-lid 12000 1219 202
+ key 0 0 0 0 1000 1000 1000
+ key 105 0 0 0 1000 1000 1000
+ key 110 0 -54 0 1000 1000 1000
+ key 112 0 -54 0 1000 1000 1000
+ key 118 0 0 0 1000 1000 1000
+ key 316 0 0 0 1000 1000 1000
+ key 323 0 -54 0 1000 1000 1000
+ key 326 0 -54 0 1000 1000 1000
+ key 334 0 0 0 1000 1000 1000
+ key 930 0 0 0 1000 1000 1000
+ key 935 0 -54 0 1000 1000 1000
+ key 937 0 -54 0 1000 1000 1000
+ key 944 0 0 0 1000 1000 1000
+ key 1000 0 0 0 1000 1000 1000
+</pre></article><article id='wh-Lens.wh'><div class='codehead'><div><strong>src/Lens.wh</strong><p>Fingertips, glass tilt, passing rails and the lamps on the pier.</p></div><span>2752 B</span><a class='raw' href='src/Lens.wh' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/Lens.wh'># Foreground feathers close around the hinge. After seating, the tips
+# separate, tap the frame, and curl around the handlebar.
+smooth upper-tip 12000 1155 427
+ key 0 0 0 0 1000 1000 1000
+ key 398 0 0 0 1000 1000 1000
+ key 422 0 0 -52 1000 1000 1000
+ key 449 0 0 -8 1000 1000 1000
+ key 468 0 0 -64 1000 1000 1000
+ key 495 0 0 -28 1000 1000 1000
+ key 530 0 0 85 1000 1000 1000
+ key 562 0 0 118 1000 1000 1000
+ key 802 0 0 118 1000 1000 1000
+ key 837 0 0 0 1000 1000 1000
+ key 867 0 0 -74 1000 1000 1000
+ key 885 0 0 -30 1000 1000 1000
+ key 895 0 0 0 1000 1000 1000
+ key 1000 0 0 0 1000 1000 1000
+smooth lower-tip 12000 1155 449
+ key 0 0 0 0 1000 1000 1000
+ key 398 0 0 0 1000 1000 1000
+ key 421 0 0 76 1000 1000 1000
+ key 449 0 0 6 1000 1000 1000
+ key 469 0 0 89 1000 1000 1000
+ key 502 0 0 45 1000 1000 1000
+ key 539 0 0 48 1000 1000 1000
+ key 563 0 0 22 1000 1000 1000
+ key 802 0 0 22 1000 1000 1000
+ key 838 0 0 48 1000 1000 1000
+ key 871 0 0 90 1000 1000 1000
+ key 895 0 0 0 1000 1000 1000
+ key 1000 0 0 0 1000 1000 1000
+# A panoramic forward view turns against the roll of both lenses.
+smooth horizon 12000 1222 184
+ key 0 -11 -8 -142 1000 1000 1000
+ key 110 -9 -6 -135 1000 1000 1000
+ key 235 -11 -8 -142 1000 1000 1000
+ key 263 -7 -4 -218 1000 1000 1000
+ key 286 3 1 -255 1000 1000 1000
+ key 306 12 7 -242 1000 1000 1000
+ key 324 15 10 -150 1000 1000 1000
+ key 342 12 7 -56 1000 1000 1000
+ key 365 6 1 -14 1000 1000 1000
+ key 382 1 -2 12 1000 1000 1000
+ key 398 0 0 0 1000 1000 1000
+ key 440 -2 1 0 1000 1000 1000
+ key 450 -1 -1 2 1000 1000 1000
+ key 461 1 0 0 1000 1000 1000
+ key 537 4 2 9 1000 1000 1000
+ key 620 1 0 0 1000 1000 1000
+ key 740 -4 -2 -9 1000 1000 1000
+ key 895 0 0 0 1000 1000 1000
+ key 918 -5 6 -118 1000 1000 1000
+ key 934 -11 11 -243 1000 1000 1000
+ key 952 -14 1 -201 1000 1000 1000
+ key 974 -12 -9 -121 1000 1000 1000
+ key 1000 -11 -8 -142 1000 1000 1000
+# The white streaks slide across the moving view.
+track lens-flare 12000 1222 184
+ key 0 -8 0 0 1000 1000 1000
+ key 235 -8 0 0 1000 1000 1000
+ key 254 -5 0 0 1000 1000 1000
+ key 288 19 0 0 1000 1000 1000
+ key 303 23 0 0 1000 1000 1000
+ key 317 20 0 0 1000 1000 1000
+ key 365 -7 0 0 1000 1000 1000
+ key 382 -9 0 0 1000 1000 1000
+ key 414 -1 0 0 1000 1000 1000
+ key 537 7 0 0 1000 1000 1000
+ key 690 -4 0 0 1000 1000 1000
+ key 895 0 0 0 1000 1000 1000
+ key 920 18 0 0 1000 1000 1000
+ key 933 21 0 0 1000 1000 1000
+ key 946 18 0 0 1000 1000 1000
+ key 975 -7 0 0 1000 1000 1000
+ key 1000 -8 0 0 1000 1000 1000
+# Each repeated pair of planks doubles in screen size within 750 ms.
+# Lamps are twice as far apart in log depth. The same rate of expansion
+# keeps the bases anchored to moving posts, including across the loop.
+depth deck-run 750 0 0 1
+depth lamp-run 1500 0 0 2
+</pre></article><article id='wh-Pedal.hn'><div class='codehead'><div><strong>src/Pedal.hn</strong><p>Solve the leg joints and generate the opposing pedal tracks.</p></div><span>2772 B</span><a class='raw' href='src/Pedal.hn' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/Pedal.hn'>use layout
+# Kinematics in hundredths of an SVG unit. Each link is 218 units long.
+# Rotation accumulator in millionths. Re-anchor the orbit at tick 100.
+const L = 21800
+fn root(n) {
+    if n &lt; 0 { stop("unreachable leg") }
+    if n == 0 { return 0 }
+    x = n
+    loop {
+        y = (x + n/x)/2
+        if y &gt;= x { break }
+        x = y
+    }
+    return x
+}
+fn angle(x,y) {
+    # CORDIC vectoring in millidegrees. Support the left half-plane.
+    a = 0
+    if x &lt; 0 {
+        a = 180000
+        if y &lt; 0 { a = -180000 }
+        x = 0-x
+        y = 0-y
+    }
+    x *= 4096
+    y *= 4096
+    steps = "45000 26565 14036 7125 3576 1790 895 448 224 112 56 28 14 7 3 2 1 "
+    start = 0
+    for i in 0 .. 17 {
+        last = find(steps,32,start)
+        theta = number(steps[start:last])
+        start = last+1
+        if y == 0 { break }
+        sign = 1
+        if y &lt; 0 { sign = -1 }
+        a += sign*theta
+        old = x
+        x += sign*sar(y,i)
+        y -= sign*sar(old,i)
+    }
+    if a &lt; 0 { return (a-50)/100 }
+    return (a+50)/100
+}
+fn limb(x,y,hx,hy) {
+    # Clockwise-facing bird. The forward bend selects one intersection.
+    dx = x-hx
+    dy = y-hy
+    d2 = dx*dx+dy*dy
+    if d2 &lt; 1 or d2 &gt;= 4*L*L { stop("singular pose") }
+    h = root(L*L-d2/4)
+    d = root(d2)
+    kx = hx+dx/2 + dy*h/d
+    ky = hy+dy/2 - dx*h/d
+    k = list(4)
+    k[0] = kx
+    k[1] = ky
+    k[2] = angle(kx-hx,ky-hy)
+    k[3] = angle(x-kx,y-ky)
+    return k
+}
+fn key(i,x,y,a) {
+    put("key ",decimal(i*10)," ",decimal(x)," ",decimal(y)," ",decimal(a)," 1000 1000 1000\n")
+}
+fn track(id,side,part,period) {
+    hx = 78000
+    hy = 48800
+    if side &gt; 0 { hx = 86400 hy = 48700 }
+    put("fine ",id," ",period," 0 0\n")
+    c = 1000000
+    s = 0
+    for i in 0 .. 101 {
+        if i == 100 { c = 1000000 s = 0 }
+        px = CX*100+side*(DX*c-DY*s)/10000
+        py = CY*100+side*(DX*s+DY*c)/10000
+        foot = limb(px-2400,py-4000,hx,hy)
+        if part == 0 { key(i,hx,hy,foot[2]) }
+        if part == 1 { key(i,foot[0],foot[1],foot[3]) }
+        if part == 2 { key(i,px-(CX+side*DX)*100,py-(CY+side*DY)*100,0) }
+        old = c
+        c = (c*998027-s*62791)/1000000
+        s = (old*62791+s*998027)/1000000
+    }
+}
+fn main(period) {
+    if kind(period) != 2 { stop("supply crank period in milliseconds") }
+    if number(period) &lt; 250 or number(period) &gt; 4000 { stop("tempo outside 250..4000") }
+    if decimal(number(period)) != period { stop("whole milliseconds required") }
+    track("near-thigh",-1,0,period)
+    track("near-shin",-1,1,period)
+    track("near-shoe",-1,2,period)
+    track("back-thigh",1,0,period)
+    track("back-shin",1,1,period)
+    track("back-shoe",1,2,period)
+    put("turn front-arm ",period," 888 823 3600\nturn rear-arm ",period," 888 823 3600\n")
+}
+</pre></article><article id='wh-Join.hn'><div class='codehead'><div><strong>src/Join.hn</strong><p>Assemble one animation score from generated and handwritten parts.</p></div><span>116 B</span><a class='raw' href='src/Join.hn' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/Join.hn'>fn main(a,b,c,d) {
+    put(a,"\n",b,"\n")
+    if kind(c) == 2 { put(c,"\n") }
+    if kind(d) == 2 { put(d,"\n") }
+}
+</pre></article><article id='wh-transport.txt'><div class='codehead'><div><strong>src/transport.txt</strong><p>Bind a Chrome range control to the compiled timelines in centiseconds.</p></div><span>4047 B</span><a class='raw' href='src/transport.txt' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/transport.txt'># Transport for the paired CSS emitted by the Web Humboldt compiler.
+# A track changes its animation name while the viewer edits time.
+# That resets elapsed time on entry and release. Delay sets the cue.
+fn timeSlot(digit,channel,count,weight) {
+    for v in 0 .. count {
+        put("@container wh-clock style(--",digit,":",decimal(v),"){main{--",channel,":",decimal(v*weight),"}}")
+    }
+}
+fn unit(name) {
+    put("@property --",name,"{syntax:'&lt;integer&gt;';inherits:true;initial-value:0}")
+}
+fn edits(css) {
+    i = 0
+    n = 0
+    put("@container transport style(--editing:1){")
+    while i &lt; len(css) {
+        j = find(css,10,i)
+        if j-i &gt; 20 and css[i:i+20] == "#reset:checked~main " {
+            put(css[i+20:j],"\n")
+            n += 1
+        }
+        i = j+1
+    }
+    if n &lt; 1 { stop("paired CSS required") }
+    put(".digits{animation-name:count2!important}.motion{animation-name:run2!important}",
+        ".screen,.digits,.motion{--play:paused!important}}")
+}
+fn timeline(css,period) {
+    if period &lt; 10 or period &gt; 600000 or period%10 { stop("bad transport duration") }
+    i = 0
+    while i &lt; len(css) {
+        j = find(css,10,i)
+        if j-i &lt; 20 or css[i:i+20] != "#reset:checked~main " { put(css[i:j],"\n") }
+        i = j+1
+    }
+    # The range value is animation-tainted. Use style queries to choose
+    # literal integers, avoiding font metrics and a per-tick lookup table.
+    put("@property --fraction{syntax:'&lt;number&gt;';inherits:true;initial-value:0}",
+        "@keyframes read-thumb{from{--fraction:1}to{--fraction:0}}",
+        "body{container-name:wh-clock;timeline-scope:--thumb;animation:read-thumb linear both;animation-timeline:--thumb;animation-range:entry 100% exit 0%}",
+        "#seek{overflow:hidden;border:none}#seek::-webkit-slider-thumb{view-timeline:--thumb inline}")
+    unit("minutes") unit("tick") unit("seconds") unit("tenths") unit("hundredths")
+    unit("origin") unit("editing")
+    put("body{--tick:calc(var(--fraction) * ",decimal(period/10),");--minutes:round(down,var(--tick) / 6000,1);--seconds:mod(round(down,var(--tick) / 100,1),60);",
+        "--tenths:mod(round(down,var(--tick) / 10,1),10);--hundredths:mod(var(--tick),10)}")
+    secs = period/1000+1
+    if secs &gt; 60 { secs = 60 timeSlot("minutes","d",period/60000+1,60000) }
+    timeSlot("seconds","a",secs,1000)
+    timeSlot("tenths","b",10,100)
+    timeSlot("hundredths","c",10,10)
+    # Focusing a range must not implicitly rewind the film. Latch the
+    # previous cue during keyboard focus and engage edit on a value change.
+    put("main{transition-property:none;container-name:transport;--cue:calc(var(--d,0) + var(--a,0) + var(--b,0) + var(--c,0));",
+        "--origin:var(--cue);--offset:max(-",decimal(period-1),"ms,calc(var(--cue) * -1ms))}",
+        "main:has(#seek:focus-visible){transition:--origin 0s 86400s;--editing:min(1,abs(var(--origin) - var(--cue)))}",
+        "main:has(#seek:active,#reset:active){--editing:1}",
+        ".screen [id],.digits,.motion{animation-delay:var(--offset)!important}")
+    edits(css)
+}
+# Find a common centisecond loop for a generated animation. The period is
+# the last number before "ms linear infinite both}" on each binding line.
+# Cap *before* multiplying, so coprime clocks cannot overflow the bound.
+fn jointPeriod(css) {
+    length = 10
+    i = 0
+    count = 0
+    while i &lt; len(css) {
+        j = find(css,10,i)
+        if j-i &gt; 24 and css[i] == '#' and css[j-24:j] == "ms linear infinite both}" {
+            k = j-24
+            while k &gt; i and css[k-1] &gt;= '0' and css[k-1] &lt;= '9' { k -= 1 }
+            if k == j-24 or css[k-1] != 32 { stop("unrecognised period") }
+            p = number(css[k:j-24])
+            if p &lt; 50 or p &gt; 600000 { stop("period outside score clock") }
+            a = length
+            b = p
+            while b { r = a%b a = b b = r }
+            if length/a &gt; 600000/p { return 0 }
+            length = (length/a)*p
+            count += 1
+        }
+        i = j+1
+    }
+    if count == 0 { stop("no motion bindings") }
+    return length
+}
+</pre></article><article id='wh-Screen.hn'><div class='codehead'><div><strong>src/Screen.hn</strong><p>Assemble the offline film, controls and source link.</p></div><span>4220 B</span><a class='raw' href='src/Screen.hn' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/Screen.hn'>use transport
+# Web Humboldt • standalone film page
+# Both the motion score and the drawing are build inputs, never fetched at runtime.
+fn icon(d) {
+    put("&lt;svg width='24' height='24' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linejoin='round' stroke-linecap='round'&gt;&lt;path d='",d,"'/&gt;&lt;/svg&gt;")
+}
+fn wordmark() {
+    put("&lt;svg class='brand' viewBox='0 0 348 44' role='img' aria-label='Slipstream'&gt;",
+    "&lt;g transform='translate(10 3) skewX(-13)'&gt;",
+    "&lt;path fill='#ffb733' d='M1 19A19 19 0 0 1 39 19ZM-6 22H39L36 27H-6ZM-14 30H31L25 35H-14Z'/&gt;",
+    "&lt;path fill='#fff7e2' fill-rule='evenodd' d='",
+    "M50 2H75V10H57V14H69L74 19V30L69 35H46V27H64V22H52L47 17V6Z ",
+    "M79 2H89V26H101V35H79Z M105 2H115V35H105Z ",
+    "M120 2H143L148 7V22L143 26H130V35H120Z M130 10V18H138V10Z ",
+    "M156 2H181V10H163V14H175L180 19V30L175 35H152V27H170V22H158L153 17V6Z ",
+    "M184 2H211V11H202V35H192V11H184Z ",
+    "M215 2H238L243 7V19L238 23L244 35H233L228 24H225V35H215Z M225 10V17H233V10Z ",
+    "M248 2H272V10H258V14H270V22H258V27H272V35H248Z ",
+    "M283 2H298L305 35H295L294 29H285L284 35H274Z M289 10L287 22H293L291 10Z ",
+    "M308 2H319L325 16L331 2H342V35H333V17L327 29H323L317 17V35H308Z'/&gt;&lt;/g&gt;&lt;/svg&gt;")
+}
+fn buttons() {
+    put("&lt;form id='transport' autocomplete='off'&gt;&lt;footer&gt;",
+    "&lt;label class='round action' for='pause' title='Play or pause'&gt;&lt;span class='hold'&gt;")
+    icon("M8 5H10V19H8ZM15 5H17V19H15Z")
+    put("&lt;/span&gt;&lt;span class='go'&gt;")
+    icon("M7 4L20 12L7 20Z")
+    put("&lt;/span&gt;&lt;/label&gt;&lt;button class='control again' id='reset' type='reset' aria-label='Restart' title='Restart'&gt;")
+    icon("M4 11a8 8 0 1 1 2 7M4 4v7h7")
+    put("&lt;/button&gt;&lt;div class='time' aria-label='Twelve second loop'&gt;&lt;div class='readout' aria-hidden='true'&gt;&lt;div class='digits'&gt;")
+    for n in 0 .. 12 {
+        put("&lt;span&gt;0:")
+        if n &lt; 10 { put("0") }
+        put(decimal(n),"&lt;/span&gt;")
+    }
+    put("&lt;/div&gt;&lt;/div&gt;&lt;span class='slash'&gt;/&lt;/span&gt;&lt;span class='total'&gt;0:12&lt;/span&gt;&lt;/div&gt;",
+        "&lt;div class='rail'&gt;&lt;div class='track'&gt;&lt;div class='motion'&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;&lt;/div&gt;",
+        "&lt;input id='seek' aria-label='Seek in seconds' aria-description='Click or drag. Arrow keys adjust the last cue. Tab commits a keyboard edit.' type='range' min='0' max='12' step='0.01' value='0' title='Click or drag to seek'&gt;&lt;/div&gt;",
+        "&lt;label class='control zoom' for='zoom' title='Toggle close-up'&gt;")
+    icon("M16 16L21 21M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M7 10.5h7")
+    put("&lt;span class='plus'&gt;&lt;/span&gt;&lt;/label&gt;&lt;label for='wide' class='control expand' title='Toggle cinema view'&gt;&lt;span class='outward'&gt;")
+    icon("M3 9V4H8M16 4H21V9M21 15V20H16M8 20H3V15")
+    put("&lt;/span&gt;&lt;span class='inward'&gt;")
+    icon("M3 9H9V4M15 4V9H21M21 15H15V20M9 20V15H3")
+    put("&lt;/span&gt;&lt;/label&gt;&lt;/footer&gt;&lt;/form&gt;")
+}
+fn main(art,motion,style,shelf) {
+    put("&lt;!doctype html&gt;&lt;html lang='en'&gt;&lt;head&gt;&lt;meta charset='utf-8'&gt;&lt;meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'&gt;",
+    "&lt;meta name='theme-color' content='#0a1b2c'&gt;&lt;meta name='description' content='Slipstream. A cycling pelican, mirrored shades and a twelve-second ride on the harbour boardwalk.'&gt;",
+    "&lt;title&gt;Slipstream — Harbour Run&lt;/title&gt;&lt;style&gt;",style,"\n")
+    timeline(motion,12000)
+    put("&lt;/style&gt;&lt;/head&gt;&lt;body&gt;",
+    "&lt;input class='key' id='pause' aria-label='Toggle playback' type='checkbox' autocomplete='off'&gt;",
+    "&lt;input class='key' id='zoom' aria-label='Zoom in or out' type='checkbox' autocomplete='off'&gt;",
+    "&lt;input class='key' id='wide' aria-label='Cinema view' type='checkbox' autocomplete='off'&gt;",
+    "&lt;main id='film'&gt;&lt;header&gt;&lt;h1&gt;")
+    wordmark()
+    put("&lt;/h1&gt;&lt;a class='about' ")
+    if kind(shelf) == 2 { put("href='#source'") }
+    else { put("href='source.html' target='_blank' rel='noopener'") }
+    put(" title='Open the Web Humboldt source'&gt;")
+    icon("M8 6L2 12L8 18M16 6L22 12L16 18M14 4L10 20")
+    put("View source&lt;/a&gt;&lt;/header&gt;&lt;section class='screen' aria-label='Animated film'&gt;",art,"&lt;label for='pause' class='hit' title='Play or pause'&gt;&lt;/label&gt;&lt;/section&gt;")
+    buttons()
+    put("&lt;/main&gt;")
+    if kind(shelf) == 2 { put(shelf) }
+    put("&lt;/body&gt;&lt;/html&gt;")
+}
+</pre></article><article id='wh-Player.hn'><div class='codehead'><div><strong>src/Player.hn</strong><p>Layout, close-up, reduced motion and player styling.</p></div><span>7340 B</span><a class='raw' href='src/Player.hn' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/Player.hn'># Static player. The moving illustration is compiled separately from .wh source.
+fn main() {
+    put("*{box-sizing:border-box}html{color-scheme:dark;background:#081726}body{margin:0;background:radial-gradient(ellipse at 50% 38%,#16314a,#091a2c 67%,#071523);min-height:100vh;min-height:100svh;display:grid;place-items:center;color:#fff7e2;font:15px Arial,sans-serif;--play:running;--gold:#ffbc3e;--cool:#5be1ca}",
+    "main{width:min(94vw,calc((100svh - 152px)*16/9));min-width:min(94vw,600px)}",
+    "header,footer,h1,.about,.time,.control,.action,.loop,button{display:flex;align-items:center}",
+    "header,footer{justify-content:space-between;gap:18px}header{height:70px}h1{margin:0}.brand{display:block;width:clamp(170px,17vw,245px);overflow:visible}",
+    ".screen{position:relative;overflow:hidden;border-radius:18px;box-shadow:0 18px 52px #030a1240;background:#ffa566;isolation:isolate;aspect-ratio:16/9}",
+    ".screen&gt;svg{display:block;width:100%;height:100%;overflow:hidden}.hit{position:absolute;inset:0}",
+    "button{font:inherit;color:inherit;background:none;border:0;padding:0}button,label{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:hover,.control:hover{color:white}",
+    ".about{gap:10px;font-size:14px;letter-spacing:.02em;font-weight:600;color:#bacfdb;padding:12px 0 12px 10px}.about svg{color:var(--cool);width:21px}",
+    "footer{height:82px}.round,.control{justify-content:center;flex:none;border-radius:50%}.action{background:var(--gold);width:46px;height:46px;color:#10263e}.action:hover{background:#ffd16e}",
+    ".action svg{fill:currentColor}.control{width:36px;height:40px;color:#daeaf0}.control:hover{background:#ffffff0d}.control svg,.action svg{display:block}",
+    ".time,.loop{font:600 13px ui-monospace,'Courier New',monospace}.time{gap:9px;font-variant-numeric:tabular-nums}.slash{color:#567183}.total{color:#abc0cf}.loop{gap:7px;color:#a8bfcb;letter-spacing:.095em;font-size:11px}.loop svg{width:18px;color:var(--cool)}",
+    "a{text-decoration:none}.about:hover{color:#fff}.rail{flex:1;min-width:24px;position:relative;height:44px;display:grid;align-items:center;cursor:pointer;--grip:14px}",
+    ".rail{overflow:clip;overflow-clip-margin:50px}.track{clip-path:inset(-18px calc(var(--grip) / -2) round 9px);margin-inline:calc(var(--grip)/2);height:5px;background:#32495d;border-radius:8px}",
+    ".motion{height:100%;position:relative;transform:translateX(-100%);animation:run 12s linear infinite}",
+    ".motion:before{content:'';display:block;width:100%;height:100%;background:var(--gold);border-radius:8px}",
+    ".motion i{width:var(--grip);height:var(--grip);top:50%;right:0;position:absolute;background:var(--gold);border-radius:50%;transform:translate(50%,-50%)}",
+    "#seek{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;appearance:none;background:none;cursor:pointer;touch-action:none;outline:none}",
+    "#seek::-webkit-slider-runnable-track{height:100%;background:none}",
+    "#seek::-webkit-slider-thumb{appearance:none;width:var(--grip);height:100%;background:none}",
+    ".rail:has(:focus-visible){outline:2px solid var(--cool);outline-offset:2px;border-radius:8px}",
+    ".rail:hover i,.rail:has(:focus-visible) i{box-shadow:0 0 0 6px #ffbc3e24}.rail:has(:active) i{background:white}",
+    ".rail:has(#seek:active)::after,.rail:has(#seek:focus-visible)::after{position:absolute;z-index:2;bottom:90%;left:clamp(38px,calc(var(--fraction)*100%),100% - 38px);transform:translateX(-50%);color:#fff9ee;background:#122942;border:1px solid #416079;box-shadow:0 4px 12px #07101b38;border-radius:8px;padding:6px 9px;font:600 12px ui-monospace,monospace;pointer-events:none;counter-reset:sec var(--seconds) tenth var(--tenths) fine var(--hundredths);content:'0:' counter(sec,decimal-leading-zero) '.' counter(tenth) counter(fine)}",
+    ".readout{height:16px;overflow:hidden}.digits{animation:count 12s steps(12,end) infinite}.digits span{display:block;height:16px;line-height:16px}",
+    ".key{position:absolute;width:1px;height:1px;opacity:0;left:0;top:0}",
+    "#pause:focus-visible~main .action,#wide:focus-visible~main .expand,#zoom:focus-visible~main .zoom,button:focus-visible,a:focus-visible{outline:3px solid var(--cool);outline-offset:4px}",
+    ".go,.inward,#wide:checked~main .outward,#pause:checked~main .hold{display:none}#wide:checked~main .inward,#pause:checked~main .go{display:flex}#pause:checked~main{--play:paused}",
+    ".zoom{position:relative}.plus{position:absolute;width:2px;height:8px;border-radius:2px;background:currentColor;transform:translate(-1.5px,-1.5px)}",
+    "#zoom:checked~main .plus{display:none}#zoom:checked~main .zoom{color:var(--cool)}",
+    ".screen&gt;svg{transform-origin:85% 7%}#zoom:checked~main .screen&gt;svg{transform:scale(2.1)}",
+    "#wide:checked~main{width:min(100vw,177.77778svh);min-width:0;position:relative}#wide:checked~main header{display:none}#wide:checked~main .screen{border-radius:0}",
+    "#wide:checked~main footer{position:absolute;bottom:0;left:0;right:0;padding:10px 3%;background:linear-gradient(transparent,#071927ee 45%);height:78px;opacity:0;transition:opacity .2s}#wide:checked~main:hover footer,body:focus-within #wide:checked~main footer{opacity:1}",
+    "@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(0)}}@keyframes run2{from{transform:translateX(-100%)}to{transform:translateX(0)}}@keyframes count{to{transform:translateY(-192px)}}@keyframes count2{to{transform:translateY(-192px)}}",
+    ".motion,.digits{animation-play-state:var(--play)}",
+    "@media(min-width:2000px) and (min-height:1100px){main{width:min(94vw,calc((100svh - 222px)*16/9))}header{height:98px}.brand{width:315px}.about{font-size:21px}.about svg{width:30px}footer{height:112px;gap:26px}.action{width:64px;height:64px}.control{width:54px;height:56px}.control svg,.action svg{width:32px;height:32px}.loop{font-size:16px}.time{transform:scale(1.34);margin:0 18px}.rail{--grip:18px}.track{height:7px}}",
+    "@media(max-width:650px){main{width:96vw}header{height:58px;padding:0 4px}.brand{width:143px}.about{font-size:11px;gap:6px}.about svg{width:16px}.screen{border-radius:10px}footer{gap:6px;height:64px}.time{font-size:11px;gap:4px}.loop{display:none}.action{width:38px;height:38px}.rail{--grip:12px}.track{height:4px}}",
+    "@media(max-height:510px) and (orientation:landscape){main{width:min(96vw,calc((100svh - 95px)*16/9));min-width:0}header,footer{height:46px}.brand{width:135px}.action{width:36px;height:36px}.loop{display:none}.screen{border-radius:8px}footer{gap:9px}.about{font-size:12px}}",
+    "@media(max-width:520px){footer{display:grid;grid-template-columns:40px 40px 1fr 40px 40px;grid-template-rows:38px 42px;height:auto;padding:3px 0 10px;column-gap:6px;row-gap:0}.time{justify-self:center;font-size:12px}.rail{grid-column:1 / -1;grid-row:1;height:36px}#wide:checked~main footer{height:92px;padding:2px 4% 8px;background:linear-gradient(transparent,#071927f2 33%)}#seek{width:400%;transform-origin:left;transform:scaleX(.25)}#seek::-webkit-slider-thumb{width:calc(var(--grip)*4)}}",
+    "@media(hover:none){#wide:checked~main footer{opacity:1}}",
+    "@media(prefers-reduced-motion:reduce){main{--play:paused}#pause:checked~main{--play:running}main .hold,#pause:checked~main .go{display:none}main .go,#pause:checked~main .hold{display:flex}}")
+}
+</pre></article><article id='wh-Page.hn'><div class='codehead'><div><strong>src/Page.hn</strong><p>The small, general-purpose player for other scores.</p></div><span>4178 B</span><a class='raw' href='src/Page.hn' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/Page.hn'>use transport
+# Reusable player for trusted SVG and compiled Web Humboldt scores.
+fn showScore(s) {
+    put("&lt;aside id='source'&gt;&lt;a href='#film'&gt;← Return to animation&lt;/a&gt;&lt;pre&gt;")
+    for i in 0 .. len(s) {
+        c = s[i]
+        if c == 60 { put("&amp;lt;") }
+        else if c == 62 { put("&amp;gt;") }
+        else if c == 38 { put("&amp;amp;") }
+        else { put(c) }
+    }
+    put("&lt;/pre&gt;&lt;/aside&gt;")
+}
+fn main(scene,css,score) {
+    d = jointPeriod(css)
+    put("&lt;!doctype html&gt;&lt;html lang='en'&gt;&lt;meta charset='utf-8'&gt;&lt;meta name='viewport' content='width=device-width,initial-scale=1'&gt;",
+        "&lt;title&gt;Web Humboldt • Motion study&lt;/title&gt;&lt;style&gt;",
+        "*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-content:center;background:#081929;color:#fff9e9;font:600 16px system-ui}",
+        "main{width:min(94vw,1200px,155svh);--play:running}.screen{overflow:hidden;border-radius:16px}.screen&gt;svg{display:block;width:100%;height:auto}",
+        "header,footer{display:flex;align-items:center;gap:14px;padding:16px 0}header{justify-content:space-between}a{color:#64edce;text-decoration:none;font-size:14px}",
+        "label{min-width:5.2em;text-align:center}label,button{cursor:pointer;color:#092438;background:#64edce;border-radius:32px;padding:10px 16px;border:0;font:inherit}button{color:inherit;background:#19374c}",
+        "#pause{position:absolute;width:1px;height:1px;opacity:0}#pause:checked~main,body:has(#source:target) main{--play:paused}",
+        "#pause:focus-visible~main [for=pause],button:focus-visible,.rail:has(:focus-visible){outline:3px solid white;outline-offset:3px}",
+        "[for=pause]:before{content:'Pause'}#pause:checked~main [for=pause]:before{content:'Play'}",
+        "#source{display:none;position:fixed;inset:0;overflow:auto;background:#0b1f33;padding:32px}#source:target{display:block}#source pre{color:#d7e7f2;line-height:1.6;font-weight:400}",
+        "@media(prefers-reduced-motion:reduce){main{--play:paused}#pause:checked~main{--play:running}[for=pause]:before{content:'Play'}#pause:checked~main [for=pause]:before{content:'Pause'}}",
+        "@media(max-width:440px){footer{gap:8px;font-size:12px}label,button{padding:9px 11px}}")
+    if d {
+        timeline(css,d)
+        put(".rail{flex:1;position:relative;display:grid;align-items:center;height:40px;overflow:clip;border-radius:6px}",
+            ".track{height:5px;margin:0 7px;background:#345068}.motion{height:100%;position:relative;background:#ffbc3e;animation:run ",decimal(d),"ms linear infinite both;animation-play-state:var(--play)}",
+            ".motion:after{content:'';position:absolute;top:50%;right:0;width:14px;height:14px;background:#ffbc3e;border-radius:50%;transform:translate(50%,-50%)}",
+            "#seek{width:400%;position:absolute;inset:0;transform:scaleX(.25);transform-origin:left;background:none;appearance:none;height:100%;margin:0;padding:0;cursor:pointer;touch-action:none}",
+            "#seek::-webkit-slider-thumb{appearance:none;width:56px;height:40px;background:none}#seek::-webkit-slider-runnable-track{height:40px}",
+            "@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(0)}}@keyframes run2{from{transform:translateX(-100%)}to{transform:translateX(0)}}")
+    } else { put(css) }
+    put("&lt;/style&gt;&lt;body&gt;&lt;input type='checkbox' id='pause' aria-label='Toggle playback' autocomplete='off'&gt;")
+    if d == 0 { put("&lt;input type='checkbox' id='reset' aria-label='Restart' autocomplete='off' style='position:absolute;width:1px;opacity:0'&gt;") }
+    put("&lt;main id='film'&gt;&lt;header&gt;Web Humboldt")
+    if kind(score) == 2 { put("&lt;a href='#source'&gt;View score&lt;/a&gt;") }
+    put("&lt;/header&gt;&lt;div class='screen'&gt;",scene,"&lt;/div&gt;&lt;form autocomplete='off'&gt;&lt;footer&gt;&lt;label for='pause'&gt;&lt;/label&gt;")
+    if d {
+        put("&lt;div class='rail'&gt;&lt;div class='track'&gt;&lt;div class='motion'&gt;&lt;/div&gt;&lt;/div&gt;&lt;input id='seek' type='range' min='0' max='",decimal(d),"' step='10' value='0' aria-label='Seek in milliseconds'&gt;&lt;/div&gt;&lt;button id='reset' type='reset'&gt;Restart&lt;/button&gt;")
+    } else { put("&lt;label for='reset'&gt;Restart&lt;/label&gt;") }
+    put("&lt;/footer&gt;&lt;/form&gt;&lt;/main&gt;")
+    if kind(score) == 2 { showScore(score) }
+    put("&lt;/body&gt;&lt;/html&gt;")
+}
+</pre></article><article id='wh-Vector.hn'><div class='codehead'><div><strong>src/Vector.hn</strong><p>Export a standalone animated SVG with a reduced-motion cover.</p></div><span>1254 B</span><a class='raw' href='src/Vector.hn' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/Vector.hn'># Insert compact animation rules into a trusted standalone SVG.
+# For a picture opened without its player, honor reduced motion by holding
+# the supplied cover time. No SMIL, scripts, fetches or external styles.
+fn main(scene,motion,cover) {
+    if kind(cover) != 2 { cover = "0" }
+    if len(cover) &lt; 1 or len(cover) &gt; 8 { stop("invalid cover time") }
+    for i in 0 .. len(cover) {
+        if cover[i] &lt; '0' or cover[i] &gt; '9' { stop("invalid cover time") }
+    }
+    if number(cover) &gt; 86400000 { stop("cover outside clock range") }
+    if len(scene)&lt;6 or scene[0:4] != "&lt;svg" or (scene[4] &gt; 32 and scene[4] != '&gt;') { stop("scene must begin with an svg root") }
+    i = 4
+    while i &lt; len(scene) {
+        if scene[i] == 34 or scene[i] == 39 {
+            i = find(scene,scene[i],i+1)
+        } else if scene[i] == '&gt;' { break }
+        i += 1
+    }
+    if i &gt;= len(scene) { stop("incomplete svg root") }
+    if scene[i-1] == 47 { stop("nonempty SVG root required") }
+    put(scene[0:i+1],"&lt;style&gt;svg:root{width:100%;height:auto;max-height:100vh;display:block;background:#081726}",motion,
+        "@media(prefers-reduced-motion:reduce){svg{--play:paused}svg,svg *{animation-delay:-",cover,"ms!important}}",
+        "&lt;/style&gt;",scene[i+1:len(scene)])
+}
+</pre></article><article id='wh-Source.hn'><div class='codehead'><div><strong>src/Source.hn</strong><p>Generate this viewer directly from the checkout.</p></div><span>8055 B</span><a class='raw' href='src/Source.hn' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/Source.hn'># Emit two presentations of exactly the same trusted tree.
+# Run from its root with --read . and no network capability.
+fn escape(code) {
+    start = 0
+    for k in 0 .. len(code) {
+        c = code[k]
+        if c == 38 or c == 60 or c == 62 {
+            put(code[start:k])
+            if c == 38 { put("&amp;amp;") }
+            if c == 60 { put("&amp;lt;") }
+            if c == 62 { put("&amp;gt;") }
+            start = k+1
+        }
+    }
+    put(code[start:len(code)])
+}
+fn entry(pass,file,about,portable) {
+    if pass == 2 {
+        put("#source:has([id='wh-",file,"']:target) a[href='#wh-",file,"']")
+        if file == "Ride.wh" { put(",#source:not(:has(article:target)) nav a:first-of-type") }
+        put("{background:#17384c;color:#7efbe0}")
+        return 0
+    }
+    if pass == 0 {
+        put("&lt;a href='#wh-",file,"'&gt;",file,"&lt;/a&gt;")
+        return 0
+    }
+    path = file
+    if file != "wh" and file != "Build.mk" { path = join("src/",file) }
+    if pass == 3 { put(path,"\n") return 0 }
+    src = read(path)
+    if kind(src) != 2 or len(src) == 0 { stop("source file missing ",path) }
+    put("&lt;article id='wh-",file,"'&gt;&lt;div class='codehead'&gt;&lt;div&gt;&lt;strong&gt;",path,"&lt;/strong&gt;",
+        "&lt;p&gt;",about,"&lt;/p&gt;&lt;/div&gt;&lt;span&gt;",decimal(len(src))," B&lt;/span&gt;")
+    if portable == 0 {
+        put("&lt;a class='raw' href='",path,"' target='_blank' rel='noopener'&gt;Raw ↗&lt;/a&gt;")
+    }
+    put("&lt;/div&gt;&lt;pre tabindex='0' data-path='",path,"'&gt;")
+    escape(src)
+    put("&lt;/pre&gt;&lt;/article&gt;")
+}
+fn section(pass,title) {
+    if pass == 0 { put("&lt;b&gt;",title,"&lt;/b&gt;") }
+}
+fn files(p,z) {
+    section(p,"Choreography")
+    entry(p,"Ride.wh","The twelve-second ride. Look for the lift in steering-wing and the wingbeats in lead, second and third.",z)
+    entry(p,"Lens.wh","Fingertips, glass tilt, passing rails and the lamps on the pier.",z)
+    entry(p,"Pedal.hn","Solve the leg joints and generate the opposing pedal tracks.",z)
+    entry(p,"Join.hn","Assemble one animation score from generated and handwritten parts.",z)
+    section(p,"Playback")
+    entry(p,"transport.txt","Bind a Chrome range control to the compiled timelines in centiseconds.",z)
+    entry(p,"Screen.hn","Assemble the offline film, controls and source link.",z)
+    entry(p,"Player.hn","Layout, close-up, reduced motion and player styling.",z)
+    entry(p,"Page.hn","The small, general-purpose player for other scores.",z)
+    entry(p,"Vector.hn","Export a standalone animated SVG with a reduced-motion cover.",z)
+    entry(p,"Source.hn","Generate this viewer directly from the checkout.",z)
+    section(p,"Drawing")
+    entry(p,"Scene.hn","Assemble the drawing in paint order.",z)
+    entry(p,"Coast.hn","The sea, distant boats, gulls and moving coast.",z)
+    entry(p,"Rider.hn","Pelican pose, scarf, limbs and head.",z)
+    entry(p,"eyewear.txt","Draw the shades, the clipped reflections and the feather grip.",z)
+    entry(p,"Cycle.hn","The bicycle frame, drivetrain, wheel spokes and brake hardware.",z)
+    entry(p,"marks.txt","Shared drawing primitives and palette.",z)
+    entry(p,"layout.txt","Geometric dimensions in the design coordinate system.",z)
+    section(p,"Web Humboldt")
+    entry(p,"Web.hn","Public motion compiler entry point.",z)
+    entry(p,"webcore.txt","Parse and validate a score, sample its curves and emit CSS or a fixed pose.",z)
+    entry(p,"depth.txt","Project repeating motion into depth.",z)
+    entry(p,"Kernel.hn","Write the binary WebAssembly curve module.",z)
+    entry(p,"wasm.txt","The WebAssembly bytes and the restricted build-time evaluator.",z)
+    entry(p,"Conformance.hn","Produce the standard-engine check and a deliberate negative control.",z)
+    entry(p,"Verify.hn","Check cubic samples against the reference expression.",z)
+    entry(p,"Batch.hn","Sample a sequence with bounded workers.",z)
+    entry(p,"Frames.hn","Validate the requested batch and distribute work.",z)
+    entry(p,"clock.txt","Translate frame numbers into absolute sample times.",z)
+    entry(p,"Test.wh","Minimal linear test score.",z)
+    section(p,"Build")
+    entry(p,"wh","Command line and orchestration.",z)
+    entry(p,"Build.mk","Schedule independent build steps and join their outputs.",z)
+}
+fn presentation() {
+    put("&lt;style&gt;",
+        "#source{--paper:#eff5f7;--mint:#64e2d4;--dim:#9fbbcb;color:var(--paper);font:15px system-ui,sans-serif;position:fixed;inset:0;background:#081726;z-index:30;grid-template-rows:auto 1fr;display:grid}",
+        "#source *{box-sizing:border-box}#source a{color:inherit;text-decoration:none}#source a:hover,#source a:focus-visible{color:var(--mint);background:#153343}",
+        "#source .topline{display:flex;gap:18px;align-items:center;padding:18px clamp(16px,3vw,42px);border-bottom:1px solid #294052}",
+        "#source .topline a{font-weight:650;color:var(--mint);padding:7px 0}#source .topline strong{margin-left:auto;font-size:16px}#source small{color:var(--dim)}",
+        "#source .shelf{min-height:0;display:grid;grid-template-columns:clamp(212px,22vw,308px) minmax(0,1fr)}",
+        "#source nav{overflow:auto;padding:8px 16px 28px;border-right:1px solid #294052;scrollbar-color:#365065 transparent}",
+        "#source nav a{display:block;border-radius:6px;padding:7px 12px;font:14px ui-monospace,monospace;color:#cadce7}",
+        "#source nav b{display:block;letter-spacing:.14em;text-transform:uppercase;font-size:11px;padding:19px 12px 10px;color:#ffbd56}",
+        "#source article{display:none;grid-template-rows:auto 1fr;min-height:0;min-width:0;background:#0b1e30}",
+        "#source article:target,#source:not(:has(article:target)) article:first-of-type{display:grid}",
+        "#source .codehead{display:flex;align-items:center;gap:20px;padding:20px clamp(16px,3vw,40px);border-bottom:1px solid #294052}",
+        "#source .codehead p{margin:6px 0 0;font-size:14px;color:var(--dim);line-height:1.45}",
+        "#source .codehead strong{font:600 18px ui-monospace,monospace}#source .codehead span{margin-left:auto;white-space:nowrap;font:12px monospace;color:var(--dim)}#source .raw{color:var(--mint);white-space:nowrap}",
+        "#source pre{margin:0;overflow:auto;tab-size:4;color:#d8ecf4;line-height:1.62;font-size:clamp(13px,1.12vw,19px);padding:24px clamp(16px,3vw,40px);scrollbar-color:#365065 transparent;background:#081929}",
+        "#source pre::selection{background:#2f6178;color:white}",
+        "@media(max-width:760px){#source .topline{gap:8px;padding:10px 16px}#source .topline strong{font-size:14px}#source small,#source .codehead span{display:none}",
+        "#source .shelf{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)}#source nav{display:flex;gap:8px;white-space:nowrap;border:0;padding:9px 7px}",
+        "#source nav b{display:none}#source .codehead{padding:13px 16px;justify-content:space-between}#source .codehead strong{font-size:15px}#source .codehead p{font-size:12px}#source pre{padding:16px}}",
+        "&lt;/style&gt;")
+}
+fn main(mode) {
+    portable = 0
+    if kind(mode) == 2 {
+        if mode == "list" { files(3,0) return 0 }
+        if mode != "embed" { stop("expected embed") }
+        portable = 1
+    }
+    if portable == 0 {
+        put("&lt;!doctype html&gt;&lt;html lang='en'&gt;&lt;meta charset='utf-8'&gt;&lt;meta name='viewport' content='width=device-width,initial-scale=1'&gt;&lt;title&gt;Slipstream • Web Humboldt source&lt;/title&gt;&lt;body&gt;")
+    } else {
+        put("&lt;style&gt;body #source:not(:target):not(:has(article:target)){display:none}",
+            "body:has(#source:target,#source article:target) main{--play:paused!important;visibility:hidden}&lt;/style&gt;")
+    }
+    presentation()
+    put("&lt;style&gt;") files(2,portable) put("&lt;/style&gt;")
+    put("&lt;section id='source' aria-label='Source code'&gt;&lt;div class='topline'&gt;&lt;a href='")
+    if portable { put("#film") } else { put("index.html") }
+    put("'&gt;← Slipstream&lt;/a&gt;&lt;strong&gt;Web Humboldt&lt;/strong&gt;&lt;small&gt;0.3 &amp;nbsp; / &amp;nbsp; Source&lt;/small&gt;&lt;/div&gt;",
+        "&lt;div class='shelf'&gt;&lt;nav aria-label='Source files'&gt;")
+    files(0,portable)
+    put("&lt;/nav&gt;")
+    files(1,portable)
+    put("&lt;/div&gt;&lt;/section&gt;")
+    if portable == 0 { put("&lt;/body&gt;&lt;/html&gt;") }
+}
+</pre></article><article id='wh-Scene.hn'><div class='codehead'><div><strong>src/Scene.hn</strong><p>Assemble the drawing in paint order.</p></div><span>704 B</span><a class='raw' href='src/Scene.hn' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/Scene.hn'>use marks
+fn main(coast,bike,rider) {
+    put("&lt;svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='3840' height='2160' viewBox='0 0 1920 1080' role='img' aria-labelledby='film-title film-desc' stroke='",ink,"' stroke-linecap='round' stroke-linejoin='round'&gt;\n")
+    put("&lt;title id='film-title'&gt;Slipstream • The Boardwalk&lt;/title&gt;&lt;desc id='film-desc'&gt;A white pelican in a turquoise scarf rides a racing bicycle along the coast. Mid-stride, he lifts a pair of mirrored sunglasses, slips them on and taps the frame. The passing boardwalk is reflected in his lenses.&lt;/desc&gt;\n")
+    palettes()
+    layer("camera")
+    put(coast,bike,rider)
+    end()
+    put("&lt;/svg&gt;")
+}
+</pre></article><article id='wh-Coast.hn'><div class='codehead'><div><strong>src/Coast.hn</strong><p>The sea, distant boats, gulls and moving coast.</p></div><span>10107 B</span><a class='raw' href='src/Coast.hn' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/Coast.hn'>use marks
+fn cloud(x,y,size) {
+    shift(x,y)
+    put("&lt;g transform='scale(",size,")'&gt;")
+    flat("M-212 0Q-187 -9 -122 -12Q-97 -34 -68 -24Q-65 -57 -35 -54C-14 -115 61 -91 62 -50Q105 -54 114 -25Q136 -28 151 -13Q230 -9 245 0Z","#ffebbb")
+    flat("M-120 -12Q-96 -35 -68 -24Q-58 -43 -37 -34C-13 -66 35 -47 30 -29Q65 -34 76 -13L141 -8H-92Z","#ffce95")
+    flat("M-255 11H-48L-200 18Z M41 15H181L72 21Z","#ffe9b5")
+    end()
+    end()
+}
+fn highair() {
+    layer("trade-winds")
+    cloud(78,287,"1.12")
+    cloud(1770,228,"1.14")
+    cloud(1914,340,".64")
+    cloud(1417,479,".42")
+    flat("M0 91L402 117L0 112Z M97 141L260 147L196 150Z M1920 64L1530 109L1920 86Z M1665 116L1848 99L1733 115Z","#ffc687")
+    end()
+}
+fn island() {
+    layer("outer-coast")
+    flat("M0 463Q80 462 169 517L217 512L275 532Q308 526 367 581L445 588L518 623L601 645H0Z M1920 523L1844 554L1766 549Q1676 549 1554 600L1500 597L1360 645H1920Z","#ee9867")
+    flat("M0 503L134 552L180 547Q223 549 298 596L359 606L455 643H0Z M1920 544L1815 582L1743 577L1640 608L1579 608L1506 641H1920Z","#bc6663")
+    flat("M0 554L132 581L167 608L223 619L278 644H0Z","#754863")
+    end()
+}
+fn beacon() {
+    layer("needle-point")
+    put("&lt;g transform='translate(1715 640) scale(.75) translate(-1715 -640)'&gt;") 
+    # Low rocks, a striped light and its keeper's cottage.
+    flat("M1497 640L1534 631L1551 608L1602 599L1619 577L1684 544L1744 539L1783 568L1816 571L1845 605L1920 619L1994 634L2024 640Z","#38405a")
+    flat("M1599 602L1621 577L1684 544L1745 540L1708 551L1676 576L1659 611L1663 574L1616 614Z","#9e5560")
+    flat("M1681 626L1730 558L1716 598L1739 587L1717 615Z","#74435c")
+    flat("M1533 632L1552 608L1582 606L1554 633Z M1792 593L1812 587L1832 613Z","#6b425c")
+    flat("M1680 542L1697 418H1732L1749 542Z","#fffae0")
+    flat("M1695 441H1736L1740 473H1690Z M1686 501H1744L1749 542H1680Z","#eb4e3e")
+    put("&lt;g opacity='.24'&gt;")
+    flat("M1719 419L1721 542H1749L1732 419Z","#3c3152")
+    end()
+    flat("M1688 418L1681 406H1748L1740 418Z M1694 406V379H1736V406Z M1687 379L1715 360L1743 379Z M1708 436V423H1715V436Z M1705 494V479H1714V494Z M1703 542V521H1716V542Z","#373954")
+    flat("M1700 384H1711V401H1700Z M1717 384H1729V401H1717Z","#fff9a6")
+    line("M1715 362V350M1686 406V397H1744V406","#373954",3)
+    flat("M1745 550V523H1799V572L1769 565Z",milk)
+    flat("M1736 525L1753 506H1794L1806 525Z","#dd4543")
+    flat("M1773 561V526L1790 509L1800 525V568Z","#994c5a")
+    flat("M1753 533H1762V545H1753Z M1784 532H1793V543H1784Z","#423b56")
+    end()
+    end()
+}
+fn shine(x,y,size) {
+    shift(x,y)
+    put("&lt;g transform='scale(",size,")'&gt;")
+    flat("M0 -19Q2 -2 22 0Q2 2 0 19Q-1 2 -22 0Q-2 -2 0 -19Z",light)
+    end()
+    end()
+}
+# A 1152-unit tile moves 480 units per second. Batch all the small
+# triangles by fill. No per-wave groups or per-wave transforms.
+fn flecks(c,bright) {
+    put("&lt;path fill='",c,"' stroke-width='0' d='")
+    for i in 0 .. 52 {
+        if (i % 3 != 0) != bright { continue }
+        w = 12 + i*59 % 125
+        x = (i*131 + i*i*23 + 84) % (1152-w)
+        y = 652 + (i*73 % 250)
+        put("M",decimal(x)," ",decimal(y),"h",decimal(w))
+        if bright { put("L",decimal(x+14)," ",decimal(y+5),"Z") }
+        else { put("L",decimal(x+8)," ",decimal(y+4),"Z") }
+    }
+    put("'/&gt;")
+}
+fn sails() {
+    put("&lt;defs&gt;")
+    layer("sloop")
+    # Spinnaker and striped mainsail, hull and flag.
+    line("M-2 -4V-104","#45405b",2)
+    flat("M-4 -94Q-40 -59 -45 -20L-4 -27Z M2 -92V-17L45 -20Z",light)
+    flat("M-4 -94Q-40 -59 -45 -20L-37 -22Q-29 -62 -4 -94Z M2 -76L10 -78L18 -65L2 -62Z M2 -51L24 -55L30 -45L2 -40Z","#ff6741")
+    flat("M-4 -75V-27L-28 -23Q-11 -39 -4 -75Z M2 -34L45 -20L2 -17Z","#ffdc9d")
+    flat("M-3 -106L19 -103L-3 -98Z","#eb463e")
+    flat("M-57 -15L48 -12L37 0H-42Z","#41415a")
+    flat("M-52 -11L43 -8L39 -5L-47 -7Z",milk)
+    end()
+    layer("sunfish")
+    flat("M-38 -16Q-39 -54 -6 -87L-9 -19Z M-4 -92L38 -18L-4 -18Z",milk)
+    flat("M-4 -92L38 -18L19 -18Z M-38 -16L-9 -19L-8 -33Z","#ffc255")
+    flat("M-47 -12H40L33 0H-36Z M-5 -96H-3V-10H-5Z","#53405c")
+    end()
+    put("&lt;/defs&gt;")
+}
+fn boat(id,x,y,spec) {
+    # Keep the hinge local. The next copy shares the motion, not the
+    # pivot of the first boat 1920 units astern.
+    for i in 0 .. 2 {
+        shift(x+i*1920,y)
+        put("&lt;g transform='scale(",spec[1],")'&gt;")
+        flat("M-50 0H72L-4 4Z M-41 9L18 6L6 11Z M-10 16L20 14L1 20Z","#167e90")
+        flat("M-66 -1L86 -2L55 3H-51Z M-21 6H50L6 9Z M-28 14H9L-10 17Z",milk)
+        if i == 0 { layer(id) } else { layer(join(id,"-next")) }
+        put("&lt;use xlink:href='#",spec[0],"'/&gt;")
+        end()
+        end()
+        end()
+    }
+}
+fn harbor() {
+    sails()
+    layer("regatta")
+    boat("racer",226,703,pair("sloop",".88"))
+    boat("dinghy",934,681,pair("sunfish","-.59 .59"))
+    boat("tender",1594,663,pair("sunfish",".39"))
+    end()
+}
+fn water() {
+    layer("cross-swell")
+    flat("M0 640H1920V917H0Z","url(#sea)")
+    flat("M0 640H1920V646H0Z","#ffedae")
+    flat("M0 646L392 650L131 659L284 667L0 676Z M1920 646H1465L1679 662L1599 671L1920 660Z","#137889")
+    # Atmospheric glitter on a receding, ruffled sea
+    layer("ripples")
+    layer("blue-water")
+    put("&lt;g opacity='.49'&gt;")
+    flecks("#0c9ea5",0)
+    flecks(milk,1)
+    end()
+    end()
+    put("&lt;use xlink:href='#blue-water' x='1152'/&gt;&lt;use xlink:href='#blue-water' x='2304'/&gt;")
+    end()
+    put("&lt;g opacity='.6'&gt;")
+    for i in 0 .. 17 {
+        x = 796 + (i*51 % 90) - 40
+        y = 647 + i*7 + i*i/2
+        w = 228 - i*9
+        oval(x,y,w,pair(2+i/5,"#ffefb1"))
+    }
+    end()
+    flat("M0 820Q66 810 143 826T335 824Q256 849 126 835T0 847Z M1468 847Q1606 816 1704 830T1920 811V829Q1854 861 1700 841T1468 847Z","#17b9b0")
+    flat("M0 844Q74 818 201 853T482 873Q295 905 163 873T0 885Z M1180 912Q1390 858 1555 872Q1766 897 1920 831V917H0V889Q196 934 318 904Q592 840 840 897Z","#94f3d1")
+    flat("M0 875Q50 847 175 873T459 885Q322 918 152 884T0 895Z M1434 879Q1611 890 1701 877T1920 840V854Q1706 908 1434 879Z",light)
+    harbor()
+    layer("sea-gleam")
+    shine(224,754,".9")
+    shine(274,735,".46")
+    shine(149,798,".4")
+    shine(1688,757,"1.12")
+    shine(1725,733,".46")
+    shine(1548,821,".65")
+    end()
+    end()
+}
+fn road() {
+    layer("promenade")
+    flat("M0 916H1920V1080H0Z","#dc795c")
+    flat("M0 933H1920V1080H0Z","#f49961")
+    flat("M0 905H1920V929H0Z","#ffda90")
+    flat("M0 905H1920V914H0Z",milk)
+    flat("M0 926H1920V942H0Z","#c06150")
+    flat("M0 944H1920V950H0Z","#fbb16a")
+    layer("roadway")
+    for i in 0 .. 4 {
+        shift(i*1326,905)
+        for j in 0 .. 3 {
+            shift(j*442,0)
+            flat("M0 0H7L1 20H-7Z","#e99556")
+            end()
+        }
+        flat("M0 66L360 59L147 67Z M720 57L990 56L880 60Z M180 145L896 130L610 146Z","#fbc277")
+        flat("M138 97L620 95L117 103Z M805 155L1251 149L1050 161Z M936 102L1280 97L1094 108Z","#e47e53")
+        end()
+    }
+    end()
+    put("&lt;g opacity='.5'&gt;")
+    flat("M0 1065L1920 1020V1080H0Z","url(#screen)")
+    end()
+    oval(951,1005,616,pair(23,"#bd514a"))
+    oval(939,1003,568,pair(14,ink))
+    end()
+}
+fn fan(angle,size,c) {
+    spin(angle)
+    put("&lt;g transform='scale(",size,")'&gt;")
+    flat("M-10 0Q119 -90 203 32Q183 20 163 18L154 2L157 16L133 10L107 -14L126 9L112 7L91 -8L100 6L68 6L50 -9L59 6Q26 8 -8 17Z",c)
+    flat("M0 0Q91 -40 161 2Q102 -23 0 4Z","#497380")
+    end()
+    end()
+}
+fn palm(x,y,size) {
+    shift(x,y)
+    put("&lt;g transform='scale(",size,")'&gt;")
+    flat("M-10 0Q-30 150 -150 326L-109 326Q-11 160 6 0Z","#34344e")
+    flat("M-9 99Q-52 251 -113 322L-101 288Z","#ae5655")
+    fan(-160,".96","#34344e")
+    fan(-120,".7","#34344e")
+    fan(-67,".89","#34344e")
+    fan(-23,"1","#34344e")
+    fan(16,".91","#293b53")
+    fan(58,".69","#293b53")
+    fan(126,".81","#293b53")
+    fan(166,"1","#293b53")
+    end()
+    end()
+}
+fn west() {
+    layer("west-cove")
+    layer("palms")
+    palm(64,500,".43")
+    palm(175,536,".29")
+    end()
+    flat("M-153 640L-98 616L-64 610L-33 584L0 570L95 581L162 614L207 610L250 626L310 642Z","#30364f")
+    flat("M-95 632L0 588L49 596L81 615L114 622L166 633Z","#3f4e62")
+    end()
+}
+fn wind() {
+    layer("wind")
+    # Carved streaks rather than a blur
+    layer("draft")
+    flat("M111 171L449 177L469 185Z M272 215L400 218L410 227Z M338 282L559 286L582 296Z M294 467L486 464L451 473Z M241 506L594 502L522 512Z M305 538L517 537L485 542Z",light)
+    line("M321 155H378M365 314H460","#db6545",6)
+    line("M125 691H363M254 713H352M203 776H361M81 953H399",light,6)
+    line("M310 806H366M178 936H367",cold,4)
+    flat("M116 980L458 965L468 973Z",milk)
+    flat("M1018 976L1152 970L1166 978Z",milk)
+    end()
+    line("M402 657Q431 618 471 598M380 866Q393 908 425 941",ink,6)
+    line("M367 885Q378 920 398 942",ink,3)
+    end()
+}
+fn wing(id) {
+    layer(id)
+    flat("M-2 -3Q14 -16 29 -13Q44 -13 62 -20Q50 -9 38 -7L42 -11Q36 -6 25 -6Q11 -5 2 6Z","#653d53")
+    end()
+}
+fn tern(id,x,y,pose) {
+    shift(x,y)
+    spin(pose[1])
+    put("&lt;g transform='scale(",pose[0],")'&gt;")
+    # Mirroring the parent reverses the second shoulder's rotation.
+    put("&lt;g transform='scale(-.94 1)'&gt;")
+    wing(join(id,"-port"))
+    end()
+    wing(id)
+    flat("M-12 -1L-8 -3Q-4 -10 2 -6L9 -1L12 7L6 5L2 9Q-5 8 -7 1Z","#653d53")
+    flat("M-6 1Q-2 3 5 0Q2 8 -6 1Z","#ffde98")
+    end()
+    end()
+    end()
+}
+fn coast() {
+    layer("coast")
+    flat("M0 0H1920V640H0Z","url(#sky)")
+    highair()
+    disc(790,492,432,pair("url(#sun)",0))
+    put("&lt;g opacity='.32'&gt;")
+    flat("M0 0H1920V142Q1504 25 1254 60Q846 7 0 146Z","url(#screen)")
+    end()
+    island()
+    layer("terns")
+    tern("lead",1463,110,pair(".82",-5))
+    tern("second",1584,124,pair(".54",6))
+    tern("third",1528,167,pair(".39",-4))
+    end()
+    layer("cape-scroll")
+    beacon()
+    put("&lt;use xlink:href='#needle-point' x='1920'/&gt;&lt;use xlink:href='#needle-point' x='-1920'/&gt;")
+    end()
+    layer("palm-scroll")
+    west()
+    put("&lt;use xlink:href='#west-cove' x='1920'/&gt;&lt;use xlink:href='#west-cove' x='3840'/&gt;")
+    end()
+    water()
+    road()
+    wind()
+    end()
+}
+fn main() { coast() }
+</pre></article><article id='wh-Rider.hn'><div class='codehead'><div><strong>src/Rider.hn</strong><p>Pelican pose, scarf, limbs and head.</p></div><span>7114 B</span><a class='raw' href='src/Rider.hn' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/Rider.hn'>use marks, eyewear
+fn plumage() {
+    layer("rider")
+    # Tail fan behind the racing tuck
+    path("M684 393Q498 433 303 341Q319 378 405 416L340 404Q416 470 555 462L518 480Q610 494 698 451Z","url(#rim)",11)
+    flat("M326 360Q471 423 596 409Q446 430 326 360Z","#547186")
+    flat("M381 421Q483 453 569 438Q481 464 381 421Z","#35596f")
+    path("M556 369C642 333 729 329 787 333C903 341 977 287 1018 203L990 202Q1008 176 1061 152Q1008 152 953 120Q1026 131 1087 117Q1034 104 1003 64Q1075 93 1140 86C1240 76 1292 146 1284 227L1240 299Q1146 298 1089 400C1049 523 971 582 888 580L855 568Q842 588 780 560L797 556Q752 542 736 516Q702 496 677 457Q574 453 480 400Z","url(#ivory)",12)
+    # Shadow along the underside and the inside curve of the neck
+    flat("M553 420Q654 437 751 420C884 397 1017 335 1070 219Q1042 317 978 369Q1050 351 1137 273Q1084 373 1055 433C1002 554 923 588 852 553L864 570Q824 570 791 560L816 553Q747 529 708 454Z",shade)
+    flat("M705 450L956 484Q914 553 851 552L864 565Q776 550 705 450Z","url(#blueScreen)")
+    flat("M930 548Q982 511 1007 467Q978 503 917 506Q1002 464 1022 400L975 418L1064 351Q1015 508 930 548Z",milk)
+    flat("M1039 174Q1092 146 1121 125Q1094 156 1039 174Z","#efaa53")
+    flat("M1015 135L1109 126L1081 141Z","#ffcf6c")
+    flat("M1044 87Q1085 103 1147 95Q1108 107 1086 105Z",gold)
+    flat("M1048 209Q1092 161 1137 151L1073 187L1092 185Z","#ffd883")
+    line("M1119 107C1193 90 1234 117 1250 142",light,11)
+    end()
+}
+fn face() {
+    layer("face")
+    path("M1172 181Q1217 128 1262 176L1286 220L1236 265L1164 247Q1148 209 1172 181Z",gold,7)
+    put("&lt;defs&gt;&lt;clipPath id='eye-cut'&gt;&lt;circle cx='1219' cy='202' r='44'/&gt;&lt;/clipPath&gt;&lt;/defs&gt;&lt;g clip-path='url(#eye-cut)'&gt;")
+    disc(1219,202, 40,pair(light,8))
+    disc(1229,201,24,pair(cold,4))
+    disc(1233,200,17,pair(deep,0))
+    disc(1237,193,6,pair(light,0))
+    layer("lower-lid")
+    flat("M1168 250Q1219 266 1270 250V326H1168Z",gold)
+    end()
+    layer("blink")
+    flat("M1168 63H1270V145Q1219 161 1168 145Z",gold)
+    line("M1168 145Q1219 161 1270 145",ink,8)
+    end()
+    end()
+    line("M1160 166Q1182 133 1221 141",ink,10)
+    # Bill bag and recurved hook
+    path("M1150 246Q1269 257 1592 297C1566 353 1481 408 1376 407Q1219 392 1150 246Z","url(#pouch)",11)
+    flat("M1189 293Q1385 402 1549 326C1443 433 1270 418 1189 293Z","#f57128")
+    flat("M1247 352Q1391 417 1534 340Q1418 448 1247 352Z","url(#screen)")
+    flat("M1204 281Q1375 323 1515 315Q1381 339 1231 303Z","#ffde59")
+    line("M1237 331Q1315 390 1419 384","#ffad3e",8)
+    line("M1290 344Q1347 369 1423 368","#ec6525",5)
+    path("M1145 246Q1163 249 1194 241Q1236 235 1265 209C1345 226 1538 250 1603 286Q1634 302 1602 338Q1603 316 1577 312C1407 303 1263 302 1167 261Z","#ffb226",10)
+    flat("M1205 255Q1240 246 1269 219Q1444 253 1533 271Q1374 249 1268 239Z","#ffe580")
+    flat("M1267 276Q1469 278 1570 300Q1445 294 1267 276Z","#df572a")
+    line("M1281 236L1318 243",ink,6)
+    line("M1585 285Q1613 291 1613 304","#ffdc69",5)
+    path("M1137 222Q1146 246 1155 248L1160 258L1133 240Z",milk,0)
+    line("M1134 230Q1143 255 1191 267",ink,9)
+    line("M1128 238Q1128 228 1139 225",ink,6)
+    end()
+}
+fn wing() {
+    layer("steering-wing")
+    # Wrist and the rear feather close behind the temple.
+    path("M884 419Q1001 421 1138 415C1174 409 1213 397 1235 406Q1258 414 1245 446L1241 438Q1245 454 1235 458Q1217 447 1181 455Q954 508 858 476Z","url(#rim)",10)
+    flat("M984 449Q1086 424 1185 417L1143 436L1169 426Z","#486a80")
+    # Folded secondaries
+    path("M635 387Q703 291 853 335Q910 351 1013 410L1134 420Q1105 443 1068 446L1101 452Q1057 477 1004 471L1038 484Q960 513 843 489C733 469 654 458 635 387Z","url(#ivory)",11)
+    flat("M653 395Q690 452 834 459Q928 478 1006 461L986 454Q1042 465 1078 454L1047 445L1103 429Q1066 442 1049 436Q1023 458 972 447L995 461Q923 467 871 438L902 466Q796 453 739 408Z",shade)
+    flat("M664 409Q770 469 986 481L1010 484Q896 502 736 450Z","#8fbfc8")
+    flat("M705 360Q764 311 885 361Q788 341 705 360Z",light)
+    flat("M688 411Q761 451 859 457Q770 469 688 411Z","url(#blueScreen)")
+    line("M788 380Q819 409 865 405L855 394Q904 421 940 414","#dca560",6)
+    line("M736 398Q767 424 801 419","#e5b46b",5)
+    line("M762 377L782 389","#edc681",4)
+    line("M928 434Q954 446 978 443",cold,5)
+    end()
+}
+fn scarf() {
+    layer("sea-silk")
+    layer("ribbon-a")
+    path("M937 281C804 292 732 190 610 213Q512 236 415 190Q494 276 639 270Q713 250 840 331L936 325Z",cold,10)
+    flat("M446 211Q532 248 603 228Q660 213 730 244Q643 228 582 251Q525 263 446 211Z",aqua)
+    end()
+    layer("ribbon-b")
+    path("M931 285Q883 274 825 268C671 249 638 155 536 163Q588 199 600 239Q650 222 719 279C791 330 841 312 931 322Z",aqua,10)
+    flat("M556 170Q600 178 682 232Q636 216 600 225Z",cold)
+    flat("M706 253Q813 284 894 290Q831 320 767 292Z",cold)
+    line("M650 202L637 235M671 218L660 242",milk,9)
+    end()
+    path("M947 280Q969 317 1102 350Q1089 388 1066 399Q978 389 913 317Z",aqua,10)
+    flat("M954 288Q979 335 1090 352L1072 375Q975 345 954 288Z",cold)
+    line("M1054 342L1037 379M1070 348L1054 385",milk,7)
+    path("M912 278Q951 262 962 297L943 341L898 316Z",aqua,9)
+    flat("M933 295L950 296L937 326L912 314Z",cold)
+    end()
+}
+fn distant() {
+    layer("far-wing")
+    path("M895 379C1036 379 1101 420 1188 413Q1245 398 1265 418L1263 442L1227 444Q1204 455 1161 452L922 469Z","#708f9d",10)
+    path("M1115 412Q1179 421 1228 406Q1274 399 1277 419L1273 440Q1259 449 1253 428Q1250 450 1232 446L1224 432Q1213 447 1187 443L1137 447Z","#254964",7)
+    line("M1215 421L1240 415Q1252 414 1255 420","#74bec7",5)
+    line("M1233 421Q1241 417 1246 436M1253 416Q1263 414 1266 434",ink,5)
+    line("M1259 415Q1266 414 1270 421","#9adcd4",3)
+    flat("M1159 435Q1179 440 1209 430L1191 442L1169 443Z","#3d6780")
+    end()
+}
+fn main() {
+    distant()
+    layer("rider-tuck")
+    plumage()
+    scarf()
+    face()
+    wing()
+    layer("carrier")
+    shift(70,267)
+    sunglasses()
+    end()
+    end()
+    grip()
+    end()
+}
+
+# The wrist travels behind the frame. These two tips travel in front.
+# Pinch inherits the complete steering-wing motion in the score. The
+# two short local rotations only open and curl the distal feathers.
+fn grip() {
+    layer("pinch")
+    layer("lower-tip")
+    path("M1130 447Q1175 433 1203 438Q1219 445 1231 441Q1245 443 1237 457C1228 472 1202 466 1193 461L1205 475Q1183 474 1169 461L1165 469Q1144 467 1130 447Z","#243f5c",7)
+    flat("M1159 452Q1188 441 1208 450Q1223 455 1233 448Q1228 459 1213 458Q1177 448 1159 452Z","#64849b")
+    line("M1184 455Q1196 455 1202 465",ink,4)
+    end()
+    layer("upper-tip")
+    path("M1117 433C1149 413 1190 386 1223 399Q1245 407 1237 421Q1233 430 1219 425C1202 415 1171 437 1138 441Z","#325574",7)
+    flat("M1147 423Q1190 393 1216 401Q1231 404 1233 414Q1222 403 1195 411L1206 405Z","#83a8b6")
+    line("M1197 401Q1222 397 1230 411",milk,3)
+    end()
+    # Leading edge joins the broad pointing feather to the palm.
+    flat("M1086 440Q1143 416 1182 415L1160 423L1176 425L1147 438L1165 443L1136 457L1102 461Z",ink)
+    line("M1106 439L1156 424","#557b92",4)
+    end()
+}
+</pre></article><article id='wh-eyewear.txt'><div class='codehead'><div><strong>src/eyewear.txt</strong><p>Draw the shades, the clipped reflections and the feather grip.</p></div><span>4345 B</span><a class='raw' href='src/eyewear.txt' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/eyewear.txt'># One forward view, sampled through both lens apertures. Coordinates in
+# the reflected world are relative to the boardwalk vanishing point.
+fn mirrorDefs() {
+    put("&lt;defs&gt;")
+    fade("mirror","#152047","#176d93","#45f7db")
+    put("&lt;linearGradient id='salt-air' x2='0' y2='1'&gt;&lt;stop stop-color='#11183e'/&gt;&lt;stop offset='.72' stop-color='#173b70'/&gt;&lt;stop offset='.92' stop-color='#31d2e3'/&gt;&lt;stop offset='1' stop-color='#ffda90'/&gt;&lt;/linearGradient&gt;")
+    put("&lt;clipPath id='glass-cut' clipPathUnits='userSpaceOnUse'&gt;&lt;path d='M1165 168Q1210 154 1268 161Q1267 231 1210 231Q1176 231 1165 168Z M1294 153L1331 146Q1336 167 1325 190Q1317 207 1299 204L1281 199L1284 175L1299 170Z'/&gt;&lt;/clipPath&gt;")
+    # Two successive scale octaves share their visible boundary.
+    layer("deck-slice")
+    flat("M-30 32H30L28 34H-28Z M-22 24H22L21 25H-21Z","#b85436")
+    flat("M-29 31L21 30L29 32H-30Z",milk)
+    flat("M-30 5H-26L-25 33L-31 35Z M26 5H30L31 35L25 33Z",ink)
+    flat("M-29 6H-27V30H-29Z M26 6H28V30H26Z","#66d4d8")
+    end()
+    layer("pier-light")
+    line("M32 31V-16Q32 -24 24 -22L22 -19",ink,3)
+    flat("M16 -17L21 -22L27 -17L25 -9H19Z",ink)
+    flat("M19 -17H25L24 -11H20Z","#ffee9d")
+    end()
+    put("&lt;/defs&gt;")
+}
+fn deck() {
+    flat("M0 0L226 211H-226Z","#e77843")
+    flat("M0 0L190 211H-190Z","#ffbd58")
+    flat("M0 0L107 211H76Z M0 0L-131 211H-162Z","#ffdd80")
+    layer("deck-run")
+    put("&lt;use xlink:href='#deck-slice' transform='scale(.0625)'/&gt;&lt;use xlink:href='#deck-slice' transform='scale(.125)'/&gt;&lt;use xlink:href='#deck-slice' transform='scale(.25)'/&gt;&lt;use xlink:href='#deck-slice' transform='scale(.5)'/&gt;&lt;use xlink:href='#deck-slice'/&gt;&lt;use xlink:href='#deck-slice' transform='scale(2)'/&gt;&lt;use xlink:href='#deck-slice' transform='scale(4)'/&gt;&lt;use xlink:href='#deck-slice' transform='scale(8)'/&gt;")
+    end()
+    # Rail caps and deck edges meet at the same point.
+    flat("M0 0L166 164L166 194Z M0 0L-166 164L-166 194Z","#faf4cd")
+    flat("M0 0L166 37V61Z M0 0L-166 37V61Z M0 0L166 95V107Z M0 0L-166 95V107Z",ink)
+    flat("M0 0L166 26V40Z M0 0L-166 26V40Z",light)
+    layer("lamp-run")
+    put("&lt;use xlink:href='#pier-light' transform='scale(.015625)'/&gt;&lt;use xlink:href='#pier-light' transform='scale(.0625)'/&gt;&lt;use xlink:href='#pier-light' transform='scale(.25)'/&gt;&lt;use xlink:href='#pier-light'/&gt;&lt;use xlink:href='#pier-light' transform='scale(4)'/&gt;&lt;use xlink:href='#pier-light' transform='scale(16)'/&gt;")
+    end()
+}
+fn promenade() {
+    put("&lt;g clip-path='url(#glass-cut)'&gt;")
+    layer("horizon")
+    shift(1222,184)
+    flat("M-250 -125H250V0H-250Z","url(#salt-air)")
+    flat("M-250 0H250V144H-250Z","#23d2c5")
+    flat("M-219 0H222V7L105 4L80 7L67 5L-25 7L-105 4L-219 7Z","#127c9b")
+    flat("M-128 -1L-61 -6L-57 -4L-37 -10L-13 -4L-5 0H-128Z M9 0L38 -6L51 -3L68 -7L78 -6L106 -12L193 -6V0Z","#23436c")
+    flat("M-70 13H-12L-27 15Z M11 10H60L26 12Z M46 18H96L82 20Z M-70 27H-27L-50 30Z",milk)
+    flat("M-58 -14L-18 -11H-36Z M57 -20L92 -24H119Z","#77e4e8")
+    # A palm on the far headland drifts across the second lens.
+    flat("M70 0L91 -7L115 -3L130 1Z",ink)
+    line("M89 -4Q92 -11 90 -18",ink,2)
+    flat("M90 -18Q84 -24 78 -17Q84 -19 89 -16Q82 -15 83 -10Q87 -14 90 -15Q94 -13 97 -10Q96 -16 92 -17Q98 -20 103 -17Q98 -24 91 -19Q90 -24 84 -25Z",ink)
+    deck()
+    # Hide the sub-pixel emergence of the deepest posts.
+    flat("M-3 -1H3L2 2H-2Z","#ffe59e")
+    end()
+    end()
+    layer("lens-flare")
+    put("&lt;g opacity='.47'&gt;")
+    flat("M1141 204L1178 135H1190L1136 223Z M1154 231L1203 137H1222L1160 248Z M1175 241L1232 133H1237L1182 241Z M1291 220L1325 130H1338L1302 218Z","#d1fffc")
+    end()
+    end()
+    end()
+}
+fn sunglasses() {
+    layer("sunglasses")
+    mirrorDefs()
+    path("M1259 152L1336 139Q1345 157 1331 192Q1322 213 1297 209L1274 202Z","url(#mirror)",12)
+    path("M1146 156Q1221 136 1285 148L1299 170L1281 174Q1278 251 1202 246Q1158 244 1146 179L1044 161Q1030 159 1028 146Z",deep,8)
+    path("M1165 168Q1210 154 1268 161Q1267 231 1210 231Q1176 231 1165 168Z","url(#mirror)",3)
+    promenade()
+    line("M1072 156L1112 162M1124 163L1143 166",cold,5)
+    line("M1264 147L1296 148",ink,10)
+    line("M1169 153Q1219 141 1253 146","#38637d",3)
+    layer("spark")
+    flat("M1310 101Q1311 139 1345 139Q1313 141 1310 174Q1308 142 1276 139Q1307 137 1310 101",light)
+    end()
+    disc(1157,166,5,pair(gold,0))
+    end()
+}
+</pre></article><article id='wh-Cycle.hn'><div class='codehead'><div><strong>src/Cycle.hn</strong><p>The bicycle frame, drivetrain, wheel spokes and brake hardware.</p></div><span>8230 B</span><a class='raw' href='src/Cycle.hn' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/Cycle.hn'>use marks, layout
+fn wheel(x) {
+    shift(x,HUB)
+    if x == REAR { layer("rear-rim") } else { layer("front-rim") }
+    put("&lt;g opacity='.72'&gt;")
+    for i in 0 .. 12 {
+        spin(i*30)
+        line("M-9 10L0 -175",ink,3)
+        line("M9 10L45 -169","#2e596c",2)
+        end()
+    }
+    end()
+    # One amber reflector on a spoke pair keeps the direction legible.
+    if x == REAR { spin(248) } else { spin(58) }
+    path("M-5 -127L37 -122L31 -103L-5 -107Z",gold,4)
+    line("M2 -120L29 -117",milk,3)
+    end()
+    ring(0,0,TIRE,pair(deep,WIDTH))
+    ring(0,0,188,pair("#fdb665",9))
+    ring(0,0,174,pair(ink,22))
+    ring(0,0,182,pair("#607381",2))
+    ring(0,0,165,pair("#244860",3))
+    for i in 0 .. 3 {
+        spin(i*120+8)
+        flat("M-78 -154A173 173 0 0 1 18 -172L9 -168A168 168 0 0 0 -90 -142Z",milk)
+        flat("M27 -176L39 -174L26 -165L14 -167Z M46 -172L57 -169L44 -161L33 -164Z",red)
+        end()
+    }
+    line("M-197 -51A204 204 0 0 1 -99 -178","#4c5968",4)
+    line("M-168 112A202 202 0 0 0 -87 182","#9c5452",4)
+    line("M67 191A203 203 0 0 0 109 171","#9c5452",4)
+    line("M183 -84A202 202 0 0 0 122 -161","#4c5968",3)
+    spin(83)
+    line("M0 -167V-149",ink,7)
+    line("M0 -160V-155",milk,3)
+    end()
+    disc(0,0,23,pair(cold,7))
+    disc(0,0,11,pair(milk,4))
+    end()
+    end()
+}
+# Tube highlights stay inside the edging, even on tight turns.
+fn tube(d,w,c) {
+    line(d,ink,w+12)
+    line(d,c,w)
+    put("&lt;g transform='translate(-2 -3)'&gt;")
+    line(d,milk,3)
+    end()
+}
+fn axle(x,y) {
+    disc(x,y,14,pair(shade,6))
+    disc(x,y,6,pair(ink,0))
+}
+fn pedal(x,y) {
+    shift(x,y)
+    path("M-42 -8H45L40 11H-37Z",ink,5)
+    line("M-29 3H-11M12 3H32",gold,4)
+    end()
+}
+fn chainset() {
+    # Two wheel turns per crank turn. Keep the chain visible around both cogs.
+    layer("rear-cog")
+    shift(REAR,HUB)
+    disc(0,0,28,pair(ink,2))
+    ring(0,0,21,pair(shade,8))
+    for j in 0 .. 5 {
+        spin(j*72)
+        disc(0,-21,3,pair(deep,0))
+        end()
+    }
+    end()
+    end()
+    axle(REAR,HUB)
+    layer("front-arm")
+    shift(CX,CY)
+    disc(0,0,58,pair(ink,4))
+    ring(0,0,53,pair(shade,4))
+    disc(0,0,45,pair("#327087",3))
+    for j in 0 .. 5 {
+        spin(j*72)
+        path("M-7 -39Q-25 -37 -33 -23L-16 -13Q-5 -12 -7 -39Z",deep,3)
+        disc(8, -36,4,pair(milk,0))
+        end()
+    }
+    end()
+    tube(arm(-1),12,shade)
+    axle(CX,CY)
+    end()
+}
+fn drive() {
+    # External tangent at the top. The lower return hangs 8.07 units at midpoint.
+    # Eighty graphic links at 402/36 pitch travel 36 links per crank turn.
+    d = "M596.11 758L888.219 759A64 64 0 1 1 873.93 885.434C826.436 874.731 777.167 871.904 729.673 861.201S636.459 831.92 588.965 821.217A32 32 0 0 1 596.11 758Z"
+    line(d,ink,12)
+    put("&lt;path id='chain' fill='none' stroke='#a5b9bd' stroke-width='3' stroke-dasharray='3 8.16666667' d='",d,"'/&gt;")
+    chainset()
+}
+fn cables() {
+    # Distinct housings from the hood. The longer one passes through two
+    # stops on the underside of the top tube and arcs over the rear bridge.
+    layer("rear-cable")
+    line("M1273 425C1222 406 1154 416 1144 472C1138 506 1174 539 1123 549L838 571C786 578 709 570 687 583",ink,5)
+    line("M1101 539L1102 550M838 554L839 571",ink,12)
+    line("M1095 551L1109 550M832 571L846 570",shade,4)
+    end()
+    layer("front-cable")
+    line("M1290 429C1366 429 1381 547 1290 561L1274 566",ink,5)
+    end()
+}
+fn brakes() {
+    # Side-pull calipers. The pad centres sit on the 174-unit brake tracks.
+    layer("rear-brake")
+    # Seatstay bridge, cable adjuster, leading arm and near-side shoe
+    path("M715 603L720 585L742 595L736 615Z",red,6)
+    line("M689 581L676 601",ink,12)
+    line("M687 584L682 591",gold,6)
+    line("M683 587L690 592",ink,5)
+    path("M736 607Q706 599 688 591L673 593Q690 613 675 636L690 643Q708 624 704 611L727 616Z",shade,7)
+    line("M699 608Q699 621 690 629",milk,4)
+    line("M670 632L698 648",ink,15)
+    line("M674 634L695 646",cold,6)
+    disc(684,640,6,pair(milk,4))
+    disc(730,606,10,pair(gold,5))
+    disc(730,606,4,pair(ink,0))
+    end()
+    layer("front-brake")
+    # Fork crown and front cable stop
+    line("M1281 564L1262 570",ink,12)
+    line("M1279 565L1273 567",gold,6)
+    path("M1220 574L1267 562Q1259 577 1252 580Q1276 588 1270 618L1255 619Q1257 590 1228 588Z",shade,7)
+    line("M1243 583Q1261 587 1264 604",milk,4)
+    line("M1246 619L1278 616",ink,15)
+    line("M1250 618L1274 616",cold,6)
+    disc(1262,617,6,pair(milk,4))
+    disc(1226,578,10,pair(gold,5))
+    disc(1226,578,4,pair(ink,0))
+    end()
+}
+fn bars() {
+    tube("M1187 499L1170 454L1237 442",16,shade)
+    path("M1159 475L1184 466L1191 485L1166 494Z",ink,3)
+    line("M1225 444L1262 439Q1308 437 1309 477C1310 506 1287 521 1256 527L1231 531",ink,34)
+    line("M1225 444L1262 439Q1308 437 1309 477C1310 506 1287 521 1256 527L1231 531",cold,20)
+    line("M1230 439L1262 434Q1296 431 1301 457",aqua,6)
+    line("M1233 521L1238 540M1250 518L1255 536M1267 514L1274 530M1283 507L1294 521M1297 496L1311 505",ink,4)
+    path("M1260 425L1274 403Q1282 396 1289 406L1297 433L1286 451L1271 447Z",ink,6)
+    line("M1291 434Q1337 439 1332 501",ink,14)
+    line("M1294 431Q1333 437 1332 475",shade,4)
+}
+fn bike() {
+    # Far-side pedal and arm pass behind both wheels and the central frame.
+    farleg()
+    layer("rear-arm")
+    tube(arm(1),10,cold)
+    disc(CX+DX,CY+DY,6,pair(shade,4))
+    end()
+    layer("wheels")
+    wheel(REAR)
+    wheel(FRONT)
+    end()
+    layer("machine")
+    tube("M596 790L775 543",12,red)
+    tube("M596 790L888 823",14,red)
+    tube("M763 516L784 569",19,shade)
+    tube("M775 543L1196 518",25,red)
+    flat("M975 533L1077 527L1057 540L951 546Z",milk)
+    tube("M776 544L888 823",25,red)
+    tube("M888 823L1224 594",36,red)
+    flat("M955 762L1133 640L1115 680L930 803Z",milk)
+    flat("M1139 636L1152 627L1134 667L1121 676Z M1159 622L1168 616L1150 656L1141 662Z",ink)
+    tube("M1222 591Q1245 646 1257 727Q1265 771 1280 790",21,red)
+    path("M1170 499L1210 487L1248 599L1204 613Z","url(#enamel)",7)
+    line("M1174 508L1210 497M1207 603L1242 592",milk,5)
+
+    axle(FRONT,HUB)
+    cables()
+    shift(-38,78)
+    path("M686 440Q727 450 859 451L841 478Q752 503 687 461Z",cold,8)
+    path("M667 431Q711 413 774 430L863 438Q887 457 852 461Q791 463 752 475Q664 484 667 431Z",ink,7)
+    line("M689 464Q738 481 775 462",red,5)
+    end()
+    drive()
+    bars()
+    path("M1191 531L1212 523L1215 539L1208 554L1196 546Z",gold,4)
+    flat("M1195 533L1209 529L1206 542Z",red)
+    brakes()
+    end()
+}
+fn farleg() {
+    links(1)
+    layer("back-shoe")
+    pedal(CX+DX,CY+DY)
+    put("&lt;g transform='translate(948 127) scale(.775 1) translate(-933 0)'&gt;")
+    path("M936 696Q958 708 979 707C1008 699 1028 701 1046 714Q1024 712 1023 719Q1042 719 1054 733Q1025 728 1018 734L1036 744Q1005 740 990 746Q949 752 930 745Q913 728 936 696Z","#e86a24",9)
+    line("M956 725Q989 714 1017 717M963 737Q993 725 1015 730",gold,6)
+    end()
+    end()
+}
+fn main() { bike() nearleg() }
+fn arm(sign) {
+    return join("M",decimal(CX)," ",decimal(CY),"L",decimal(CX+sign*DX)," ",decimal(CY+sign*DY))
+}
+fn links(side) {
+    c = "#f98a29"
+    hi = "#ffdf71"
+    f = "near"
+    if side &gt; 0 { c = "#d45a23" hi = "#f6a533" f = "back" }
+    # Overlap the rounded cap at the knee. The shin highlight faces forward.
+    layer(join(f,"-thigh"))
+    path("M0 -34L218 -23A23 23 0 0 1 218 23L0 34Z",c,10)
+    line("M57 -17L204 -11",hi,7)
+    end()
+    layer(join(f,"-shin"))
+    path("M0 -23L218 -17L218 17L0 23A23 23 0 0 1 0 -23Z",c,10)
+    line("M14 -11L185 -9",hi,7)
+    flat("M0 -18A18 18 0 0 0 0 18L19 13L19 -13Z",c)
+    line("M-12 -5Q-16 5 -5 10",hi,5)
+    end()
+}
+fn nearleg() {
+    links(-1)
+    layer("near-shoe")
+    pedal(CX-DX,CY-DY)
+    put("&lt;g transform='translate(780 -127) scale(.77 1) translate(-792 0)'&gt;")
+    path("M782 825L822 840L808 867Q787 871 765 850Z","#ff8140",8)
+    path("M769 845C796 858 814 850 831 845Q872 832 901 848Q880 846 871 856Q895 854 912 871Q892 867 872 872Q885 872 899 886Q867 879 840 885Q782 897 750 875Q740 863 769 845Z","url(#pouch)",10)
+    flat("M771 866Q821 846 870 849Q831 852 781 877Z","#fff088")
+    line("M815 867Q846 856 868 856M811 879Q844 868 867 872","#c6482f",4)
+    end()
+    end()
+}
+</pre></article><article id='wh-marks.txt'><div class='codehead'><div><strong>src/marks.txt</strong><p>Shared drawing primitives and palette.</p></div><span>2272 B</span><a class='raw' href='src/marks.txt' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/marks.txt'># SLIPSTREAM   /   Humboldt 0.6
+# All dimensions in half-resolution design units. The paper is 4K UHD.
+data ink = "#10263e"
+data deep = "#081b32"
+data milk = "#fff6db"
+data light = "#fffef0"
+data aqua = "#35d7c4"
+data cold = "#137e91"
+data shade = "#aacfd1"
+data red = "#fa493c"
+data gold = "#ffb52f"
+data none = "none"
+
+fn path(d,c,w) {
+    put("&lt;path fill='",c,"' stroke-width='",decimal(w),"' d='",d,"'/&gt;\n")
+}
+fn flat(d,c) { path(d,c,0) }
+fn line(d,c,w) {
+    put("&lt;path fill='none' stroke='",c,"' stroke-width='",decimal(w),"' d='",d,"'/&gt;\n")
+}
+fn pair(a,b) { t = list(2) t[0] = a t[1] = b return t }
+fn disc(x,y,r,style) { c = style[0] w = style[1] 
+    put("&lt;circle cx='",decimal(x),"' cy='",decimal(y),"' r='",decimal(r),"' fill='",c,"' stroke-width='",decimal(w),"'/&gt;\n")
+}
+fn ring(x,y,r,style) { c = style[0] w = style[1]
+    put("&lt;circle cx='",decimal(x),"' cy='",decimal(y),"' r='",decimal(r),"' fill='none' stroke='",c,"' stroke-width='",decimal(w),"'/&gt;\n")
+}
+fn oval(x,y,rx,style) { ry = style[0] c = style[1]
+    put("&lt;ellipse cx='",decimal(x),"' cy='",decimal(y),"' rx='",decimal(rx),"' ry='",decimal(ry),"' fill='",c,"' stroke-width='0'/&gt;\n")
+}
+fn layer(id) { put("&lt;g id='",id,"'&gt;\n") }
+fn shift(x,y) { put("&lt;g transform='translate(",decimal(x)," ",decimal(y),")'&gt;\n") }
+fn spin(a) { put("&lt;g transform='rotate(",decimal(a),")'&gt;\n") }
+fn end() { put("&lt;/g&gt;\n") }
+fn fade(id,top,mid,bottom) {
+    put("&lt;linearGradient id='",id,"' x2='0' y2='1'&gt;&lt;stop stop-color='",top,"'/&gt;&lt;stop offset='.57' stop-color='",mid,"'/&gt;&lt;stop offset='1' stop-color='",bottom,"'/&gt;&lt;/linearGradient&gt;\n")
+}
+fn dots(id,colour) {
+    put("&lt;pattern id='",id,"' patternUnits='userSpaceOnUse' width='9' height='9'&gt;")
+    disc(2,2,1,pair(colour,0))
+    disc(7,7,1,pair(colour,0))
+    put("&lt;/pattern&gt;")
+}
+fn palettes() {
+    put("&lt;defs&gt;\n")
+    dots("screen","#cf4b42")
+    dots("blueScreen","#32637a")
+    fade("sky","#f77566","#ffb567","#ffe4a1")
+    fade("sea","#1fa9b5","#4edbc4","#b8efd1")
+    fade("sun","#fffee2","#ffeb9b","#ffd679")
+    fade("pouch","#ffd94f","#ff9c25","#f55a28")
+    fade("ivory",light,milk,"#ffe5b3")
+    fade("rim","#344259",ink,deep)
+    fade("enamel","#ff8062",red,"#cf2542")
+    put("&lt;/defs&gt;\n")
+}
+# Landscape elements are grouped by distance, from sky to road.
+</pre></article><article id='wh-layout.txt'><div class='codehead'><div><strong>src/layout.txt</strong><p>Geometric dimensions in the design coordinate system.</p></div><span>336 B</span><a class='raw' href='src/layout.txt' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/layout.txt'># Mechanical datums shared by the drawing and the Lattice Atlas survey.
+# Screen frame, x right and y down. These are anchors, not a rig.
+const REAR = 596
+const FRONT = 1280
+const HUB = 790
+const TIRE = 201
+const WIDTH = 20
+const CX = 888
+const CY = 823
+const DX = 84
+const DY = 58
+const ROAD = 1001
+const TALL = 1080
+const WIDE = 1920
+</pre></article><article id='wh-Web.hn'><div class='codehead'><div><strong>src/Web.hn</strong><p>Public motion compiler entry point.</p></div><span>146 B</span><a class='raw' href='src/Web.hn' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/Web.hn'>use webcore
+# Public compiler entry. All outputs remain capability free.
+fn main(score,time,scene,vm) {
+    return compile(score,time,scene,vm)
+}
+</pre></article><article id='wh-webcore.txt'><div class='codehead'><div><strong>src/webcore.txt</strong><p>Parse and validate a score, sample its curves and emit CSS or a fixed pose.</p></div><span>21717 B</span><a class='raw' href='src/webcore.txt' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/webcore.txt'>use wasm, depth
+# Web Humboldt | checked timelines to CSS, expanded keys or a fixed pose.
+# Periods in ms. Offsets in permille. Angles in tenths of a degree.
+# Internal x,y use hundredths. Scale and opacity use permille.
+# Each principal track is lowered once. Shared layers reuse its keyframes.
+
+const CSS = -1
+const SINGLE = -2
+const FLAT = -3
+const BATCH = -4
+const OX = 0
+const OY = 1
+const SAMPLE = 2
+const DASH = 3
+const PERIOD = 4
+const NAME = 5
+const FLAGS = 6
+const FIRST = 7
+const TURN = 8
+const CURVED = 9
+const VM = 10
+const KEYS = 11
+const SIZE = 12
+
+fn reader(b) {
+    s = list(2)
+    s[0] = b
+    s[1] = 0
+    return s
+}
+fn word(s) {
+    b = s[0]
+    i = s[1]
+    while i &lt; len(b) {
+        if b[i] == '#' { i = find(b,10,i) }
+        else if b[i] &lt;= 32 { i += 1 }
+        else { break }
+    }
+    a = i
+    while i &lt; len(b) { if b[i] &lt;= 32 { break } i += 1 }
+    s[1] = i
+    return b[a:i]
+}
+fn integer(b,lo,hi) {
+    if len(b) &lt; 1 or len(b) &gt; 10 { stop("expected integer") }
+    neg = b[0] == '-'
+    if len(b) == neg { stop("missing number") }
+    n = 0
+    for i in neg .. len(b) {
+        if b[i] &lt; 48 or b[i] &gt; 57 { stop("bad integer ",b) }
+        n = n*10 + b[i]-48
+    }
+    if neg { n = 0-n }
+    if n &lt; lo or n &gt; hi { stop("outside channel range ",b) }
+    return n
+}
+fn next(s) { return integer(word(s),-1000000,1000000) }
+fn ident(name) {
+    if len(name) &lt; 1 or len(name) &gt; 48 { stop("bad name length") }
+    for i in 0 .. len(name) {
+        c = name[i]
+        if c &gt;= 'a' and c &lt;= 'z' { continue }
+        if i &gt; 0 and ((c &gt;= '0' and c &lt;= '9') or c == '-') { continue }
+        stop("invalid target ",name)
+    }
+}
+fn fraction(n,base) {
+    if n &lt; 0 { put("-") n = 0-n }
+    put(decimal(n/base))
+    if n%base {
+        t = decimal(base+n%base)
+        put(".",t[1:len(t)])
+    }
+}
+fn emit(v) {
+    put("transform:translate(")
+    fraction(v[1],100)
+    put("px,")
+    fraction(v[2],100)
+    put("px) rotate(")
+    fraction(v[3],10)
+    put("deg) scale(")
+    fraction(v[4],1000)
+    put(",")
+    fraction(v[5],1000)
+    put(");")
+    put("opacity:") fraction(v[6],1000) put(";")
+}
+fn pose(t,x,y,a) {
+    p = list(7)
+    p[0] = t
+    p[1] = x
+    p[2] = y
+    p[3] = a
+    p[4] = 1000
+    p[5] = 1000
+    p[6] = 1000
+    return p
+}
+fn key(s,precision) {
+    if word(s) != "key" { stop("key required") }
+    t = integer(word(s),0,1000)
+    # Fine accepts the full coordinate envelope after =flat lowering.
+    limit = 100000000/precision
+    x = integer(word(s),0-limit,limit)
+    y = integer(word(s),0-limit,limit)
+    a = next(s)
+    v = pose(t,x*precision,y*precision,a)
+    v[4] = integer(word(s),0,8000)
+    v[5] = integer(word(s),0,8000)
+    v[6] = integer(word(s),0,1000)
+    return v
+}
+fn frame(prev,now,t,d) {
+    if t &gt;= prev[0]*d and t &lt; now[0]*d {
+        v = list(7)
+        for j in 1 .. 7 {
+            v[j] = prev[j]+(now[j]-prev[j])*(t-prev[0]*d)/((now[0]-prev[0])*d)
+        }
+        return v
+    }
+}
+
+# CSS individual properties compose translate, rotate, scale in this order.
+# Keep a transform list for explicit turns, including full revolutions.
+fn compact(n,base) {
+    if n%base == 0 { put(decimal(n/base)) return 0 }
+    if n &lt; 0 { put("-") n = 0-n }
+    while base &gt; 1 and n%10 == 0 { n /= 10 base /= 10 }
+    if n &gt; 0 and n &lt; base {
+        t = decimal(n+base)
+        put(".",t[1:len(t)])
+    } else { fraction(n,base) }
+}
+fn length(x) { compact(x,100) if x != 0 { put("px") } }
+fn properties(v,mask,turn) {
+    if mask &amp; 1 {
+        put("translate:") length(v[1])
+        if v[2] { put(" ") length(v[2]) }
+        if mask &amp; 14 { put(";") }
+    }
+    if mask &amp; 2 {
+        if turn { put("transform:rotate(") } else { put("rotate:") }
+        compact(v[3],10) put("deg")
+        if turn { put(")") }
+        if mask &amp; 12 { put(";") }
+    }
+    if mask &amp; 4 {
+        put("scale:") compact(v[4],1000)
+        if v[5] != v[4] { put(" ") compact(v[5],1000) }
+        if mask &amp; 8 { put(";") }
+    }
+    if mask &amp; 8 { put("opacity:") compact(v[6],1000) }
+}
+fn changes(a,b) {
+    d = 0
+    if a[1] != b[1] or a[2] != b[2] { d |= 1 }
+    if a[3] != b[3] { d |= 2 }
+    if a[4] != b[4] or a[5] != b[5] { d |= 4 }
+    if a[6] != b[6] { d |= 8 }
+    return d
+}
+fn style(name,tr,mode) {
+    put("#",name,"{")
+    if not tr[DASH] {
+        put("transform-origin:")
+        length(tr[OX]*100) put(" ") length(tr[OY]*100) put(";")
+        m = changes(pose(0,0,0,0),tr[FIRST]) &amp; (15-tr[FLAGS])
+        if m { properties(tr[FIRST],m,tr[TURN]) put(";") }
+    }
+    put("animation:wh-",tr[NAME]," ",decimal(tr[PERIOD]),"ms linear infinite both}\n")
+    if mode == CSS { put("#reset:checked~main #",name,"{animation-name:re-",tr[NAME],"}\n") }
+}
+fn header(tr) {
+    put(tr[NAME]," ",decimal(tr[PERIOD])," ",decimal(tr[OX])," ",decimal(tr[OY]))
+}
+fn flatkey(v) {
+    put("key ",decimal(v[0]))
+    for j in 1 .. 7 { put(" ",decimal(v[j])) }
+    put("\n")
+}
+# Each CSS property interpolates independently between its own explicit
+# stops. Drop only exactly collinear intermediate channel declarations.
+fn turning(a,b,c,j) {
+    return (b[j]-a[j])*(c[0]-b[0]) != (c[j]-b[j])*(b[0]-a[0])
+}
+fn essential(a,b,c,mask) {
+    out = 0
+    if mask &amp; 1 and (turning(a,b,c,1) or turning(a,b,c,2)) { out |= 1 }
+    if mask &amp; 2 and turning(a,b,c,3) { out |= 2 }
+    if mask &amp; 4 and (turning(a,b,c,4) or turning(a,b,c,5)) { out |= 4 }
+    if mask &amp; 8 and turning(a,b,c,6) { out |= 8 }
+    return out
+}
+fn masks(tr,keys,n) {
+    m = bytes(n)
+    if n == 0 { return m }
+    m[0] = tr[FLAGS]
+    m[n-1] = tr[FLAGS]
+    for i in 1 .. n-1 {
+        m[i] = essential(keys[i-1],keys[i],keys[i+1],tr[FLAGS])
+    }
+    return m
+}
+fn stylesheet(tr,keys,m,prefix) {
+    put("@keyframes ",prefix,tr[NAME],"{")
+    if tr[DASH] {
+        put("0%{stroke-dashoffset:0}100%{stroke-dashoffset:",decimal(tr[SAMPLE]),"}")
+    } else {
+        n = len(m)
+        for i in 0 .. n {
+            v = keys[i]
+            mask = m[i]
+            if mask == 0 and i &gt; 0 and i+1 &lt; n { continue }
+            compact(v[0],10)
+            put("%{")
+            properties(v,mask,tr[TURN])
+            put("}")
+        }
+    }
+    put("}\n")
+}
+fn publish(tr,keys,n,mode) {
+    if mode == FLAT {
+        if tr[DASH] {
+            put("dash ") header(tr) put(" ",decimal(tr[SAMPLE]),"\n")
+        } else {
+            put("fine ") header(tr) put("\n")
+            for i in 0 .. n { flatkey(keys[i]) }
+        }
+    } else {
+        style(tr[NAME],tr,mode)
+        m = masks(tr,keys,n)
+        stylesheet(tr,keys,m,"wh-")
+        if mode == CSS { stylesheet(tr,keys,m,"re-") }
+    }
+}
+# Shape-preserving cubic Hermite. Slopes are in channel units per period.
+# At extrema, rests and open endpoints the derivative is zero. At an
+# interior knot choose the smaller same-sign secant (the minmod limiter).
+fn magnitude(n) { if n &lt; 0 { return 0-n } return n }
+fn tangent(a,b,c,j) {
+    if kind(a) == 0 or kind(c) == 0 { return 0 }
+    x = b[j]-a[j]
+    y = c[j]-b[j]
+    if x == 0 or y == 0 or (x &lt; 0) != (y &lt; 0) { return 0 }
+    l = b[0]-a[0]
+    r = c[0]-b[0]
+    if l &lt; 0 { l += 1000 }
+    if r &lt; 0 { r += 1000 }
+    if magnitude(x)*r &lt;= magnitude(y)*l { return x*1000/l }
+    return y*1000/r
+}
+fn slopes(keys,i,n) {
+    out = list(7)
+    b = keys[i]
+    for j in 1 .. 7 {
+        if i &gt; 0 and i &lt; n-1 { out[j] = tangent(keys[i-1],b,keys[i+1],j) }
+        else if n &gt; 2 and keys[0][j] == keys[n-1][j] {
+            out[j] = tangent(keys[n-2],b,keys[1],j)
+        } else { out[j] = 0 }
+    }
+    return out
+}
+fn bend(j,v) {
+    v = magnitude(v)
+    if j &lt;= 2 { return (v+24)/25 }
+    if j == 3 { return v*2 }
+    if j == 6 { return (v+15)/16 }
+    return v
+}
+# Retain original times, adding integer-permille subkeys only in curved
+# spans. Both backends interpolate these same rounded points linearly.
+fn subdivide(k,period) {
+    dt = k[1][0]-k[0][0]
+    worst = 0
+    for j in 1 .. 7 {
+        delta = k[1][j]-k[0][j]
+        for r in 2 .. 4 {
+            t = k[r][j]*dt/1000
+            b = bend(j,t-delta)
+            if b &gt; worst { worst = b }
+        }
+    }
+    if worst == 0 { return 1 }
+    limit = 3+period*dt/50000
+    if limit &gt; 16 { limit = 16 }
+    if limit &gt; dt { limit = dt }
+    parts = 3
+    if parts &gt; limit { return limit }
+    while parts &lt; limit and parts*parts &lt; worst { parts += 1 }
+    return parts
+}
+fn sampleChannel(k,j,u,vm) {
+    if k[0][j] == k[1][j] { return k[0][j] }
+    p = list(2)
+    q = list(2)
+    dt = k[1][0]-k[0][0]
+    for r in 0 .. 2 {
+        p[r] = k[r][j]
+        q[r] = k[r+2][j]*dt/1000
+    }
+    return cubic(vm,u,p,q)
+}
+fn point(k,i,parts,vm) {
+    if i == 0 { return k[0] }
+    if i == parts { return k[1] }
+    dt = k[1][0]-k[0][0]
+    step = (i*dt+parts/2)/parts
+    u = (1000*step+dt/2)/dt
+    v = list(7)
+    v[0] = k[0][0]+step
+    for j in 1 .. 7 { v[j] = sampleChannel(k,j,u,vm) }
+    return v
+}
+fn span(keys,i,n) {
+    k = list(4)
+    k[0] = keys[i]
+    k[1] = keys[i+1]
+    k[2] = slopes(keys,i,n)
+    k[3] = slopes(keys,i+1,n)
+    return k
+}
+fn lower(tr,keys,n,mode) {
+    points = list(1001)
+    points[0] = keys[0]
+    used = 1
+    slopesAtRight = slopes(keys,0,n)
+    k = list(4)
+    for i in 0 .. n-1 {
+        k[0] = keys[i]
+        k[1] = keys[i+1]
+        k[2] = slopesAtRight
+        slopesAtRight = slopes(keys,i+1,n)
+        k[3] = slopesAtRight
+        parts = subdivide(k,tr[PERIOD])
+        for j in 1 .. parts+1 {
+            points[used] = point(k,j,parts,tr[VM])
+            used += 1
+        }
+    }
+    publish(tr,points,used,mode)
+}
+fn fixedPoint(tr,k,elapsed) {
+    parts = subdivide(k,tr[PERIOD])
+    d = tr[PERIOD]
+    lo = 0
+    hi = parts
+    dt = k[1][0]-k[0][0]
+    while hi-lo &gt; 1 {
+        i = (lo+hi)/2
+        if (k[0][0]+(i*dt+parts/2)/parts)*d &lt;= elapsed { lo = i }
+        else { hi = i }
+    }
+    return frame(point(k,lo,parts,tr[VM]),point(k,hi,parts,tr[VM]),elapsed,d)
+}
+fn sample(tr,keys,n,ms) {
+    d = tr[PERIOD]
+    elapsed = ms%d*1000
+    lo = 0
+    hi = n-1
+    while hi-lo &gt; 1 {
+        i = (hi+lo)/2
+        if keys[i][0]*d &lt;= elapsed { lo = i }
+        else { hi = i }
+    }
+    if keys[lo][0]*d == elapsed { return keys[lo] }
+    if tr[CURVED] { return fixedPoint(tr,span(keys,lo,n),elapsed) }
+    return frame(keys[lo],keys[hi],elapsed,d)
+}
+fn readKeys(s,op,keys,tr) {
+    if op == "depth" { tr[FLAGS] = 4 return depthKeys(keys,integer(word(s),1,3)) }
+    if op == "turn" or op == "slide" {
+        keys[0] = pose(0,0,0,0)
+        if op == "turn" { keys[1] = pose(1000,0,0,next(s)) }
+        else { keys[1] = pose(1000,next(s)*100,next(s)*100,0) }
+        tr[FLAGS] = changes(keys[0],keys[1])
+        return 2
+    }
+    factor = 1+99*(op == "track" or op == "smooth")
+    keys[0] = key(s,factor)
+    if keys[0][0] != 0 { stop("track must start at 0") }
+    n = 1
+    tr[FLAGS] = 0
+    while keys[n-1][0] &lt; 1000 {
+        v = key(s,factor)
+        if v[0] &lt;= keys[n-1][0] { stop("keys out of order ",tr[NAME]) }
+        if tr[FLAGS] != 15 { tr[FLAGS] |= changes(keys[0],v) }
+        keys[n] = v
+        n += 1
+    }
+    return n
+}
+fn track(s,op,tr,mode) {
+    tr[PERIOD] = integer(word(s),50,600000)
+    tr[OX] = next(s)
+    tr[OY] = next(s)
+    tr[DASH] = op == "dash"
+    tr[TURN] = op == "turn"
+    tr[CURVED] = op == "smooth" or op == "smoothfine"
+    if tr[DASH] {
+        tr[SAMPLE] = next(s)
+        if mode == BATCH { tr[KEYS] = tr[SAMPLE] }
+        else if mode &gt;= 0 { tr[SAMPLE] = dashAt(tr[SAMPLE],mode,tr[PERIOD]) }
+        else { publish(tr,list(0),0,mode) }
+        return 0
+    }
+    keys = list(1001)
+    n = readKeys(s,op,keys,tr)
+    tr[FIRST] = keys[0]
+    if mode == BATCH {
+        tr[KEYS] = keys
+        tr[SIZE] = n
+    }
+    else if mode &gt;= 0 { tr[SAMPLE] = sample(tr,keys,n,mode) }
+    else if tr[CURVED] { lower(tr,keys,n,mode) }
+    else { publish(tr,keys,n,mode) }
+}
+fn dashAt(delta,ms,period) { return delta*(ms%period)*100/period }
+# Fixed-size open-address index. A follow entry references the principal
+# record itself, sharing the period, pivot, expanded keys and fixed pose.
+fn catalog(vm) {
+    c = list(6)
+    c[0] = list(512)
+    c[1] = list(256)
+    c[2] = list(256)
+    c[3] = 0
+    c[4] = vm
+    return c
+}
+fn slot(c,name) {
+    h = 0
+    for i in 0 .. len(name) { h = (h*31+name[i]) &amp; 511 }
+    while kind(c[0][h]) {
+        if c[1][c[0][h]] == name { break }
+        h = (h+1) &amp; 511
+    }
+    return h
+}
+fn follow(s,name,c,mode) {
+    parent = word(s)
+    j = c[0][slot(c,parent)]
+    if kind(j) == 0 { stop("follow needs an earlier track ",parent) }
+    tr = c[2][j]
+    if mode == FLAT { put("follow ",name," ",tr[NAME],"\n") }
+    else if mode &lt; 0 and mode != BATCH { style(name,tr,mode) }
+    return tr
+}
+fn register(s,op,c,mode) {
+    if mode == BATCH and op != "fine" and op != "follow" and op != "dash" {
+        stop("frame worker requires a lowered score")
+    }
+    if op != "depth" and op != "follow" and op != "dash" and op != "turn" and op != "slide" and op != "track" and op != "fine" and op != "smooth" and op != "smoothfine" {
+        stop("unknown operation ",op)
+    }
+    name = word(s)
+    ident(name)
+    n = c[3]
+    if n == 256 { stop("track limit") }
+    h = slot(c,name)
+    if kind(c[0][h]) { stop("duplicate track ",name) }
+    if op == "follow" { tr = follow(s,name,c,mode) }
+    else {
+        tr = list(13)
+        tr[NAME] = name
+        tr[VM] = c[4]
+        track(s,op,tr,mode)
+    }
+    c[0][h] = n
+    c[1][n] = name
+    c[2][n] = tr
+    c[3] += 1
+}
+# The animation shorthand resets play state, so apply this common rule
+# only after all shorthands (including follows) have been declared.
+fn shared(c) {
+    for i in 0 .. c[3] {
+        if i { put(",") }
+        put("#",c[1][i])
+    }
+    put("{transform-box:view-box;animation-play-state:var(--play,running)}\n")
+}
+fn compile(score,time,scene,vm) {
+    if kind(score) != 2 { stop("motion score required") }
+    mode = CSS
+    page = 0
+    bound = 0
+    if kind(time) == 2 {
+        if time == "pagecheck" {
+            if kind(scene) != 2 { stop("pagecheck requires scene") }
+            mode = 0
+            page = 1
+        }
+        else if time == "pagecss" or time == "svgcss" {
+            if kind(scene) != 2 { stop("compiled player requires scene") }
+            bound = 1
+            page = time == "pagecss"
+            if not page { mode = SINGLE }
+        }
+        else if time == "single" { mode = SINGLE }
+        else if time == "flat" { mode = FLAT }
+        else if time != "css" { mode = integer(time,0,86400000) }
+    }
+    if mode &lt; 0 and not bound {
+        if kind(vm) { stop("use score =css|=single|=flat [module]") }
+        vm = scene
+    }
+    if kind(vm) { checkWasm(vm) } else { vm = motionModule() }
+    c = parseTracks(score,mode,vm,page)
+    if bound { scenePlan(scene,c) }
+    if mode &gt;= 0 { output(scene,c) }
+    else if mode != FLAT { shared(c) }
+}
+fn parseTracks(score,mode,vm,page) {
+    c = catalog(vm)
+    c[5] = page
+    s = reader(score)
+    loop {
+        op = word(s)
+        if len(op) == 0 { break }
+        register(s,op,c,mode)
+    }
+    if c[3] == 0 { stop("empty score") }
+    return c
+}
+# Fixed poses use the same decimal conversion and attribute bytes in
+# single-pose output and in the worker. Preserve signed subunit offsets.
+fn fixedNumber(n,base) {
+    if n%base == 0 { return decimal(n/base) }
+    sign = ""
+    if n &lt; 0 { sign = "-" n = 0-n }
+    t = decimal(base+n%base)
+    return join(sign,decimal(n/base),".",t[1:len(t)])
+}
+fn vector(tr,v) {
+    if tr[DASH] { return join(" stroke-dashoffset=\"",fixedNumber(v,100),"\"") }
+    x = tr[OX]
+    y = tr[OY]
+    a = join(" transform='translate(",decimal(x)," ",decimal(y),") translate(",
+        fixedNumber(v[1],100)," ",fixedNumber(v[2],100),") rotate(")
+    b = join(fixedNumber(v[3],10),") scale(",fixedNumber(v[4],1000)," ",fixedNumber(v[5],1000))
+    return join(a,b,") translate(",decimal(0-x)," ",decimal(0-y),")' opacity='",fixedNumber(v[6],1000),"'")
+}
+
+# A scanner for trusted SVG, not an XML validator or sanitizer. Only a
+# quoted id on an opening element binds. Skip text, comments, CDATA and
+# processing instructions. Reject competing animation attributes.
+fn white(b,i) {
+    while i &lt; len(b) and b[i] &lt;= 32 {
+        if b[i] != 32 and b[i] != 9 and b[i] != 10 and b[i] != 13 { stop("illegal tag whitespace") }
+        i += 1
+    }
+    return i
+}
+fn through(b,i,delimiter) {
+    n = len(delimiter)
+    loop {
+        i = find(b,delimiter[n-1],i)
+        if i == len(b) { stop("unterminated XML construct") }
+        i += 1
+        if i &gt;= n and b[i-n:i] == delimiter { return i }
+    }
+}
+
+# Inline HTML lowercases attribute names before binding SVG. Refuse
+# ambiguous spellings for attributes relevant to the player.
+fn checkCase(name) {
+    n = len(name)
+    if n != 2 and n != 5 and n != 7 and n != 9 and n != 17 { return 0 }
+    for i in 0 .. n {
+        if name[i] &gt;= 65 and name[i] &lt;= 90 {
+            s = join(name)
+            for j in i .. n { if s[j] &gt;= 65 and s[j] &lt;= 90 { s[j] += 32 } }
+            if s == "id" or s == "style" or s == "transform" or s == "opacity" or s == "stroke-dashoffset" {
+                stop("noncanonical player attribute ",name)
+            }
+            break
+        }
+    }
+}
+fn reserved(id) {
+    return id == "pause" or id == "reset" or id == "wide" or id == "credits" or
+        id == "seek" or id == "zoom" or id == "desk" or id == "clock" or
+        id == "source" or id == "transport" or id == "loupe" or
+        id == "run" or id == "film" or id == "browse"
+}
+fn attr(b,i,c,t) {
+    start = i
+    while i &lt; len(b) and b[i] &gt; 32 and b[i] != '=' and b[i] != '&gt;' and b[i] != '/' { i += 1 }
+    if i == start { stop("missing attribute name") }
+    name = b[start:i]
+    if c[5] { checkCase(name) }
+    i = white(b,i)
+    if i == len(b) or b[i] != '=' { stop("missing equals") }
+    i = white(b,i+1)
+    if i == len(b) or (b[i] != 39 and b[i] != 34) { stop("expected quoted attribute") }
+    end = find(b,b[i],i+1)
+    if end == len(b) { stop("missing quote") }
+    if name == "id" {
+        if t[2] { stop("duplicate id attribute") }
+        t[2] = end+1
+        id = b[i+1:end]
+        # A character reference could alias a literal target after XML parsing.
+        if find(id,38,0) &lt; len(id) { stop("encoded scene id") }
+        if c[5] and reserved(id) { stop("reserved player id ",id) }
+        if len(id) &lt;= 48 { t[1] = c[0][slot(c,id)] }
+    } else if name == "style" { t[3] |= 3 }
+    else if name == "transform" or name == "opacity" { t[3] |= 1 }
+    else if name == "stroke-dashoffset" { t[3] |= 2 }
+    return end+1
+}
+fn readTag(b,i,c,t) {
+    if i &gt;= len(b) { stop("incomplete tag") }
+    if b[i] == '?' { return through(b,i,"?&gt;") }
+    if b[i] == '!' {
+        if i+3 &lt;= len(b) and b[i:i+3] == "!--" { return through(b,i+3,"--&gt;") }
+        if i+8 &lt;= len(b) and b[i:i+8] == "![CDATA[" { return through(b,i+8,"]]&gt;") }
+        stop("unsupported XML declaration")
+    }
+    start = i
+    while i &lt; len(b) and b[i] &gt; 32 and b[i] != '&gt;' and b[i] != '/' { i += 1 }
+    if i == start { stop("missing element name") }
+    t[0] = b[start:i]
+    loop {
+        before = i
+        i = white(b,i)
+        if i &gt;= len(b) { stop("incomplete opening tag") }
+        if b[i] == '&gt;' { return i+1 }
+        if b[i] == '/' and i+1 &lt; len(b) and b[i+1] == '&gt;' { return i+2 }
+        if i == before { stop("expected attribute separator") }
+        i = attr(b,i,c,t)
+    }
+}
+fn bind(c,seen,t) {
+    j = t[1]
+    tr = c[2][j]
+    if seen[j] { stop("ambiguous target ",c[1][j]) }
+    if t[3] &amp; (1+tr[DASH]) { stop("conflicting attribute on ",c[1][j]) }
+    seen[j] = 1
+    return tr
+}
+fn closeTag(b,i,name) {
+    end = i+len(name)
+    if end &gt;= len(b) or b[i:end] != name { stop("expected closing tag for ",name) }
+    end = white(b,end)
+    if end &gt;= len(b) or b[end] != '&gt;' { stop("invalid closing tag for ",name) }
+    return end+1
+}
+# Bind once. Even entries are immutable scene slices, odd entries point
+# directly to the track record. Rendering never searches for a tag again.
+fn scenePlan(b,c) {
+    if len(b) &lt; 5 or b[0:4] != "&lt;svg" { stop("expected svg root") }
+    plan = list(2*c[3]+1)
+    seen = bytes(c[3])
+    stack = list(256)
+    depth = 0
+    i = 0
+    cut = 0
+    slotNo = 0
+    loop {
+        i = find(b,'&lt;',i)
+        if i+1 &gt;= len(b) { stop("missing closing tag") }
+        if b[i+1] == '/' {
+            if depth == 0 { stop("unexpected closing tag") }
+            depth -= 1
+            i = closeTag(b,i+2,stack[depth])
+            if depth == 0 { break }
+            continue
+        }
+        t = list(4)
+        t[2] = 0
+        t[3] = 0
+        i = readTag(b,i+1,c,t)
+        if kind(t[0]) == 0 { continue }
+        if depth == 0 and (t[0] != "svg" or b[i-2] == '/') { stop("nonempty SVG root required") }
+        if b[i-2] != '/' {
+            if depth == len(stack) { stop("scene nesting limit") }
+            stack[depth] = t[0]
+            depth += 1
+        }
+        if kind(t[1]) {
+            bound = bind(c,seen,t)
+            plan[slotNo] = b[cut:t[2]]
+            plan[slotNo+1] = bound
+            cut = t[2]
+            slotNo += 2
+        }
+    }
+    if white(b,i) != len(b) { stop("data after svg root") }
+    for j in 0 .. c[3] { if seen[j] == 0 { stop("missing target ",c[1][j]) } }
+    plan[slotNo] = b[cut:len(b)]
+    return plan
+}
+fn output(scene,c) {
+    if kind(scene) == 0 {
+        for j in 0 .. c[3] {
+            tr = c[2][j]
+            put("#",c[1][j],"{")
+            if tr[DASH] { put("stroke-dashoffset:") fraction(tr[SAMPLE],100) }
+            else { emit(tr[SAMPLE]) }
+            put("}\n")
+        }
+        return 0
+    }
+    plan = scenePlan(scene,c)
+    for j in 0 .. c[3] {
+        tr = plan[2*j+1]
+        put(plan[2*j],vector(tr,tr[SAMPLE]))
+    }
+    put(plan[2*c[3]])
+}
+</pre></article><article id='wh-depth.txt'><div class='codehead'><div><strong>src/depth.txt</strong><p>Project repeating motion into depth.</p></div><span>684 B</span><a class='raw' href='src/depth.txt' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/depth.txt'># Perspective conveyor. Duplicate art at powers of two around the pivot.
+# One octave doubles projected size. Use the same samples per octave to
+# keep moving supports and lamps at the same depth over different periods.
+fn depthKeys(keys,octaves) {
+    steps = octaves*8
+    z = 1000000000
+    for i in 0 .. steps+1 {
+        if i%8 == 0 { z = 1000000000 &lt;&lt; (i/8) }
+        scale = (z+500000)/1000000
+        k = list(7)
+        k[0] = (i*1000+steps/2)/steps
+        k[1] = 0
+        k[2] = 0
+        k[3] = 0
+        k[4] = scale
+        k[5] = scale
+        k[6] = 1000
+        keys[i] = k
+        if i &lt; steps { z = (z*1090507733+500000000)/1000000000 }
+    }
+    return steps+1
+}
+</pre></article><article id='wh-Kernel.hn'><div class='codehead'><div><strong>src/Kernel.hn</strong><p>Write the binary WebAssembly curve module.</p></div><span>43 B</span><a class='raw' href='src/Kernel.hn' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/Kernel.hn'>use wasm
+fn main() { put(motionModule()) }
+</pre></article><article id='wh-wasm.txt'><div class='codehead'><div><strong>src/wasm.txt</strong><p>The WebAssembly bytes and the restricted build-time evaluator.</p></div><span>3154 B</span><a class='raw' href='src/wasm.txt' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/wasm.txt'># Web Humboldt | Motion kernel, WebAssembly 1.0, no imports or linear memory.
+# Signature cubic(u, start, end, entry tangent, exit tangent) -&gt; i64
+# u in [0,1000], tangents in units per segment. Accumulate before division.
+# start*1000^3 + (end-start)*u*u*(3000-2*u)
+#     + entry*u*(1000-u)^2 - exit*u*u*(1000-u), all over 1000^3.
+# Constants are signed LEB128. Local.get 20, const 42, + - * /s 7c..7f.
+data WH_HEADER = 00 61 73 6d 01 00 00 00
+data WH_TYPES = 01 0d 02 60 05 7e 7e 7e 7e 7e 01 7e 60 00 00
+data WH_FUNCS = 03 03 02 00 01
+data WH_EXPORT = 07 09 01 05 63 75 62 69 63 00 00
+data WH_START = 08 01 01
+data WH_P0 = 20 01 42 80 94 eb dc 03 7e
+data WH_BLEND = 20 02 20 01 7d 20 00 7e 20 00 7e 42 b8 17 42 02 20 00 7e 7d 7e 7c
+data WH_IN = 20 03 20 00 7e 42 e8 07 20 00 7d 7e 42 e8 07 20 00 7d 7e 7c
+data WH_OUT = 20 04 20 00 7e 20 00 7e 42 e8 07 20 00 7d 7e 7d
+data WH_DIV = 42 80 94 eb dc 03 7f 0b
+# start invokes cubic(250,0,64,0,0) == 10. Trap if false.
+data WH_ASSERT = 00 42 fa 01 42 00 42 c0 00 42 00 42 00 10 00 42 0a 52 04 40 00 0b 0b
+fn whOne(n) {
+    if n &lt; 0 or n &gt; 127 { stop("Wasm short length overflow") }
+    b = bytes(1)
+    b[0] = n
+    return b
+}
+fn whPrefix() { return join(WH_HEADER,WH_TYPES,WH_FUNCS,WH_EXPORT,WH_START) }
+fn whCode() { return join(WH_P0,WH_BLEND,WH_IN,WH_OUT,WH_DIV) }
+fn motionModule() {
+    body = join(whOne(0),whCode())
+    code = join(whOne(2),whOne(len(body)),body,whOne(len(WH_ASSERT)),WH_ASSERT)
+    return join(whPrefix(),whOne(10),whOne(len(code)),code)
+}
+# Only the exact emitted module is admitted. This is not a general VM.
+fn checkWasm(w) {
+    if kind(w) != 2 { stop("motion module required") }
+    if w != motionModule() { stop("unsupported motion module") }
+}
+fn cubic(wasm,u,ab,tangents) {
+    if kind(wasm) == 0 { wasm = motionModule() }
+    if u &lt; 0 or u &gt; 1000 { stop("phase outside motion kernel") }
+    args = list(5)
+    args[0] = u
+    args[1] = ab[0]
+    args[2] = ab[1]
+    args[3] = tangents[0]
+    args[4] = tangents[1]
+    # First body follows section id, size, function count, body size, local count.
+    pc = len(whPrefix())+5
+    stack = list(12)
+    top = 0
+    loop {
+        op = wasm[pc]
+        pc += 1
+        if op == 0x0b { break }
+        if op == 0x20 {
+            stack[top] = args[wasm[pc]]
+            pc += 1
+            top += 1
+        } else if op == 0x42 {
+            n = 0
+            bits = 0
+            loop {
+                b = wasm[pc]
+                pc += 1
+                n = n | ((b &amp; 127) &lt;&lt; bits)
+                bits += 7
+                if b &lt; 128 { break }
+            }
+            # Every constant in the admitted expression is nonnegative.
+            stack[top] = n
+            top += 1
+        } else {
+            top -= 1
+            a = stack[top-1]
+            b = stack[top]
+            if op == 0x7c { stack[top-1] = a+b }
+            else if op == 0x7d { stack[top-1] = a-b }
+            else if op == 0x7e { stack[top-1] = a*b }
+            else if op == 0x7f { stack[top-1] = a/b }
+            else { stop("unsupported Wasm instruction") }
+        }
+    }
+    if top != 1 { stop("Wasm result arity") }
+    return stack[0]
+}
+</pre></article><article id='wh-Conformance.hn'><div class='codehead'><div><strong>src/Conformance.hn</strong><p>Produce the standard-engine check and a deliberate negative control.</p></div><span>1745 B</span><a class='raw' href='src/Conformance.hn' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/Conformance.hn'>use wasm
+# Emit a standard WebAssembly test module. The first function comes
+# byte-for-byte from the admitted module. Only the start function changes.
+# An independent runtime can execute this without glue or host imports.
+fn varint(x,signed) {
+    b = bytes(10)
+    i = 0
+    loop {
+        b[i] = x &amp; 127
+        x = sar(x,7)
+        if x == 0 and (signed == 0 or b[i] &lt; 64) { break }
+        if x == -1 and signed and b[i] &gt;= 64 { break }
+        b[i] |= 128
+        i += 1
+    }
+    return b[0:i+1]
+}
+fn imm(x) { return join(whOne(0x42),varint(x,1)) }
+data RUN_CALL = 10 00
+data RUN_ASSERT = 52 04 40 00 0b
+fn cases(b,at,p,q) {
+    params = join(imm(p[0]),imm(p[1]),imm(q[0]),imm(q[1]))
+    for u in 0 .. 1001 {
+        v = 1000-u
+        y = p[0]*v*v*(1000+2*u)+p[1]*u*u*(1000+2*v)
+        expect = (y+q[0]*u*v*v-q[1]*u*u*v)/1000000000
+        row = join(imm(u),params,RUN_CALL,imm(expect),RUN_ASSERT)
+        paste(b,at,row)
+        at += len(row)
+    }
+    return at
+}
+fn main(wrongOrRight,control) {
+    checkWasm(wrongOrRight)
+    w = wrongOrRight
+    p = list(2)
+    q = list(2)
+    b = bytes(160000)
+    p[0] = 0 p[1] = 64 q[0] = 0 q[1] = 0
+    n = cases(b,1,p,q)
+    p[0] = -99456 p[1] = 1290 q[0] = 33001 q[1] = 100746
+    n = cases(b,n,p,q)
+    p[0] = 100000000 p[1] = -100000000 q[0] = -200000000 q[1] = -30000001
+    n = cases(b,n,p,q)
+    b[n] = 11
+    if kind(control) == 2 {
+        if control != "trap" { stop("expected =trap") }
+        # Change the first comparison from i64.ne to i64.eq.
+        at = find(b,0x52,1)
+        b[at] = 0x51
+    }
+    size = len(whPrefix())
+    first = w[size+2:size+4+w[size+3]]
+    second = join(varint(n+1,0),b[0:n+1])
+    put(w[0:size],10,varint(len(first)+len(second),0),first,second)
+}
+</pre></article><article id='wh-Verify.hn'><div class='codehead'><div><strong>src/Verify.hn</strong><p>Check cubic samples against the reference expression.</p></div><span>721 B</span><a class='raw' href='src/Verify.hn' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/Verify.hn'>use wasm
+# Direct polynomial reference, no VM calls in the expected value.
+fn verify(w,p,q) {
+    for u in 0 .. 1001 {
+        v = 1000-u
+        a = p[0]*v*v*(1000+2*u)+p[1]*u*u*(1000+2*v)
+        expected = (a+q[0]*u*v*v-q[1]*u*u*v)/1000000000
+        if cubic(w,u,p,q) != expected { stop("phase mismatch at ",decimal(u)) }
+    }
+}
+fn main(w) {
+    checkWasm(w)
+    p = list(2)
+    m = list(2)
+    p[0] = 0
+    p[1] = 64
+    m[0] = 0
+    m[1] = 0
+    verify(w,p,m)
+    p[0] = -99456
+    p[1] = 1290
+    m[0] = 33001
+    m[1] = 100746
+    verify(w,p,m)
+    p[0] = 100000000
+    p[1] = -100000000
+    m[0] = -200000000
+    m[1] = -30000001
+    verify(w,p,m)
+    put("3003 WebAssembly interpolation samples verified\n")
+}
+</pre></article><article id='wh-Batch.hn'><div class='codehead'><div><strong>src/Batch.hn</strong><p>Sample a sequence with bounded workers.</p></div><span>1349 B</span><a class='raw' href='src/Batch.hn' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/Batch.hn'>use webcore, clock
+# A worker gets one immutable lowered score, one scene and one half-open
+# interval. The only capability it needs is the private staging directory.
+fn poseBytes(tr,ms) {
+    if tr[DASH] { return vector(tr,dashAt(tr[KEYS],ms,tr[PERIOD])) }
+    return vector(tr,sample(tr,tr[KEYS],tr[SIZE],ms))
+}
+fn render(plan,ms,buffer) {
+    offset = 0
+    for i in 0 .. len(plan) {
+        if i%2 { piece = poseBytes(plan[i],ms) }
+        else { piece = plan[i] }
+        paste(buffer,offset,piece)
+        offset += len(piece)
+    }
+    return buffer[0:offset]
+}
+fn storeFrame(plan,buffer,i,fps) {
+    name = join(frameLabel(i),".svg")
+    data = render(plan,frameMillis(i,fps),buffer)
+    if kind(write(name,data)) == 0 { stop("frame write failed ",name) }
+}
+fn main(flat,scene,task) {
+    s = reader(task)
+    start = integer(word(s),0,FRAME_LIMIT-1)
+    end = integer(word(s),start+1,FRAME_LIMIT)
+    fps = integer(word(s),1,RATE_LIMIT)
+    if end-start &gt; CHUNK_LIMIT or len(word(s)) { stop("invalid worker interval") }
+    c = parseTracks(flat,BATCH,0,0)
+    plan = scenePlan(scene,c)
+    # A pose adds one transform and opacity or a dash offset. Even the
+    # maximum legal signed coordinates require fewer than 256 bytes.
+    buffer = bytes(len(scene)+c[3]*256)
+    for i in start .. end { storeFrame(plan,buffer,i,fps) }
+    put("")
+}
+</pre></article><article id='wh-Frames.hn'><div class='codehead'><div><strong>src/Frames.hn</strong><p>Validate the requested batch and distribute work.</p></div><span>973 B</span><a class='raw' href='src/Frames.hn' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/Frames.hn'>use clock
+# Plan a bounded frame set using exact rational time, rounding each
+# sample independently to the nearest millisecond. No accumulated drift.
+fn boundedCount(b,hi) {
+    if kind(b) != 2 or len(b) &gt; 5 { stop("positive decimal required") }
+    n = number(b)
+    if n &lt;= 0 or n &gt; hi or decimal(n) != b { stop("invalid frame options") }
+    return n
+}
+fn main(rate,frames,workers) {
+    fps = boundedCount(rate,RATE_LIMIT)
+    total = boundedCount(frames,FRAME_LIMIT)
+    if kind(workers) {
+        jobs = boundedCount(workers,8)
+        chunk = (total+jobs-1)/jobs
+        if chunk &gt; CHUNK_LIMIT { chunk = CHUNK_LIMIT }
+        start = 0
+        while start &lt; total {
+            end = start+chunk
+            if end &gt; total { end = total }
+            put(decimal(start)," ",decimal(end)," ",decimal(fps),"\n")
+            start = end
+        }
+        return 0
+    }
+    for i in 0 .. total {
+        put(frameLabel(i)," ",decimal(frameMillis(i,fps)),"\n")
+    }
+}
+</pre></article><article id='wh-clock.txt'><div class='codehead'><div><strong>src/clock.txt</strong><p>Translate frame numbers into absolute sample times.</p></div><span>338 B</span><a class='raw' href='src/clock.txt' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/clock.txt'># Absolute frame index, rounded once to the nearest millisecond.
+# Every worker uses the same formula even at fractional frame intervals.
+const FRAME_LIMIT = 14400
+const RATE_LIMIT = 240
+const CHUNK_LIMIT = 120
+fn frameMillis(i,fps) { return (2000*i+fps)/(2*fps) }
+fn frameLabel(i) {
+    label = decimal(100000+i)
+    return label[1:6]
+}
+</pre></article><article id='wh-Test.wh'><div class='codehead'><div><strong>src/Test.wh</strong><p>Minimal linear test score.</p></div><span>198 B</span><a class='raw' href='src/Test.wh' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='src/Test.wh'># Minimal portable test score
+turn hub 1250 10 10 3600
+slide ink 12000 0 0 -240 0
+track pebble 1000 15 20
+ key 0 0 0 0 1000 1000 1000
+ key 500 4 -16 -200 1200 800 500
+ key 1000 0 0 0 1000 1000 1000
+</pre></article><article id='wh-wh'><div class='codehead'><div><strong>wh</strong><p>Command line and orchestration.</p></div><span>8588 B</span><a class='raw' href='wh' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='wh'>#!/usr/bin/env bash
+# Process orchestration only. Every generated byte comes from Humboldt.
+set -euo pipefail
+unset CDPATH
+if [ -L "$0" ]; then
+    here=$(realpath -- "$0") || exit 2
+    root=${here%/*}; root=${root:-/}
+else
+case "$0" in
+    /*) root=${0%/*}; root=${root:-/};;
+    */*) root=$PWD/${0%/*};;
+    *) root=$PWD;;
+esac
+fi
+export WH_ROOT="$root"
+H="${HUMBOLDT:-humboldt}"
+case "$H" in /*) ;; */*) H=$PWD/$H;; esac
+export H
+jobs="${WH_JOBS:-4}"
+usage(){
+    cat &gt;&amp;2 &lt;&lt;'HELP'
+Web Humboldt 0.3
+  wh build [output.html]          build Slipstream (default index.html)
+  wh offline                      print Slipstream with its source viewer embedded
+  wh bundle new-dir               publish linked player, viewer and source files
+  wh studio                       retain a private build directory and print its path
+  wh page score.wh scene.svg      print a standalone player
+  wh svg score.wh scene.svg [ms] print an animated SVG, optionally setting the reduced-motion pose
+  wh compile score.wh [--single]  print CSS with restart support or one timeline set
+  wh sample score.wh ms scene.svg print one fixed SVG pose
+  wh flat score.wh                print expanded choreography
+  wh frames score.wh scene.svg new-dir fps count    render a bounded SVG sequence
+  wh kernel                       print the WebAssembly module as binary
+  wh source                       print the offline source viewer
+  wh check                        run the portable checks
+WH_JOBS=1..8 bounds parallel work. HUMBOLDT selects the Humboldt 0.6 executable.
+HELP
+}
+[ "$#" -gt 0 ] || { usage; exit 2; }
+op=$1; shift
+case "$jobs" in [1-8]) ;; *) echo 'WH_JOBS must be 1..8' &gt;&amp;2; exit 2;; esac
+case "$op" in
+    -h|--help|help) usage; exit 0;;
+    kernel) [ "$#" -eq 0 ] || exit 2; exec "$H" run "$root/src/Kernel.hn";;
+    source) [ "$#" -eq 0 ] || exit 2; cd -- "$root"; exec "$H" run src/Source.hn --read .;;
+    check) [ "$#" -eq 0 ] || exit 2; exec bash "$root/tests/check";;
+    # Output-only commands pass the embedded motion module directly,
+    # avoiding a second process and a temporary directory.
+    compile)
+        flavor=css
+        if [ "$#" -eq 2 ] &amp;&amp; [ "$2" = --single ]; then flavor=single
+        elif [ "$#" -ne 1 ]; then exit 2; fi
+        exec "$H" run "$root/src/Web.hn" "$1" "=$flavor";;
+    flat) [ "$#" -eq 1 ] || exit 2
+        exec "$H" run "$root/src/Web.hn" "$1" =flat;;
+    sample) [ "$#" -eq 3 ] || exit 2
+        case "$2" in ''|*[!0-9]*) echo 'milliseconds required' &gt;&amp;2; exit 2;; esac
+        exec "$H" run "$root/src/Web.hn" "$1" "=$2" "$3";;
+    build|studio|offline|bundle|page|svg|frames) ;;
+    *) usage; exit 2;;
+esac
+# Take one private copy of the exact bytes that will be checked and embedded.
+# Mirror Humboldt's file, standard input and literal input conventions.
+snapshot_scene(){
+    case "$1" in
+        -) cat &gt; "$2";;
+        =*) printf '%s' "${1#=}" &gt; "$2";;
+        *) cp -- "$1" "$2";;
+    esac
+}
+# All intermediate files belong to this invocation. One rename publishes a complete page.
+work=$(mktemp -d "${TMPDIR:-/tmp}/wh.XXXXXXXX")
+pending=''
+tmpframes=''
+cleanup() {
+    if [ -n "$tmpframes" ]; then rm -rf -- "$tmpframes"; fi
+    if [ -n "$pending" ]; then rm -f -- "$pending"; fi
+    if [ -n "$work" ]; then rm -rf -- "$work"; fi
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+# Schedule batch output independently from web-page construction.
+case "$op" in
+    frames)
+        [ "$#" -eq 5 ] || { usage; exit 2; }
+        [[ "$5" =~ ^[1-9][0-9]{0,4}$ ]] || { echo 'positive decimal frame count required' &gt;&amp;2; exit 2; }
+        output=$3
+        if [ -z "$output" ] || [ -e "$output" ] || [ -L "$output" ]; then
+            echo 'frames requires a new directory' &gt;&amp;2; exit 2
+        fi
+        # Freeze one score, one scene and one compiled program before fan-out.
+        rootdir=$(cd -- "$(dirname -- "$output")" &amp;&amp; pwd)
+        tmpframes=$(mktemp -d "$rootdir/.wh-frames.XXXXXXXX")
+        export tmpframes
+        "$H" run "$root/src/Frames.hn" "=$4" "=$5" "=$jobs" --output "$tmpframes/jobs"
+        "$H" run "$root/src/Kernel.hn" --output "$tmpframes/motion.wasm"
+        "$H" run "$root/src/Web.hn" "$1" =flat "$tmpframes/motion.wasm" --output "$tmpframes/flat.wh"
+        "$H" make "$root/src/Batch.hn" "$tmpframes/batch.hb" &gt;&amp;2
+        snapshot_scene "$2" "$tmpframes/scene.svg"
+        mkdir "$tmpframes/poses"
+        xargs -n 3 -P "$jobs" bash -ec '
+            exec "$H" run "$tmpframes/batch.hb" "$tmpframes/flat.wh" "$tmpframes/scene.svg" "=$1 $2 $3" --write "$tmpframes/poses"
+        ' worker &lt;"$tmpframes/jobs"
+        # A misconfigured runner may exit successfully without writing.
+        # Check the complete expected range before exposing the directory.
+        shopt -s nullglob dotglob
+        entries=("$tmpframes/poses/"*)
+        if (( ${#entries[@]} != $5 )); then
+            echo 'unexpected number of pose files' &gt;&amp;2
+            exit 1
+        fi
+        for ((i=0; i&lt;$5; i++)); do
+            printf -v file '%05d.svg' "$i"
+            if [[ ! -f "$tmpframes/poses/$file" || -L "$tmpframes/poses/$file" || ! -s "$tmpframes/poses/$file" ]]; then
+                echo "missing frame $file" &gt;&amp;2
+                exit 1
+            fi
+        done
+        # Fail even when a competing writer has just created an empty
+        # directory. GNU mv -n reports success on a skipped rename.
+        mv -nT -- "$tmpframes/poses" "$output"
+        if [ -d "$tmpframes/poses" ]; then echo 'output appeared during export' &gt;&amp;2; exit 1; fi
+        ;;
+    bundle|offline)
+        if [ "$op" = bundle ]; then
+            [ "$#" -eq 1 ] || { usage; exit 2; }
+            dest=$1
+            if [[ -z $dest || -e $dest || -L $dest ]]; then
+                echo 'bundle needs a new directory' &gt;&amp;2; exit 2
+            fi
+            # Stage on the destination filesystem, preserving no-clobber publication.
+            parent=$(cd -- "$(dirname -- "$dest")" &amp;&amp; pwd)
+            tmpframes=$(mktemp -d "$parent/.wh-bundle.XXXXXXXX")
+            workdir=$tmpframes
+        else
+            [ "$#" -eq 0 ] || { usage; exit 2; }
+            workdir=$work
+        fi
+        # Freeze once. Edits after copying cannot desynchronize the code view.
+        export WH_ROOT="$workdir/book"
+        mkdir -p "$WH_ROOT/src"
+        "$H" run "$root/src/Source.hn" =list --read "$root" --output "$workdir/files"
+        while IFS= read -r file; do
+            cp -L -- "$root/$file" "$WH_ROOT/$file"
+        done &lt;"$workdir/files"
+        make --no-print-directory -s -C "$workdir" -j "$jobs" -f "$WH_ROOT/Build.mk" "$op"
+        if [ "$op" = offline ]; then
+            [ -s "$workdir/offline.html" ] || { echo 'missing offline player' &gt;&amp;2; exit 1; }
+            cat "$workdir/offline.html"
+        else
+            for file in index.html source.html; do
+                [ -s "$workdir/$file" ] || { echo "missing $file" &gt;&amp;2; exit 1; }
+                mv -- "$workdir/$file" "$WH_ROOT/"
+            done
+            mv -nT -- "$WH_ROOT" "$dest"
+            if [ -d "$WH_ROOT" ]; then echo 'bundle output appeared during build' &gt;&amp;2; exit 1; fi
+        fi
+        ;;
+    build|studio)
+        if [ "$op" = studio ]; then
+            [ "$#" -eq 0 ] || exit 2
+        else
+            [ "$#" -le 1 ] || exit 2
+            dest=${1:-index.html}
+            [ ! -d "$dest" ] || { echo 'output is a directory' &gt;&amp;2; exit 2; }
+        fi
+        make --no-print-directory -s -C "$work" -j "$jobs" -f "$root/Build.mk" film
+        if [ "$op" = studio ]; then
+            printf '%s\n' "$work"; work=''; exit 0
+        fi
+        pending=$(mktemp "$(dirname -- "$dest")/.wh.XXXXXXXX")
+        cat "$work/index.html" &gt; "$pending"
+        chmod 644 "$pending"
+        mv -fT -- "$pending" "$dest"
+        pending=''
+        ;;
+    svg|page)
+        if [ "$#" -ne 2 ] &amp;&amp; ! { [ "$op" = svg ] &amp;&amp; [ "$#" -eq 3 ]; }; then usage; exit 2; fi
+        snapshot_scene "$2" "$work/scene.svg"
+        score=$1
+        if [ "$op" = page ]; then
+            snapshot_scene "$1" "$work/score.wh"
+            score="$work/score.wh"
+        fi
+        web="$root/src/Web.hn"
+        # One compiler invocation sees one score. The runtime buffers CSS
+        # until the same pass verifies every target against the frozen scene.
+        "$H" run "$web" "$score" "=${op}css" "$work/scene.svg" --output "$work/motion.css"
+        if [ "$op" = svg ]; then
+            "$H" run "$root/src/Vector.hn" "$work/scene.svg" "$work/motion.css" "=${3:-0}"
+        else
+            "$H" run "$root/src/Page.hn" "$work/scene.svg" "$work/motion.css" "$score"
+        fi;;
+esac
+</pre></article><article id='wh-Build.mk'><div class='codehead'><div><strong>Build.mk</strong><p>Schedule independent build steps and join their outputs.</p></div><span>1283 B</span><a class='raw' href='Build.mk' target='_blank' rel='noopener'>Raw ↗</a></div><pre tabindex='0' data-path='Build.mk'># Isolated DAG, invoked by ./wh. No shared generated intermediates.
+.DELETE_ON_ERROR:
+.PHONY: film
+film: index.html
+S := $${WH_ROOT}/src
+RUN = "$${H}" run
+%.part:
+	$(RUN) "$(S)/$*.hn" --output $@
+motion.wasm:
+	$(RUN) "$(S)/Kernel.hn" --output $@
+pedal.wh:
+	$(RUN) "$(S)/Pedal.hn" =1000 --output $@
+full.wh: pedal.wh
+	$(RUN) "$(S)/Join.hn" $&lt; "$(S)/Ride.wh" "$(S)/Lens.wh" --output $@
+stage.svg: Coast.part Cycle.part Rider.part
+	$(RUN) "$(S)/Scene.hn" $^ --output $@
+motion.css: full.wh motion.wasm
+	$(RUN) "$(S)/Web.hn" $&lt; =css motion.wasm --output $@
+first.svg: full.wh stage.svg motion.wasm
+	$(RUN) "$(S)/Web.hn" $&lt; =pagecheck stage.svg motion.wasm --output $@
+player.css:
+	$(RUN) "$(S)/Player.hn" --output $@
+index.html: stage.svg motion.css player.css first.svg
+	$(RUN) "$(S)/Screen.hn" stage.svg motion.css player.css --output $@
+# A frozen checkout contains the exact files consumed by both renderers.
+.PHONY: offline bundle
+offline: offline.html
+bundle: index.html source.html
+source.html:
+	$(RUN) "$(S)/Source.hn" --read "$${WH_ROOT}" --output $@
+source.part:
+	$(RUN) "$(S)/Source.hn" =embed --read "$${WH_ROOT}" --output $@
+offline.html: stage.svg motion.css player.css first.svg source.part
+	$(RUN) "$(S)/Screen.hn" stage.svg motion.css player.css source.part --output $@
+</pre></article></div></section></body></html>

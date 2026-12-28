@@ -1,0 +1,36 @@
+use webcore, clock
+# A worker gets one immutable lowered score, one scene and one half-open
+# interval. The only capability it needs is the private staging directory.
+fn poseBytes(tr,ms) {
+    if tr[DASH] { return vector(tr,dashAt(tr[KEYS],ms,tr[PERIOD])) }
+    return vector(tr,sample(tr,tr[KEYS],tr[SIZE],ms))
+}
+fn render(plan,ms,buffer) {
+    offset = 0
+    for i in 0 .. len(plan) {
+        if i%2 { piece = poseBytes(plan[i],ms) }
+        else { piece = plan[i] }
+        paste(buffer,offset,piece)
+        offset += len(piece)
+    }
+    return buffer[0:offset]
+}
+fn storeFrame(plan,buffer,i,fps) {
+    name = join(frameLabel(i),".svg")
+    data = render(plan,frameMillis(i,fps),buffer)
+    if kind(write(name,data)) == 0 { stop("frame write failed ",name) }
+}
+fn main(flat,scene,task) {
+    s = reader(task)
+    start = integer(word(s),0,FRAME_LIMIT-1)
+    end = integer(word(s),start+1,FRAME_LIMIT)
+    fps = integer(word(s),1,RATE_LIMIT)
+    if end-start > CHUNK_LIMIT or len(word(s)) { stop("invalid worker interval") }
+    c = parseTracks(flat,BATCH,0,0)
+    plan = scenePlan(scene,c)
+    # A pose adds one transform and opacity or a dash offset. Even the
+    # maximum legal signed coordinates require fewer than 256 bytes.
+    buffer = bytes(len(scene)+c[3]*256)
+    for i in start .. end { storeFrame(plan,buffer,i,fps) }
+    put("")
+}

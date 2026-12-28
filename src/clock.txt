@@ -1,0 +1,10 @@
+# Absolute frame index, rounded once to the nearest millisecond.
+# Every worker uses the same formula even at fractional frame intervals.
+const FRAME_LIMIT = 14400
+const RATE_LIMIT = 240
+const CHUNK_LIMIT = 120
+fn frameMillis(i,fps) { return (2000*i+fps)/(2*fps) }
+fn frameLabel(i) {
+    label = decimal(100000+i)
+    return label[1:6]
+}

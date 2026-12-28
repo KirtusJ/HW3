@@ -54,6 +54,63 @@ fn shine(x,y,size) {
     end()
     end()
 }
+# A 1152-unit tile moves 480 units per second. Batch all the small
+# triangles by fill. No per-wave groups or per-wave transforms.
+fn flecks(c,bright) {
+    put("<path fill='",c,"' stroke-width='0' d='")
+    for i in 0 .. 52 {
+        if (i % 3 != 0) != bright { continue }
+        w = 12 + i*59 % 125
+        x = (i*131 + i*i*23 + 84) % (1152-w)
+        y = 652 + (i*73 % 250)
+        put("M",decimal(x)," ",decimal(y),"h",decimal(w))
+        if bright { put("L",decimal(x+14)," ",decimal(y+5),"Z") }
+        else { put("L",decimal(x+8)," ",decimal(y+4),"Z") }
+    }
+    put("'/>")
+}
+fn sails() {
+    put("<defs>")
+    layer("sloop")
+    # Spinnaker and striped mainsail, hull and flag.
+    line("M-2 -4V-104","#45405b",2)
+    flat("M-4 -94Q-40 -59 -45 -20L-4 -27Z M2 -92V-17L45 -20Z",light)
+    flat("M-4 -94Q-40 -59 -45 -20L-37 -22Q-29 -62 -4 -94Z M2 -76L10 -78L18 -65L2 -62Z M2 -51L24 -55L30 -45L2 -40Z","#ff6741")
+    flat("M-4 -75V-27L-28 -23Q-11 -39 -4 -75Z M2 -34L45 -20L2 -17Z","#ffdc9d")
+    flat("M-3 -106L19 -103L-3 -98Z","#eb463e")
+    flat("M-57 -15L48 -12L37 0H-42Z","#41415a")
+    flat("M-52 -11L43 -8L39 -5L-47 -7Z",milk)
+    end()
+    layer("sunfish")
+    flat("M-38 -16Q-39 -54 -6 -87L-9 -19Z M-4 -92L38 -18L-4 -18Z",milk)
+    flat("M-4 -92L38 -18L19 -18Z M-38 -16L-9 -19L-8 -33Z","#ffc255")
+    flat("M-47 -12H40L33 0H-36Z M-5 -96H-3V-10H-5Z","#53405c")
+    end()
+    put("</defs>")
+}
+fn boat(id,x,y,spec) {
+    # Keep the hinge local. The next copy shares the motion, not the
+    # pivot of the first boat 1920 units astern.
+    for i in 0 .. 2 {
+        shift(x+i*1920,y)
+        put("<g transform='scale(",spec[1],")'>")
+        flat("M-50 0H72L-4 4Z M-41 9L18 6L6 11Z M-10 16L20 14L1 20Z","#167e90")
+        flat("M-66 -1L86 -2L55 3H-51Z M-21 6H50L6 9Z M-28 14H9L-10 17Z",milk)
+        if i == 0 { layer(id) } else { layer(join(id,"-next")) }
+        put("<use xlink:href='#",spec[0],"'/>")
+        end()
+        end()
+        end()
+    }
+}
+fn harbor() {
+    sails()
+    layer("regatta")
+    boat("racer",226,703,pair("sloop",".88"))
+    boat("dinghy",934,681,pair("sunfish","-.59 .59"))
+    boat("tender",1594,663,pair("sunfish",".39"))
+    end()
+}
 fn water() {
     layer("cross-swell")
     flat("M0 640H1920V917H0Z","url(#sea)")
@@ -63,21 +120,11 @@ fn water() {
     layer("ripples")
     layer("blue-water")
     put("<g opacity='.49'>")
-    for i in 0 .. 86 {
-        x = (i*131 + i*i*23) % 2030 - 102
-        y = 652 + (i*73 % 250)
-        w = 12 + i*59 % 125
-        shift(x,y)
-        if i % 3 == 0 {
-            flat(join("M0 0L",decimal(w)," 0L8 4Z"),"#0c9ea5")
-        } else {
-            flat(join("M0 0L",decimal(w)," -2L14 5Z"),milk)
-        }
-        end()
-    }
+    flecks("#0c9ea5",0)
+    flecks(milk,1)
     end()
     end()
-    put("<use xlink:href='#blue-water' x='1920'/><use xlink:href='#blue-water' x='-1920'/><use xlink:href='#blue-water' x='3840'/>")
+    put("<use xlink:href='#blue-water' x='1152'/><use xlink:href='#blue-water' x='2304'/>")
     end()
     put("<g opacity='.6'>")
     for i in 0 .. 17 {
@@ -90,6 +137,7 @@ fn water() {
     flat("M0 820Q66 810 143 826T335 824Q256 849 126 835T0 847Z M1468 847Q1606 816 1704 830T1920 811V829Q1854 861 1700 841T1468 847Z","#17b9b0")
     flat("M0 844Q74 818 201 853T482 873Q295 905 163 873T0 885Z M1180 912Q1390 858 1555 872Q1766 897 1920 831V917H0V889Q196 934 318 904Q592 840 840 897Z","#94f3d1")
     flat("M0 875Q50 847 175 873T459 885Q322 918 152 884T0 895Z M1434 879Q1611 890 1701 877T1920 840V854Q1706 908 1434 879Z",light)
+    harbor()
     layer("sea-gleam")
     shine(224,754,".9")
     shine(274,735,".46")
@@ -177,11 +225,22 @@ fn wind() {
     line("M367 885Q378 920 398 942",ink,3)
     end()
 }
-fn tern(x,y,size,angle) {
+fn wing(id) {
+    layer(id)
+    flat("M-2 -3Q14 -16 29 -13Q44 -13 62 -20Q50 -9 38 -7L42 -11Q36 -6 25 -6Q11 -5 2 6Z","#653d53")
+    end()
+}
+fn tern(id,x,y,pose) {
     shift(x,y)
-    spin(angle)
-    put("<g transform='scale(",size,")'>")
-    flat("M-61 -12Q-15 -11 1 4Q18 -16 59 -21Q16 -5 4 17Q-22 -6 -61 -12Z","#653d53")
+    spin(pose[1])
+    put("<g transform='scale(",pose[0],")'>")
+    # Mirroring the parent reverses the second shoulder's rotation.
+    put("<g transform='scale(-.94 1)'>")
+    wing(join(id,"-port"))
+    end()
+    wing(id)
+    flat("M-12 -1L-8 -3Q-4 -10 2 -6L9 -1L12 7L6 5L2 9Q-5 8 -7 1Z","#653d53")
+    flat("M-6 1Q-2 3 5 0Q2 8 -6 1Z","#ffde98")
     end()
     end()
     end()
@@ -196,9 +255,9 @@ fn coast() {
     end()
     island()
     layer("terns")
-    tern(1490,137,".72",-9)
-    tern(1590,168,".42",5)
-    tern(1528,190,".3",-6)
+    tern("lead",1463,110,pair(".82",-5))
+    tern("second",1584,124,pair(".54",6))
+    tern("third",1528,167,pair(".39",-4))
     end()
     layer("cape-scroll")
     beacon()

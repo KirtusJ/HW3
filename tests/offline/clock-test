@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+here=$(cd -- "$(dirname -- "$0")" && pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+H="${HUMBOLDT:-humboldt}"
+if [ "$#" = 0 ]; then echo 'Pass an index.html and/or standalone HTML path' >&2; exit 2; fi
+for page in "$@"; do
+    echo "Checking $(basename "$page")"
+    "$H" run "$here/ClockProof.hn" "$page"
+    reject() {
+        sed -E "$1" "$page" > "$tmp/change"
+        if cmp -s "$page" "$tmp/change"; then echo 'Test fixture stale' >&2; exit 1; fi
+        if "$H" run "$here/ClockProof.hn" "$tmp/change" > "$tmp/false" 2>"$tmp/why"; then echo 'Expected rejection' >&2;exit 1;fi
+        grep -q "$2" "$tmp/why"
+        echo "Rejected $2"
+    }
+    reject 's/--a:(-?)7000/--a:\17001/g' 'clock mismatch'
+    reject 's/style\(--tenths:5\)/style(--tenths:4)/g' 'duplicate digit'
+    reject 's/@container wh-clock style\(--seconds:9\)/@container missing style(--seconds:9)/g' 'missing digit'
+    reject 's/--hundredths:mod\(var\(--tick\),10\)/--hundredths:mod(var(--tick),11)/g' 'missing --hundredths'
+    reject 's/--offset:max\(-11999ms,/--offset:max(-12000ms,/g' 'missing --offset'
+done

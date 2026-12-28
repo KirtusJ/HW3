@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+# Run with bash tests/workers. Linux, Bash, GNU userland and Humboldt 0.6.
+set -euo pipefail
+root=$(cd -- "$(dirname -- "$0")/.." && pwd)
+real=${HUMBOLDT:-humboldt}
+case "$real" in /*) ;; */*) real=$PWD/$real;; esac
+export HUMBOLDT="$real" REAL_H="$real"
+cd "$root"
+w=$(mktemp -d "${TMPDIR:-/tmp}/wh work.XXXXXXXX")
+trap 'rm -rf -- "$w"' EXIT
+reject(){
+    if "$@" >"$w/stdout" 2>"$w/stderr"; then echo "Unexpected success $*" >&2; exit 1; fi
+    [ ! -s "$w/stdout" ] && [ -s "$w/stderr" ] || { echo "Partial or silent rejection $*" >&2; exit 1; }
+}
+cat >"$w/ride.wh" <<'SCORE'
+smoothfine turner 2000 -1000000 1000000
+ key 0 -100000000 100000000 -1000000 8000 1 999
+ key 410 20 -5 3 1000 1000 1000
+ key 1000 100000000 -100000000 1000000 0 8000 0
+follow shadow turner
+dash belt 157 0 0 -1000000
+follow belt-copy belt
+depth perspective 997 600 12 3
+SCORE
+cat >"$w/stage.svg" <<'SVG'
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- <g id="shadow"/> --><desc><![CDATA[<g id="turner"/>]]></desc>
+<g data-id='turner'><g id = "belt-copy"/><g id='shadow'/></g>
+<g id="belt"/><g id='perspective'/><g title="decoy > id='shadow'" id="turner"/>
+</svg>
+SVG
+for jobs in 1 8; do
+    WH_JOBS=$jobs ./wh frames "$w/ride.wh" "$w/stage.svg" "$w/run $jobs" 59 241
+done
+diff -rq "$w/run 1" "$w/run 8"
+test "$(find "$w/run 1" -type f |wc -l)" = 241
+for i in 0 1 30 31 62 118 119 120 121 238 239 240; do
+    printf -v label '%05d.svg' "$i"
+    ./wh sample "$w/ride.wh" "$(((2000*i+59)/118))" "$w/stage.svg" | cmp - "$w/run 8/$label"
+done
+"$real" run src/Frames.hn =1 =14400 =8 >"$w/tasks"
+test "$(tail -1 "$w/tasks")" = '14280 14400 1'
+test "$(wc -l <"$w/tasks")" = 120
+./wh flat "$w/ride.wh" >"$w/flat.wh"
+mkdir "$w/unit"
+for task in '0 121 59' '14399 14401 59' '0 1 0' '1 1 59' '0 1 59 extra'; do
+    reject "$real" run src/Batch.hn "$w/flat.wh" "$w/stage.svg" "=$task" --write "$w/unit"
+done
+reject "$real" run src/Batch.hn "$w/flat.wh" "$w/stage.svg" '=0 1 59'
+reject "$real" run src/Batch.hn "$w/ride.wh" "$w/stage.svg" '=0 1 59' --write "$w/unit"
+mkdir "$w/unit/00000.svg"
+reject "$real" run src/Batch.hn "$w/flat.wh" "$w/stage.svg" '=0 1 59' --write "$w/unit"
+test -d "$w/unit/00000.svg"
+echo 'Matched 241 frames at 59 fps, including direct boundary probes. Worker bounds and write failures checked.'
+
+echo 'turn orbit 500 0 0 3600' >"$w/t.wh"
+echo '<svg><g id="orbit"/></svg>' >"$w/t.svg"
+./wh svg "$w/t.wh" "$w/t.svg" >"$w/simple.svg"
+./wh page "$w/t.wh" "$w/t.svg" >"$w/expected"
+./wh page - "$w/t.svg" <"$w/t.wh" |cmp "$w/expected" -
+./wh page "$w/t.wh" - <"$w/t.svg" |cmp "$w/expected" -
+for xml in '<g id="orbit"/>' '<svg id="orbit"/>' '<svg><g id="orbit"></svg>' \
+  '<svg><g id="orbit"/><g id="orb&#105;t"/></svg>' '<svg id="orbit"></svg><svg></svg>' \
+  '<svg><g id="orbit"></g>' '<svgfoo id="orbit"></svgfoo>'; do
+    printf '%s\n' "$xml" >"$w/bad.svg"
+    reject ./wh sample "$w/t.wh" 100 "$w/bad.svg"
+    reject ./wh page "$w/t.wh" "$w/bad.svg"
+    reject ./wh svg "$w/t.wh" "$w/bad.svg"
+done
+for id in pause reset wide credits seek zoom desk clock source transport loupe run film browse; do
+    printf "<svg><g id='orbit'/><g id='%s'/></svg>\n" "$id" >"$w/reserved.svg"
+    reject ./wh page "$w/t.wh" "$w/reserved.svg"
+done
+echo 'Checked entity aliases, closing tags, multiple roots, player IDs and standard input.'
+
+# Interpose at well-defined process boundaries, without timing races.
+cat >"$w/runner" <<'RUNNER'
+#!/usr/bin/env bash
+set -eu
+case "$TEST_MODE:$2" in
+    dir:*/Screen.hn|series:*/batch.hb) mkdir "$ARRIVAL" ;;
+    abort:*/batch.hb) echo 'injected failure' >&2; exit 4 ;;
+    silent:*/batch.hb) exit 0 ;;
+    directory:*/batch.hb) mkdir "$7/00000.svg"; echo 'ok' >"$7/00001.svg"; exit 0 ;;
+    link:*/batch.hb) "$REAL_H" "$@"; rm "$7/00001.svg"; ln -s 00000.svg "$7/00001.svg"; exit 0 ;;
+    extra:*/batch.hb) "$REAL_H" "$@"; touch "$7/.spare"; exit 0 ;;
+    edit:*/Web.hn)
+        "$REAL_H" "$@"
+        echo 'damaged' >"$ARRIVAL/t.wh"
+        echo 'changed' >"$ARRIVAL/t.svg"
+        exit 0;;
+esac
+exec "$REAL_H" "$@"
+RUNNER
+chmod +x "$w/runner"
+reject env HUMBOLDT="$w/runner" TEST_MODE=dir ARRIVAL="$w/late" ./wh build "$w/late"
+test -d "$w/late" && rmdir "$w/late"
+for kind in abort silent series directory link extra; do
+    reject env WH_JOBS=1 HUMBOLDT="$w/runner" TEST_MODE="$kind" ARRIVAL="$w/frames" \
+        ./wh frames "$w/ride.wh" "$w/stage.svg" "$w/frames" 24 2
+    if [ "$kind" = series ]; then rmdir "$w/frames"; fi
+    test ! -e "$w/frames"
+done
+test -z "$(find "$w" -name '.wh*' -print -quit)"
+TEST_MODE=edit HUMBOLDT="$w/runner" ARRIVAL="$w" ./wh page "$w/t.wh" "$w/t.svg" |cmp "$w/expected" -
+grep -q damaged "$w/t.wh"
+grep -q changed "$w/t.svg"
+echo 'Survived input replacements and refused incomplete workers and racing destinations.'
+# Literal dollar sign, spaces, a launcher symlink and Make variables.
+weird="$w/"'demo $A'
+mkdir "$weird"
+cp -r wh src Build.mk "$weird"
+ln -s "$weird/wh" "$w/launch"
+"$w/launch" build "$w/linked.html"
+cmp "$w/linked.html" index.html
+echo 'Correct build from a symbolic link and checkout with a literal dollar sign.'

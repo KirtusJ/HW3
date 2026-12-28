@@ -1,0 +1,711 @@
+use wasm, depth
+# Web Humboldt | checked timelines to CSS, expanded keys or a fixed pose.
+# Periods in ms. Offsets in permille. Angles in tenths of a degree.
+# Internal x,y use hundredths. Scale and opacity use permille.
+# Each principal track is lowered once. Shared layers reuse its keyframes.
+
+const CSS = -1
+const SINGLE = -2
+const FLAT = -3
+const BATCH = -4
+const OX = 0
+const OY = 1
+const SAMPLE = 2
+const DASH = 3
+const PERIOD = 4
+const NAME = 5
+const FLAGS = 6
+const FIRST = 7
+const TURN = 8
+const CURVED = 9
+const VM = 10
+const KEYS = 11
+const SIZE = 12
+
+fn reader(b) {
+    s = list(2)
+    s[0] = b
+    s[1] = 0
+    return s
+}
+fn word(s) {
+    b = s[0]
+    i = s[1]
+    while i < len(b) {
+        if b[i] == '#' { i = find(b,10,i) }
+        else if b[i] <= 32 { i += 1 }
+        else { break }
+    }
+    a = i
+    while i < len(b) { if b[i] <= 32 { break } i += 1 }
+    s[1] = i
+    return b[a:i]
+}
+fn integer(b,lo,hi) {
+    if len(b) < 1 or len(b) > 10 { stop("expected integer") }
+    neg = b[0] == '-'
+    if len(b) == neg { stop("missing number") }
+    n = 0
+    for i in neg .. len(b) {
+        if b[i] < 48 or b[i] > 57 { stop("bad integer ",b) }
+        n = n*10 + b[i]-48
+    }
+    if neg { n = 0-n }
+    if n < lo or n > hi { stop("outside channel range ",b) }
+    return n
+}
+fn next(s) { return integer(word(s),-1000000,1000000) }
+fn ident(name) {
+    if len(name) < 1 or len(name) > 48 { stop("bad name length") }
+    for i in 0 .. len(name) {
+        c = name[i]
+        if c >= 'a' and c <= 'z' { continue }
+        if i > 0 and ((c >= '0' and c <= '9') or c == '-') { continue }
+        stop("invalid target ",name)
+    }
+}
+fn fraction(n,base) {
+    if n < 0 { put("-") n = 0-n }
+    put(decimal(n/base))
+    if n%base {
+        t = decimal(base+n%base)
+        put(".",t[1:len(t)])
+    }
+}
+fn emit(v) {
+    put("transform:translate(")
+    fraction(v[1],100)
+    put("px,")
+    fraction(v[2],100)
+    put("px) rotate(")
+    fraction(v[3],10)
+    put("deg) scale(")
+    fraction(v[4],1000)
+    put(",")
+    fraction(v[5],1000)
+    put(");")
+    put("opacity:") fraction(v[6],1000) put(";")
+}
+fn pose(t,x,y,a) {
+    p = list(7)
+    p[0] = t
+    p[1] = x
+    p[2] = y
+    p[3] = a
+    p[4] = 1000
+    p[5] = 1000
+    p[6] = 1000
+    return p
+}
+fn key(s,precision) {
+    if word(s) != "key" { stop("key required") }
+    t = integer(word(s),0,1000)
+    # Fine accepts the full coordinate envelope after =flat lowering.
+    limit = 100000000/precision
+    x = integer(word(s),0-limit,limit)
+    y = integer(word(s),0-limit,limit)
+    a = next(s)
+    v = pose(t,x*precision,y*precision,a)
+    v[4] = integer(word(s),0,8000)
+    v[5] = integer(word(s),0,8000)
+    v[6] = integer(word(s),0,1000)
+    return v
+}
+fn frame(prev,now,t,d) {
+    if t >= prev[0]*d and t < now[0]*d {
+        v = list(7)
+        for j in 1 .. 7 {
+            v[j] = prev[j]+(now[j]-prev[j])*(t-prev[0]*d)/((now[0]-prev[0])*d)
+        }
+        return v
+    }
+}
+
+# CSS individual properties compose translate, rotate, scale in this order.
+# Keep a transform list for explicit turns, including full revolutions.
+fn compact(n,base) {
+    if n%base == 0 { put(decimal(n/base)) return 0 }
+    if n < 0 { put("-") n = 0-n }
+    while base > 1 and n%10 == 0 { n /= 10 base /= 10 }
+    if n > 0 and n < base {
+        t = decimal(n+base)
+        put(".",t[1:len(t)])
+    } else { fraction(n,base) }
+}
+fn length(x) { compact(x,100) if x != 0 { put("px") } }
+fn properties(v,mask,turn) {
+    if mask & 1 {
+        put("translate:") length(v[1])
+        if v[2] { put(" ") length(v[2]) }
+        if mask & 14 { put(";") }
+    }
+    if mask & 2 {
+        if turn { put("transform:rotate(") } else { put("rotate:") }
+        compact(v[3],10) put("deg")
+        if turn { put(")") }
+        if mask & 12 { put(";") }
+    }
+    if mask & 4 {
+        put("scale:") compact(v[4],1000)
+        if v[5] != v[4] { put(" ") compact(v[5],1000) }
+        if mask & 8 { put(";") }
+    }
+    if mask & 8 { put("opacity:") compact(v[6],1000) }
+}
+fn changes(a,b) {
+    d = 0
+    if a[1] != b[1] or a[2] != b[2] { d |= 1 }
+    if a[3] != b[3] { d |= 2 }
+    if a[4] != b[4] or a[5] != b[5] { d |= 4 }
+    if a[6] != b[6] { d |= 8 }
+    return d
+}
+fn style(name,tr,mode) {
+    put("#",name,"{")
+    if not tr[DASH] {
+        put("transform-origin:")
+        length(tr[OX]*100) put(" ") length(tr[OY]*100) put(";")
+        m = changes(pose(0,0,0,0),tr[FIRST]) & (15-tr[FLAGS])
+        if m { properties(tr[FIRST],m,tr[TURN]) put(";") }
+    }
+    put("animation:wh-",tr[NAME]," ",decimal(tr[PERIOD]),"ms linear infinite both}\n")
+    if mode == CSS { put("#reset:checked~main #",name,"{animation-name:re-",tr[NAME],"}\n") }
+}
+fn header(tr) {
+    put(tr[NAME]," ",decimal(tr[PERIOD])," ",decimal(tr[OX])," ",decimal(tr[OY]))
+}
+fn flatkey(v) {
+    put("key ",decimal(v[0]))
+    for j in 1 .. 7 { put(" ",decimal(v[j])) }
+    put("\n")
+}
+# Each CSS property interpolates independently between its own explicit
+# stops. Drop only exactly collinear intermediate channel declarations.
+fn turning(a,b,c,j) {
+    return (b[j]-a[j])*(c[0]-b[0]) != (c[j]-b[j])*(b[0]-a[0])
+}
+fn essential(a,b,c,mask) {
+    out = 0
+    if mask & 1 and (turning(a,b,c,1) or turning(a,b,c,2)) { out |= 1 }
+    if mask & 2 and turning(a,b,c,3) { out |= 2 }
+    if mask & 4 and (turning(a,b,c,4) or turning(a,b,c,5)) { out |= 4 }
+    if mask & 8 and turning(a,b,c,6) { out |= 8 }
+    return out
+}
+fn masks(tr,keys,n) {
+    m = bytes(n)
+    if n == 0 { return m }
+    m[0] = tr[FLAGS]
+    m[n-1] = tr[FLAGS]
+    for i in 1 .. n-1 {
+        m[i] = essential(keys[i-1],keys[i],keys[i+1],tr[FLAGS])
+    }
+    return m
+}
+fn stylesheet(tr,keys,m,prefix) {
+    put("@keyframes ",prefix,tr[NAME],"{")
+    if tr[DASH] {
+        put("0%{stroke-dashoffset:0}100%{stroke-dashoffset:",decimal(tr[SAMPLE]),"}")
+    } else {
+        n = len(m)
+        for i in 0 .. n {
+            v = keys[i]
+            mask = m[i]
+            if mask == 0 and i > 0 and i+1 < n { continue }
+            compact(v[0],10)
+            put("%{")
+            properties(v,mask,tr[TURN])
+            put("}")
+        }
+    }
+    put("}\n")
+}
+fn publish(tr,keys,n,mode) {
+    if mode == FLAT {
+        if tr[DASH] {
+            put("dash ") header(tr) put(" ",decimal(tr[SAMPLE]),"\n")
+        } else {
+            put("fine ") header(tr) put("\n")
+            for i in 0 .. n { flatkey(keys[i]) }
+        }
+    } else {
+        style(tr[NAME],tr,mode)
+        m = masks(tr,keys,n)
+        stylesheet(tr,keys,m,"wh-")
+        if mode == CSS { stylesheet(tr,keys,m,"re-") }
+    }
+}
+# Shape-preserving cubic Hermite. Slopes are in channel units per period.
+# At extrema, rests and open endpoints the derivative is zero. At an
+# interior knot choose the smaller same-sign secant (the minmod limiter).
+fn magnitude(n) { if n < 0 { return 0-n } return n }
+fn tangent(a,b,c,j) {
+    if kind(a) == 0 or kind(c) == 0 { return 0 }
+    x = b[j]-a[j]
+    y = c[j]-b[j]
+    if x == 0 or y == 0 or (x < 0) != (y < 0) { return 0 }
+    l = b[0]-a[0]
+    r = c[0]-b[0]
+    if l < 0 { l += 1000 }
+    if r < 0 { r += 1000 }
+    if magnitude(x)*r <= magnitude(y)*l { return x*1000/l }
+    return y*1000/r
+}
+fn slopes(keys,i,n) {
+    out = list(7)
+    b = keys[i]
+    for j in 1 .. 7 {
+        if i > 0 and i < n-1 { out[j] = tangent(keys[i-1],b,keys[i+1],j) }
+        else if n > 2 and keys[0][j] == keys[n-1][j] {
+            out[j] = tangent(keys[n-2],b,keys[1],j)
+        } else { out[j] = 0 }
+    }
+    return out
+}
+fn bend(j,v) {
+    v = magnitude(v)
+    if j <= 2 { return (v+24)/25 }
+    if j == 3 { return v*2 }
+    if j == 6 { return (v+15)/16 }
+    return v
+}
+# Retain original times, adding integer-permille subkeys only in curved
+# spans. Both backends interpolate these same rounded points linearly.
+fn subdivide(k,period) {
+    dt = k[1][0]-k[0][0]
+    worst = 0
+    for j in 1 .. 7 {
+        delta = k[1][j]-k[0][j]
+        for r in 2 .. 4 {
+            t = k[r][j]*dt/1000
+            b = bend(j,t-delta)
+            if b > worst { worst = b }
+        }
+    }
+    if worst == 0 { return 1 }
+    limit = 3+period*dt/50000
+    if limit > 16 { limit = 16 }
+    if limit > dt { limit = dt }
+    parts = 3
+    if parts > limit { return limit }
+    while parts < limit and parts*parts < worst { parts += 1 }
+    return parts
+}
+fn sampleChannel(k,j,u,vm) {
+    if k[0][j] == k[1][j] { return k[0][j] }
+    p = list(2)
+    q = list(2)
+    dt = k[1][0]-k[0][0]
+    for r in 0 .. 2 {
+        p[r] = k[r][j]
+        q[r] = k[r+2][j]*dt/1000
+    }
+    return cubic(vm,u,p,q)
+}
+fn point(k,i,parts,vm) {
+    if i == 0 { return k[0] }
+    if i == parts { return k[1] }
+    dt = k[1][0]-k[0][0]
+    step = (i*dt+parts/2)/parts
+    u = (1000*step+dt/2)/dt
+    v = list(7)
+    v[0] = k[0][0]+step
+    for j in 1 .. 7 { v[j] = sampleChannel(k,j,u,vm) }
+    return v
+}
+fn span(keys,i,n) {
+    k = list(4)
+    k[0] = keys[i]
+    k[1] = keys[i+1]
+    k[2] = slopes(keys,i,n)
+    k[3] = slopes(keys,i+1,n)
+    return k
+}
+fn lower(tr,keys,n,mode) {
+    points = list(1001)
+    points[0] = keys[0]
+    used = 1
+    slopesAtRight = slopes(keys,0,n)
+    k = list(4)
+    for i in 0 .. n-1 {
+        k[0] = keys[i]
+        k[1] = keys[i+1]
+        k[2] = slopesAtRight
+        slopesAtRight = slopes(keys,i+1,n)
+        k[3] = slopesAtRight
+        parts = subdivide(k,tr[PERIOD])
+        for j in 1 .. parts+1 {
+            points[used] = point(k,j,parts,tr[VM])
+            used += 1
+        }
+    }
+    publish(tr,points,used,mode)
+}
+fn fixedPoint(tr,k,elapsed) {
+    parts = subdivide(k,tr[PERIOD])
+    d = tr[PERIOD]
+    lo = 0
+    hi = parts
+    dt = k[1][0]-k[0][0]
+    while hi-lo > 1 {
+        i = (lo+hi)/2
+        if (k[0][0]+(i*dt+parts/2)/parts)*d <= elapsed { lo = i }
+        else { hi = i }
+    }
+    return frame(point(k,lo,parts,tr[VM]),point(k,hi,parts,tr[VM]),elapsed,d)
+}
+fn sample(tr,keys,n,ms) {
+    d = tr[PERIOD]
+    elapsed = ms%d*1000
+    lo = 0
+    hi = n-1
+    while hi-lo > 1 {
+        i = (hi+lo)/2
+        if keys[i][0]*d <= elapsed { lo = i }
+        else { hi = i }
+    }
+    if keys[lo][0]*d == elapsed { return keys[lo] }
+    if tr[CURVED] { return fixedPoint(tr,span(keys,lo,n),elapsed) }
+    return frame(keys[lo],keys[hi],elapsed,d)
+}
+fn readKeys(s,op,keys,tr) {
+    if op == "depth" { tr[FLAGS] = 4 return depthKeys(keys,integer(word(s),1,3)) }
+    if op == "turn" or op == "slide" {
+        keys[0] = pose(0,0,0,0)
+        if op == "turn" { keys[1] = pose(1000,0,0,next(s)) }
+        else { keys[1] = pose(1000,next(s)*100,next(s)*100,0) }
+        tr[FLAGS] = changes(keys[0],keys[1])
+        return 2
+    }
+    factor = 1+99*(op == "track" or op == "smooth")
+    keys[0] = key(s,factor)
+    if keys[0][0] != 0 { stop("track must start at 0") }
+    n = 1
+    tr[FLAGS] = 0
+    while keys[n-1][0] < 1000 {
+        v = key(s,factor)
+        if v[0] <= keys[n-1][0] { stop("keys out of order ",tr[NAME]) }
+        if tr[FLAGS] != 15 { tr[FLAGS] |= changes(keys[0],v) }
+        keys[n] = v
+        n += 1
+    }
+    return n
+}
+fn track(s,op,tr,mode) {
+    tr[PERIOD] = integer(word(s),50,600000)
+    tr[OX] = next(s)
+    tr[OY] = next(s)
+    tr[DASH] = op == "dash"
+    tr[TURN] = op == "turn"
+    tr[CURVED] = op == "smooth" or op == "smoothfine"
+    if tr[DASH] {
+        tr[SAMPLE] = next(s)
+        if mode == BATCH { tr[KEYS] = tr[SAMPLE] }
+        else if mode >= 0 { tr[SAMPLE] = dashAt(tr[SAMPLE],mode,tr[PERIOD]) }
+        else { publish(tr,list(0),0,mode) }
+        return 0
+    }
+    keys = list(1001)
+    n = readKeys(s,op,keys,tr)
+    tr[FIRST] = keys[0]
+    if mode == BATCH {
+        tr[KEYS] = keys
+        tr[SIZE] = n
+    }
+    else if mode >= 0 { tr[SAMPLE] = sample(tr,keys,n,mode) }
+    else if tr[CURVED] { lower(tr,keys,n,mode) }
+    else { publish(tr,keys,n,mode) }
+}
+fn dashAt(delta,ms,period) { return delta*(ms%period)*100/period }
+# Fixed-size open-address index. A follow entry references the principal
+# record itself, sharing the period, pivot, expanded keys and fixed pose.
+fn catalog(vm) {
+    c = list(6)
+    c[0] = list(512)
+    c[1] = list(256)
+    c[2] = list(256)
+    c[3] = 0
+    c[4] = vm
+    return c
+}
+fn slot(c,name) {
+    h = 0
+    for i in 0 .. len(name) { h = (h*31+name[i]) & 511 }
+    while kind(c[0][h]) {
+        if c[1][c[0][h]] == name { break }
+        h = (h+1) & 511
+    }
+    return h
+}
+fn follow(s,name,c,mode) {
+    parent = word(s)
+    j = c[0][slot(c,parent)]
+    if kind(j) == 0 { stop("follow needs an earlier track ",parent) }
+    tr = c[2][j]
+    if mode == FLAT { put("follow ",name," ",tr[NAME],"\n") }
+    else if mode < 0 and mode != BATCH { style(name,tr,mode) }
+    return tr
+}
+fn register(s,op,c,mode) {
+    if mode == BATCH and op != "fine" and op != "follow" and op != "dash" {
+        stop("frame worker requires a lowered score")
+    }
+    if op != "depth" and op != "follow" and op != "dash" and op != "turn" and op != "slide" and op != "track" and op != "fine" and op != "smooth" and op != "smoothfine" {
+        stop("unknown operation ",op)
+    }
+    name = word(s)
+    ident(name)
+    n = c[3]
+    if n == 256 { stop("track limit") }
+    h = slot(c,name)
+    if kind(c[0][h]) { stop("duplicate track ",name) }
+    if op == "follow" { tr = follow(s,name,c,mode) }
+    else {
+        tr = list(13)
+        tr[NAME] = name
+        tr[VM] = c[4]
+        track(s,op,tr,mode)
+    }
+    c[0][h] = n
+    c[1][n] = name
+    c[2][n] = tr
+    c[3] += 1
+}
+# The animation shorthand resets play state, so apply this common rule
+# only after all shorthands (including follows) have been declared.
+fn shared(c) {
+    for i in 0 .. c[3] {
+        if i { put(",") }
+        put("#",c[1][i])
+    }
+    put("{transform-box:view-box;animation-play-state:var(--play,running)}\n")
+}
+fn compile(score,time,scene,vm) {
+    if kind(score) != 2 { stop("motion score required") }
+    mode = CSS
+    page = 0
+    bound = 0
+    if kind(time) == 2 {
+        if time == "pagecheck" {
+            if kind(scene) != 2 { stop("pagecheck requires scene") }
+            mode = 0
+            page = 1
+        }
+        else if time == "pagecss" or time == "svgcss" {
+            if kind(scene) != 2 { stop("compiled player requires scene") }
+            bound = 1
+            page = time == "pagecss"
+            if not page { mode = SINGLE }
+        }
+        else if time == "single" { mode = SINGLE }
+        else if time == "flat" { mode = FLAT }
+        else if time != "css" { mode = integer(time,0,86400000) }
+    }
+    if mode < 0 and not bound {
+        if kind(vm) { stop("use score =css|=single|=flat [module]") }
+        vm = scene
+    }
+    if kind(vm) { checkWasm(vm) } else { vm = motionModule() }
+    c = parseTracks(score,mode,vm,page)
+    if bound { scenePlan(scene,c) }
+    if mode >= 0 { output(scene,c) }
+    else if mode != FLAT { shared(c) }
+}
+fn parseTracks(score,mode,vm,page) {
+    c = catalog(vm)
+    c[5] = page
+    s = reader(score)
+    loop {
+        op = word(s)
+        if len(op) == 0 { break }
+        register(s,op,c,mode)
+    }
+    if c[3] == 0 { stop("empty score") }
+    return c
+}
+# Fixed poses use the same decimal conversion and attribute bytes in
+# single-pose output and in the worker. Preserve signed subunit offsets.
+fn fixedNumber(n,base) {
+    if n%base == 0 { return decimal(n/base) }
+    sign = ""
+    if n < 0 { sign = "-" n = 0-n }
+    t = decimal(base+n%base)
+    return join(sign,decimal(n/base),".",t[1:len(t)])
+}
+fn vector(tr,v) {
+    if tr[DASH] { return join(" stroke-dashoffset=\"",fixedNumber(v,100),"\"") }
+    x = tr[OX]
+    y = tr[OY]
+    a = join(" transform='translate(",decimal(x)," ",decimal(y),") translate(",
+        fixedNumber(v[1],100)," ",fixedNumber(v[2],100),") rotate(")
+    b = join(fixedNumber(v[3],10),") scale(",fixedNumber(v[4],1000)," ",fixedNumber(v[5],1000))
+    return join(a,b,") translate(",decimal(0-x)," ",decimal(0-y),")' opacity='",fixedNumber(v[6],1000),"'")
+}
+
+# A scanner for trusted SVG, not an XML validator or sanitizer. Only a
+# quoted id on an opening element binds. Skip text, comments, CDATA and
+# processing instructions. Reject competing animation attributes.
+fn white(b,i) {
+    while i < len(b) and b[i] <= 32 {
+        if b[i] != 32 and b[i] != 9 and b[i] != 10 and b[i] != 13 { stop("illegal tag whitespace") }
+        i += 1
+    }
+    return i
+}
+fn through(b,i,delimiter) {
+    n = len(delimiter)
+    loop {
+        i = find(b,delimiter[n-1],i)
+        if i == len(b) { stop("unterminated XML construct") }
+        i += 1
+        if i >= n and b[i-n:i] == delimiter { return i }
+    }
+}
+
+# Inline HTML lowercases attribute names before binding SVG. Refuse
+# ambiguous spellings for attributes relevant to the player.
+fn checkCase(name) {
+    n = len(name)
+    if n != 2 and n != 5 and n != 7 and n != 9 and n != 17 { return 0 }
+    for i in 0 .. n {
+        if name[i] >= 65 and name[i] <= 90 {
+            s = join(name)
+            for j in i .. n { if s[j] >= 65 and s[j] <= 90 { s[j] += 32 } }
+            if s == "id" or s == "style" or s == "transform" or s == "opacity" or s == "stroke-dashoffset" {
+                stop("noncanonical player attribute ",name)
+            }
+            break
+        }
+    }
+}
+fn reserved(id) {
+    return id == "pause" or id == "reset" or id == "wide" or id == "credits" or
+        id == "seek" or id == "zoom" or id == "desk" or id == "clock" or
+        id == "source" or id == "transport" or id == "loupe" or
+        id == "run" or id == "film" or id == "browse"
+}
+fn attr(b,i,c,t) {
+    start = i
+    while i < len(b) and b[i] > 32 and b[i] != '=' and b[i] != '>' and b[i] != '/' { i += 1 }
+    if i == start { stop("missing attribute name") }
+    name = b[start:i]
+    if c[5] { checkCase(name) }
+    i = white(b,i)
+    if i == len(b) or b[i] != '=' { stop("missing equals") }
+    i = white(b,i+1)
+    if i == len(b) or (b[i] != 39 and b[i] != 34) { stop("expected quoted attribute") }
+    end = find(b,b[i],i+1)
+    if end == len(b) { stop("missing quote") }
+    if name == "id" {
+        if t[2] { stop("duplicate id attribute") }
+        t[2] = end+1
+        id = b[i+1:end]
+        # A character reference could alias a literal target after XML parsing.
+        if find(id,38,0) < len(id) { stop("encoded scene id") }
+        if c[5] and reserved(id) { stop("reserved player id ",id) }
+        if len(id) <= 48 { t[1] = c[0][slot(c,id)] }
+    } else if name == "style" { t[3] |= 3 }
+    else if name == "transform" or name == "opacity" { t[3] |= 1 }
+    else if name == "stroke-dashoffset" { t[3] |= 2 }
+    return end+1
+}
+fn readTag(b,i,c,t) {
+    if i >= len(b) { stop("incomplete tag") }
+    if b[i] == '?' { return through(b,i,"?>") }
+    if b[i] == '!' {
+        if i+3 <= len(b) and b[i:i+3] == "!--" { return through(b,i+3,"-->") }
+        if i+8 <= len(b) and b[i:i+8] == "![CDATA[" { return through(b,i+8,"]]>") }
+        stop("unsupported XML declaration")
+    }
+    start = i
+    while i < len(b) and b[i] > 32 and b[i] != '>' and b[i] != '/' { i += 1 }
+    if i == start { stop("missing element name") }
+    t[0] = b[start:i]
+    loop {
+        before = i
+        i = white(b,i)
+        if i >= len(b) { stop("incomplete opening tag") }
+        if b[i] == '>' { return i+1 }
+        if b[i] == '/' and i+1 < len(b) and b[i+1] == '>' { return i+2 }
+        if i == before { stop("expected attribute separator") }
+        i = attr(b,i,c,t)
+    }
+}
+fn bind(c,seen,t) {
+    j = t[1]
+    tr = c[2][j]
+    if seen[j] { stop("ambiguous target ",c[1][j]) }
+    if t[3] & (1+tr[DASH]) { stop("conflicting attribute on ",c[1][j]) }
+    seen[j] = 1
+    return tr
+}
+fn closeTag(b,i,name) {
+    end = i+len(name)
+    if end >= len(b) or b[i:end] != name { stop("expected closing tag for ",name) }
+    end = white(b,end)
+    if end >= len(b) or b[end] != '>' { stop("invalid closing tag for ",name) }
+    return end+1
+}
+# Bind once. Even entries are immutable scene slices, odd entries point
+# directly to the track record. Rendering never searches for a tag again.
+fn scenePlan(b,c) {
+    if len(b) < 5 or b[0:4] != "<svg" { stop("expected svg root") }
+    plan = list(2*c[3]+1)
+    seen = bytes(c[3])
+    stack = list(256)
+    depth = 0
+    i = 0
+    cut = 0
+    slotNo = 0
+    loop {
+        i = find(b,'<',i)
+        if i+1 >= len(b) { stop("missing closing tag") }
+        if b[i+1] == '/' {
+            if depth == 0 { stop("unexpected closing tag") }
+            depth -= 1
+            i = closeTag(b,i+2,stack[depth])
+            if depth == 0 { break }
+            continue
+        }
+        t = list(4)
+        t[2] = 0
+        t[3] = 0
+        i = readTag(b,i+1,c,t)
+        if kind(t[0]) == 0 { continue }
+        if depth == 0 and (t[0] != "svg" or b[i-2] == '/') { stop("nonempty SVG root required") }
+        if b[i-2] != '/' {
+            if depth == len(stack) { stop("scene nesting limit") }
+            stack[depth] = t[0]
+            depth += 1
+        }
+        if kind(t[1]) {
+            bound = bind(c,seen,t)
+            plan[slotNo] = b[cut:t[2]]
+            plan[slotNo+1] = bound
+            cut = t[2]
+            slotNo += 2
+        }
+    }
+    if white(b,i) != len(b) { stop("data after svg root") }
+    for j in 0 .. c[3] { if seen[j] == 0 { stop("missing target ",c[1][j]) } }
+    plan[slotNo] = b[cut:len(b)]
+    return plan
+}
+fn output(scene,c) {
+    if kind(scene) == 0 {
+        for j in 0 .. c[3] {
+            tr = c[2][j]
+            put("#",c[1][j],"{")
+            if tr[DASH] { put("stroke-dashoffset:") fraction(tr[SAMPLE],100) }
+            else { emit(tr[SAMPLE]) }
+            put("}\n")
+        }
+        return 0
+    }
+    plan = scenePlan(scene,c)
+    for j in 0 .. c[3] {
+        tr = plan[2*j+1]
+        put(plan[2*j],vector(tr,tr[SAMPLE]))
+    }
+    put(plan[2*c[3]])
+}

@@ -1,0 +1,77 @@
+# Read only the game's first stylesheet. Source listings must not mask
+# missing declarations. Deliberately narrow to Web Humboldt's CSS output.
+fn starts(b, i, p) {
+    return i+len(p) <= len(b) and b[i:i+len(p)] == p
+}
+fn after(b, i, p) {
+    loop {
+        i = find(b,p[0],i)
+        if i == len(b) { return -1 }
+        if starts(b,i,p) { return i+len(p) }
+        i += 1
+    }
+}
+fn expect(b, i, p) {
+    if starts(b,i,p) == 0 { stop("bad declaration, expected ", p) }
+    return i+len(p)
+}
+fn natural(b) {
+    if len(b) < 1 or len(b) > 6 { stop("invalid time literal") }
+    x = 0
+    for i in 0 .. len(b) {
+        if b[i] < '0' or b[i] > '9' { stop("noninteger time literal") }
+        x = 10*x + b[i]-'0'
+    }
+    return x
+}
+fn require(b,p) {
+    if after(b,0,p) < 0 { stop("missing ",p) }
+}
+fn main(html) {
+    begin = after(html,0,"<style>")
+    if begin < 0 { stop("missing player styles") }
+    end = after(html,begin,"</style>")
+    if end < 0 { stop("unterminated stylesheet") }
+    css = html[begin:end]
+    require(css,"--tick:calc(var(--fraction) * 1200)")
+    require(css,"--seconds:mod(round(down,var(--tick) / 100,1),60)")
+    require(css,"--cue:calc(var(--d,0) + var(--a,0) + var(--b,0) + var(--c,0))")
+    require(css,"--tenths:mod(round(down,var(--tick) / 10,1),10)")
+    require(css,"--hundredths:mod(var(--tick),10)")
+    require(css,"--offset:max(-11999ms,calc(var(--cue) * -1ms))")
+    require(css,"animation-delay:var(--offset)!important")
+    table = list(33)
+    used = bytes(33)
+    i = 0
+    loop {
+        i = after(css,i,"@container wh-clock style(--")
+        if i < 0 { break }
+        j = find(css,':',i)
+        name = css[i:j]
+        t = find(css,')',j)
+        digit = natural(css[j+1:t])
+        if digit > 12 { stop("digit overflow") }
+        i = expect(css,t,"){main{--")
+        slot = digit
+        if name == "seconds" { i = expect(css,i,"a:") }
+        else {
+            if digit > 9 { stop("fraction overflow") }
+            if name == "tenths" { slot += 13 i = expect(css,i,"b:") }
+            else if name == "hundredths" { slot += 23 i = expect(css,i,"c:") }
+            else { stop("unexpected digit") }
+        }
+        if used[slot] { stop("duplicate digit") }
+        used[slot] = 1
+        j = find(css,'}',i)
+        table[slot] = natural(css[i:j])
+        i = expect(css,j,"}}")
+    }
+    for x in 0 .. 33 {
+        if used[x] == 0 { stop("missing digit") }
+    }
+    for tick in 0 .. 1201 {
+        delay = table[tick/100]+table[13+tick/10%10]+table[23+tick%10]
+        if delay != tick*10 { stop("clock mismatch at ",decimal(tick)) }
+    }
+    put("All 33 choices and 1201 nominal centisecond sums match. Endpoint clamp present.\n")
+}

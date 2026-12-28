@@ -1,0 +1,86 @@
+# Transport for the paired CSS emitted by the Web Humboldt compiler.
+# A track changes its animation name while the viewer edits time.
+# That resets elapsed time on entry and release. Delay sets the cue.
+fn timeSlot(digit,channel,count,weight) {
+    for v in 0 .. count {
+        put("@container wh-clock style(--",digit,":",decimal(v),"){main{--",channel,":",decimal(v*weight),"}}")
+    }
+}
+fn unit(name) {
+    put("@property --",name,"{syntax:'<integer>';inherits:true;initial-value:0}")
+}
+fn edits(css) {
+    i = 0
+    n = 0
+    put("@container transport style(--editing:1){")
+    while i < len(css) {
+        j = find(css,10,i)
+        if j-i > 20 and css[i:i+20] == "#reset:checked~main " {
+            put(css[i+20:j],"\n")
+            n += 1
+        }
+        i = j+1
+    }
+    if n < 1 { stop("paired CSS required") }
+    put(".digits{animation-name:count2!important}.motion{animation-name:run2!important}",
+        ".screen,.digits,.motion{--play:paused!important}}")
+}
+fn timeline(css,period) {
+    if period < 10 or period > 600000 or period%10 { stop("bad transport duration") }
+    i = 0
+    while i < len(css) {
+        j = find(css,10,i)
+        if j-i < 20 or css[i:i+20] != "#reset:checked~main " { put(css[i:j],"\n") }
+        i = j+1
+    }
+    # The range value is animation-tainted. Use style queries to choose
+    # literal integers, avoiding font metrics and a per-tick lookup table.
+    put("@property --fraction{syntax:'<number>';inherits:true;initial-value:0}",
+        "@keyframes read-thumb{from{--fraction:1}to{--fraction:0}}",
+        "body{container-name:wh-clock;timeline-scope:--thumb;animation:read-thumb linear both;animation-timeline:--thumb;animation-range:entry 100% exit 0%}",
+        "#seek{overflow:hidden;border:none}#seek::-webkit-slider-thumb{view-timeline:--thumb inline}")
+    unit("minutes") unit("tick") unit("seconds") unit("tenths") unit("hundredths")
+    unit("origin") unit("editing")
+    put("body{--tick:calc(var(--fraction) * ",decimal(period/10),");--minutes:round(down,var(--tick) / 6000,1);--seconds:mod(round(down,var(--tick) / 100,1),60);",
+        "--tenths:mod(round(down,var(--tick) / 10,1),10);--hundredths:mod(var(--tick),10)}")
+    secs = period/1000+1
+    if secs > 60 { secs = 60 timeSlot("minutes","d",period/60000+1,60000) }
+    timeSlot("seconds","a",secs,1000)
+    timeSlot("tenths","b",10,100)
+    timeSlot("hundredths","c",10,10)
+    # Focusing a range must not implicitly rewind the film. Latch the
+    # previous cue during keyboard focus and engage edit on a value change.
+    put("main{transition-property:none;container-name:transport;--cue:calc(var(--d,0) + var(--a,0) + var(--b,0) + var(--c,0));",
+        "--origin:var(--cue);--offset:max(-",decimal(period-1),"ms,calc(var(--cue) * -1ms))}",
+        "main:has(#seek:focus-visible){transition:--origin 0s 86400s;--editing:min(1,abs(var(--origin) - var(--cue)))}",
+        "main:has(#seek:active,#reset:active){--editing:1}",
+        ".screen [id],.digits,.motion{animation-delay:var(--offset)!important}")
+    edits(css)
+}
+# Find a common centisecond loop for a generated animation. The period is
+# the last number before "ms linear infinite both}" on each binding line.
+# Cap *before* multiplying, so coprime clocks cannot overflow the bound.
+fn jointPeriod(css) {
+    length = 10
+    i = 0
+    count = 0
+    while i < len(css) {
+        j = find(css,10,i)
+        if j-i > 24 and css[i] == '#' and css[j-24:j] == "ms linear infinite both}" {
+            k = j-24
+            while k > i and css[k-1] >= '0' and css[k-1] <= '9' { k -= 1 }
+            if k == j-24 or css[k-1] != 32 { stop("unrecognised period") }
+            p = number(css[k:j-24])
+            if p < 50 or p > 600000 { stop("period outside score clock") }
+            a = length
+            b = p
+            while b { r = a%b a = b b = r }
+            if length/a > 600000/p { return 0 }
+            length = (length/a)*p
+            count += 1
+        }
+        i = j+1
+    }
+    if count == 0 { stop("no motion bindings") }
+    return length
+}

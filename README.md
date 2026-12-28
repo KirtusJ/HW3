@@ -1,72 +1,67 @@
-# Web Humboldt
+# Web Humboldt 0.3
 
-**Write a motion score. Compile it in Humboldt. Open the result anywhere a modern browser runs.**
+**Slipstream · Harbour Run**  
+A pelican, a pair of mirrored shades and twelve seconds on the waterfront.
 
-[![Slipstream — a cycling pelican lifts mirrored shades on a sunset boardwalk](Slipstream.svg)](Slipstream.svg)
+[![Slipstream cycling along the boardwalk, with a flock of three terns and distant sailboats](Slipstream.svg)](Slipstream.svg)
 
-### Slipstream · The Boardwalk
+[Player](index.html) · [Source reader](source.html) · [Choreography](src/Ride.wh) · [Controls](docs/Transport.md) · [Two reviews](REVIEW.md)
 
-Watch the gold hinge. A feather passes in front of the sunglasses while the palm stays behind. As the glasses rotate, the reflected horizon rolls the other way. The boards, rail supports and lamps advance on separate clocks. The rider keeps pedalling through the handoff.
+## Open in Chrome
 
-[Animated 4K SVG](Slipstream.svg) · [Standalone HTML player](index.html) · [Hand and lens score](src/Lens.wh) · [Ride score](src/Ride.wh)
+Download the repository and open **index.html** from the extracted directory. Keep the adjacent files for **View source**. GitHub's file preview displays the code. The player runs locally without installation, a server, a network connection or JavaScript.
 
-Download the HTML and open it locally for pause, restart, cinema view and credits. GitHub's preview may show only a still frame. Use the raw or downloaded SVG for animation. The film needs no network connection.
+Click the picture or the yellow button to pause. Click anywhere on the timeline or hold and drag it in either direction. The animation follows the thumb and resumes its previous playback state on release. Use the magnifier for a 2.1× close-up, then press it again to see the bike. The camera stays where you set it.
 
-## What runs where
+Watch the gold hinge as the glasses come up. Two feathers close over it, while the palm stays behind. Railings, lamps and deck seams pass through the lenses. Three terns flap at different rates. The little race offshore is on its own clock.
 
-Web Humboldt 0.2 is an experimental animation compiler. The drawing programs generate SVG layers. A leg solver computes joint positions, the motion compiler links tracks and the WebAssembly kernel evaluates curved intervals. The compiler then emits synchronized CSS timelines and fixed SVG poses from those same curves.
+## Make a portable copy
 
-The 146-byte WebAssembly module runs **at build time** in a small, deliberately limited evaluator written in Humboldt. It also runs directly in a standard WebAssembly engine. The browser handles interpolation between generated samples, painting and native HTML controls. No JavaScript is required at any stage. There is no browser-side Wasm loader.
-
-## Run it
-
-Use [Humboldt 0.6](https://github.com/KirtusJ/Humboldt) on PATH, Bash and GNU Make. The reference build runs on Linux x86-64. Set HUMBOLDT to a specific executable if needed.
+The build uses [Humboldt 0.6](https://github.com/KirtusJ/Humboldt), Bash, GNU Make and GNU coreutils on Linux. The frame exporter also uses GNU xargs. Make the launcher executable if your archive format dropped its permissions.
 
 ```sh
-./wh build ride.html
-./wh check
+./wh offline > Harbour.html
+./wh bundle Harbour
 ```
 
-Or start small with a pair of boats following one clock.
+The first command puts the film and all 30 source listings in **one file**. The second creates a new folder with the player, HTML source reader and local raw files. Both freeze the listed inputs before compiling the drawing and code view. For a rebuild in this repository, use the following commands.
+
+```sh
+./wh build index.html
+./wh source > source.html
+d=$(./wh studio)
+./wh svg "$d/full.wh" "$d/stage.svg" 8700 > Slipstream.svg
+```
+
+## Animate something else
+
+The [lighthouse study](examples/beacon.wh) uses the same player compiler on two boats and a sweep of light. It finds a six-second joint period from three- and six-second tracks. The player embeds the original score behind a **View score** link.
 
 ```sh
 ./wh page examples/beacon.wh examples/beacon.svg > boats.html
 ./wh sample examples/beacon.wh 750 examples/beacon.svg > crest.svg
-./wh compile examples/beacon.wh --single > boats.css
+WH_JOBS=4 ./wh frames examples/beacon.wh examples/beacon.svg poses 60 360
 ```
 
-[![A coastal light and two sailboats at dusk](examples/beacon.svg)](examples/beacon.wh)
+[![A lighthouse and two boats](examples/beacon.svg)](examples/beacon.html)
 
-```text
-smooth boat 3000 300 331
- key 0   0  0  0 1000 1000 1000
- key 250 4 -8 25 1000 1000 1000
- key 500 0  0  0 1000 1000 1000
- key 750 -4 7 -20 1000 1000 1000
- key 1000 0 0  0 1000 1000 1000
-follow tender boat
+## How it works
+
+The programs in [src](src) draw SVG and solve the rider's leg positions. Web Humboldt parses motion instructions, binds tracks to scene elements and lowers cubic curves with a 146-byte WebAssembly module executed at build time. The transport compiler turns Chrome's range position into a common playback offset. Chrome interpolates and paints the generated CSS and SVG. No movie, canvas, JavaScript loader or browser-side Wasm engine participates in playback.
+
+The [score contract](docs/Score.md) covers binding, precision and trusted scene inputs. [Worker notes](docs/Workers.md) describe concurrency, benchmarks and publication limits. Target current desktop Chrome first. Browser checks used a managed preview. The offline checks use extracted files and cover the contents of the package. They do not demonstrate file-URL permissions on every computer.
+
+## Test
+
+```sh
+./wh check
+bash tests/workers
+bash tests/pack
+python3 -B tests/offline/challenge.py . Harbour.html
+python3 tests/publication.py
+bash tests/visual/verify.sh .
 ```
 
-The second boat shares the first boat's pose and pivot. One compiled set of keyframes drives both. The same mechanism links the two sides of the pelican's grip around a moving object.
+Host tests use Python 3.10+ and the geometry test needs svgpathtools. The optional `WH_NATIVE=1 ./wh check` also runs raw Wasm modules with a compatible Node executable. This is a conformance test only. The release was exercised with Node 24.24.
 
-## Inside the build
-
-- [Web.hn](src/Web.hn) parses the score, lowers curves, resolves shared timelines and checks target bindings.
-- [wasm.txt](src/wasm.txt) emits an import-free integer kernel and executes its instruction subset. [Conformance.hn](src/Conformance.hn) builds the independent runtime test.
-- [depth.txt](src/depth.txt) generates repeated perspective motion. [Pedal.hn](src/Pedal.hn) solves the legs from a shared crank angle.
-- [Build.mk](Build.mk) schedules independent artwork, controls, kernel and score work. Each invocation has private intermediates. One same-directory rename publishes the finished page.
-- [tests/check](tests/check) exercises malformed scores, scene binding, failed builds, concurrent writers, fixed poses and repeatability.
-
-Use `WH_JOBS=1 ./wh build serial.html` for a serial build. The default worker bound is four. `./wh studio` prints the path of an isolated directory with the complete score, module, scene, first pose, styles and page. The caller owns that directory.
-
-## Scope
-
-Use trusted, self-contained SVG source. The scanner checks the generated dialect and common binding mistakes. It is neither a general XML processor nor an HTML sanitizer. The player uses modern SVG and CSS transforms. The animation is authored ahead of time. Arbitrary input-driven simulation is outside this release.
-
-Humboldt, Emperor, Canary, Lattice and Adversarial Claim Review were created by Kirtus Justus. Web Humboldt and Slipstream were developed with Codex for the pelican hackathon series. The repository name retains the original spelling **HumboltW3**.
-
-## Reference and replay
-
-[Score language and WebAssembly design](docs/Score.md) · [Two constructive reviews](REVIEW.md)
-
-Export a 24 fps fixed-pose sequence from the small example with `./wh frames examples/beacon.wh examples/beacon.svg new-folder 24 72`. To run the independent WebAssembly conformance test on Node 24.24, use `WH_NATIVE=1 ./wh check`. Node executes the generated binaries directly. The extra benchmark scripts are host-side QA and never ship inside the film.
+Kirtus Justus created Adversarial Claim Review and commissioned this project. Codex and the contributing agents developed and tested this edition.
