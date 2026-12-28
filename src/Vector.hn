@@ -18,7 +18,7 @@ fn main(scene,motion,cover) {
     }
     if i >= len(scene) { stop("incomplete svg root") }
     if scene[i-1] == 47 { stop("nonempty SVG root required") }
-    put(scene[0:i+1],"<style>",motion,
+    put(scene[0:i+1],"<style>svg:root{width:100%;height:auto;max-height:100vh;display:block;background:#081726}",motion,
         "@media(prefers-reduced-motion:reduce){svg{--play:paused}svg,svg *{animation-delay:-",cover,"ms!important}}",
         "</style>",scene[i+1:len(scene)])
 }

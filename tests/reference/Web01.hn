@@ -1,0 +1,227 @@
+# Web Humboldt 0.1 | compiler from a motion score to CSS or a fixed pose
+# Input: a whitespace-delimited .wh file. Times in key declarations are permille.
+# Signed angles in tenths of a degree. Scale and opacity in permille.
+# Track channels: x y angle sx sy opacity. The clock is in milliseconds.
+fn reader(b) {
+    s = list(2)
+    s[0] = b
+    s[1] = 0
+    return s
+}
+fn word(s) {
+    b = s[0]
+    i = s[1]
+    while i < len(b) {
+        if b[i] == '#' { i = find(b,10,i) }
+        else if b[i] <= 32 { i += 1 }
+        else { break }
+    }
+    a = i
+    while i < len(b) { if b[i] <= 32 { break } i += 1 }
+    s[1] = i
+    return b[a:i]
+}
+fn integer(b,lo,hi) {
+    if len(b) < 1 or len(b) > 9 { stop("expected integer") }
+    neg = b[0] == '-'
+    if len(b) == neg { stop("missing number") }
+    n = 0
+    for i in neg .. len(b) {
+        if b[i] < 48 or b[i] > 57 { stop("bad integer ",b) }
+        n = n*10 + b[i]-48
+    }
+    if neg { n = 0-n }
+    if n < lo or n > hi { stop("outside channel range ",b) }
+    return n
+}
+fn next(s) { return integer(word(s),-1000000,1000000) }
+fn ident(name) {
+    if len(name) < 1 or len(name) > 48 { stop("bad name length") }
+    for i in 0 .. len(name) {
+        c = name[i]
+        if c >= 'a' and c <= 'z' { continue }
+        if i > 0 and ((c >= '0' and c <= '9') or c == '-') { continue }
+        stop("invalid target ",name)
+    }
+}
+fn fraction(n,base) {
+    if n < 0 { put("-") n = 0-n }
+    put(decimal(n/base))
+    if n%base {
+        t = decimal(base+n%base)
+        put(".",t[1:len(t)])
+    }
+}
+fn emit(v) {
+    put("transform:translate(")
+    fraction(v[1],100)
+    put("px,")
+    fraction(v[2],100)
+    put("px) rotate(")
+    fraction(v[3],10)
+    put("deg) scale(")
+    fraction(v[4],1000)
+    put(",")
+    fraction(v[5],1000)
+    put(");")
+    put("opacity:") fraction(v[6],1000) put(";")
+}
+fn pose(t,x,y,a) {
+    p = list(7)
+    p[0] = t
+    p[1] = x
+    p[2] = y
+    p[3] = a
+    p[4] = 1000
+    p[5] = 1000
+    p[6] = 1000
+    return p
+}
+fn key(s,precision) {
+    if word(s) != "key" { stop("key required") }
+    t = integer(word(s),0,1000)
+    x = next(s)
+    y = next(s)
+    a = next(s)
+    v = pose(t,x*precision,y*precision,a)
+    v[4] = integer(word(s),0,8000)
+    v[5] = integer(word(s),0,8000)
+    v[6] = integer(word(s),0,1000)
+    return v
+}
+fn frame(prev,now,t,d) {
+    if t >= prev[0]*d and t < now[0]*d {
+        v = list(7)
+        for j in 1 .. 7 {
+            v[j] = prev[j]+(now[j]-prev[j])*(t-prev[0]*d)/((now[0]-prev[0])*d)
+        }
+        return v
+    }
+}
+fn rule(v) {
+    fraction(v[0],10)
+    put("%{")
+    emit(v)
+    put("}")
+}
+fn track(s,name,op,ms) {
+    fixed = list(4)
+    fixed[3] = 0
+    duration = integer(word(s),50,600000)
+    ox = next(s)
+    oy = next(s)
+    fixed[0] = ox
+    fixed[1] = oy
+    if ms == -2 { put("#reset:checked~main #",name,"{animation-name:re-",name,"}\n@keyframes re-",name,"{") }
+    if ms == -1 {
+    put("#",name,"{transform-box:view-box;transform-origin:",decimal(ox),"px ",decimal(oy),"px;")
+    }
+    if ms == -1 {
+        put("animation:wh-",name," ",decimal(duration),"ms linear infinite both;animation-play-state:var(--play,running)}\n@keyframes wh-",name,"{")
+    }
+    if op == "dash" {
+        travel = next(s)
+        if ms < 0 { put("0%{stroke-dashoffset:0}100%{stroke-dashoffset:",decimal(travel),"}}\n") }
+        else { fixed[2] = travel*(ms%duration)*100/duration fixed[3] = 1 }
+        return fixed
+    }
+    prev = pose(0,0,0,0)
+    if op == "track" or op == "fine" {
+        prev = key(s,1+99*(op=="track"))
+    }
+    if prev[0] != 0 { stop("track must start at 0") }
+    if ms < 0 { rule(prev) }
+    while prev[0] < 1000 {
+        if op == "turn" {
+            now = pose(1000,0,0,next(s))
+        } else if op == "slide" {
+            now = pose(1000,next(s)*100,next(s)*100,0)
+        } else {
+            now = key(s,1+99*(op=="track"))
+        }
+        if now[0] <= prev[0] { stop("keys out of order ",name) }
+        if ms < 0 { rule(now) }
+        else {
+            sample = frame(prev,now,ms%duration*1000,duration)
+            if kind(sample) == 3 { fixed[2] = sample }
+        }
+        prev = now
+    }
+    if ms < 0 { put("}\n") }
+    return fixed
+}
+fn main(score,time,scene) {
+    if kind(score) != 2 { stop("motion score required") }
+    ms = -1
+    if kind(time) == 2 { ms = integer(time,0,86400000) }
+    s = reader(score)
+    names = list(256)
+    all = list(256)
+    n = 0
+    loop {
+        op = word(s)
+        if len(op) == 0 { break }
+        if op != "dash" and op != "track" and op != "turn" and op != "slide" and op != "fine" { stop("unknown operation ",op) }
+        name = word(s)
+        ident(name)
+        if n == 256 { stop("track limit") }
+        for j in 0 .. n { if name == names[j] { stop("duplicate track ",name) } }
+        names[n] = name
+        n += 1
+        bookmark = s[1]
+        all[n-1] = track(s,name,op,ms)
+        if ms == -1 { s[1] = bookmark track(s,name,op,-2) }
+    }
+    if n == 0 { stop("empty score") }
+    if ms >= 0 { output(scene,names,all,n) }
+}
+fn vector(fixed) {
+    if fixed[3] { put(" stroke-dashoffset=\"") fraction(fixed[2],100) put("\"") return 0 }
+    x = fixed[0]
+    y = fixed[1]
+    v = fixed[2]
+    put(" transform='translate(",decimal(x)," ",decimal(y),") translate(")
+    fraction(v[1],100)
+    put(" ")
+    fraction(v[2],100)
+    put(") rotate(")
+    fraction(v[3],10)
+    put(") scale(")
+    fraction(v[4],1000)
+    put(" ")
+    fraction(v[5],1000)
+    put(") translate(",decimal(0-x)," ",decimal(0-y),")' opacity='")
+    fraction(v[6],1000)
+    put("'")
+}
+fn output(scene,names,all,n) {
+    if kind(scene) == 0 {
+        for j in 0 .. n { put("#",names[j],"{") if all[j][3] { put("stroke-dashoffset:") fraction(all[j][2],100) } else { emit(all[j][2]) } put("}\n") }
+        return 0
+    }
+    seen = bytes(n)
+    last = 0
+    i = 0
+    while i < len(scene) {
+        i = find(scene,'i',i)
+        if i+4 > len(scene) { break }
+        if i == 0 { i += 1 continue }
+        if scene[i-1] > 32 { i += 1 continue }
+        if scene[i:i+4] != "id='" { i += 1 continue }
+        endat = find(scene,39,i+4)
+        if endat == len(scene) { stop("missing quote") }
+        id = scene[i+4:endat]
+        for j in 0 .. n {
+            if names[j] == id {
+                if seen[j] { stop("ambiguous target ",id) }
+                seen[j] = 1
+                put(scene[last:endat+1])
+                vector(all[j])
+                last = endat+1
+            }
+        }
+        i = endat+1
+    }
+    for j in 0 .. n { if seen[j] == 0 { stop("missing target ",names[j]) } }
+    put(scene[last:len(scene)])
+}

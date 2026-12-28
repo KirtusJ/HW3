@@ -17,6 +17,7 @@ Web Humboldt 0.2
   wh compile score.wh [--single]  print CSS with restart support or one timeline set
   wh sample score.wh ms scene.svg print one fixed SVG pose
   wh flat score.wh                print expanded choreography
+  wh frames score.wh scene.svg new-dir fps count    render a bounded SVG sequence
   wh kernel                       print the WebAssembly module as binary
   wh check                        run the portable checks
 WH_JOBS=1..8 bounds parallel work. HUMBOLDT selects the Humboldt 0.6 executable.
@@ -41,20 +42,45 @@ case "$op" in
     sample) [ "$#" -eq 3 ] || exit 2
         case "$2" in ''|*[!0-9]*) echo 'milliseconds required' >&2; exit 2;; esac
         exec "$H" run "$root/src/Web.hn" "$1" "=$2" "$3";;
-    build|studio|page|svg) ;;
+    build|studio|page|svg|frames) ;;
     *) usage; exit 2;;
 esac
 # All intermediate files belong to this invocation. One rename publishes a complete page.
 work=$(mktemp -d "${TMPDIR:-/tmp}/wh.XXXXXXXX")
 pending=''
+tmpframes=''
 cleanup() {
+    if [ -n "$tmpframes" ]; then rm -rf -- "$tmpframes"; fi
     if [ -n "$pending" ]; then rm -f -- "$pending"; fi
     if [ -n "$work" ]; then rm -rf -- "$work"; fi
 }
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
+# Schedule batch output independently from web-page construction.
 case "$op" in
+    frames)
+        [ "$#" -eq 5 ] || { usage; exit 2; }
+        output=$3
+        if [ -z "$output" ] || [ -e "$output" ] || [ -L "$output" ]; then
+            echo 'frames requires a new directory' >&2; exit 2
+        fi
+        # Freeze one score, one scene and one compiled program before fan-out.
+        rootdir=$(cd -- "$(dirname -- "$output")" && pwd)
+        tmpframes=$(mktemp -d "$rootdir/.wh-frames.XXXXXXXX")
+        export tmpframes
+        "$H" run "$root/src/Frames.hn" "=$4" "=$5" --output "$tmpframes/jobs"
+        "$H" run "$root/src/Kernel.hn" --output "$tmpframes/motion.wasm"
+        "$H" make "$root/src/Web.hn" "$tmpframes/web.hb" >&2
+        "$H" run "$tmpframes/web.hb" "$1" =flat "$tmpframes/motion.wasm" --output "$tmpframes/flat.wh"
+        cp -- "$2" "$tmpframes/scene.svg"
+        mkdir "$tmpframes/poses"
+        xargs -n 2 -P "$jobs" bash -ec '
+            exec "$H" run "$tmpframes/web.hb" "$tmpframes/flat.wh" "=$2" "$tmpframes/scene.svg" "$tmpframes/motion.wasm" --output "$tmpframes/poses/$1.svg"
+        ' worker <"$tmpframes/jobs"
+        # A competing nonempty series cannot be overwritten by rename.
+        mv -T -- "$tmpframes/poses" "$output"
+        ;;
     build|studio)
         if [ "$op" = studio ]; then
             [ "$#" -eq 0 ] || exit 2

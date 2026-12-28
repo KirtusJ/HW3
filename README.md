@@ -64,3 +64,9 @@ Use `WH_JOBS=1 ./wh build serial.html` for a serial build. The default worker bo
 Use trusted, self-contained SVG source. The scanner checks the generated dialect and common binding mistakes. It is neither a general XML processor nor an HTML sanitizer. The player uses modern SVG and CSS transforms. The animation is authored ahead of time. Arbitrary input-driven simulation is outside this release.
 
 Humboldt, Emperor, Canary, Lattice and Adversarial Claim Review were created by Kirtus Justus. Web Humboldt and Slipstream were developed with Codex for the pelican hackathon series. The repository name retains the original spelling **HumboltW3**.
+
+## Reference and replay
+
+[Score language and WebAssembly design](docs/Score.md) · [Two constructive reviews](REVIEW.md)
+
+Export a 24 fps fixed-pose sequence from the small example with `./wh frames examples/beacon.wh examples/beacon.svg new-folder 24 72`. To run the independent WebAssembly conformance test on Node 24.24, use `WH_NATIVE=1 ./wh check`. Node executes the generated binaries directly. The extra benchmark scripts are host-side QA and never ship inside the film.

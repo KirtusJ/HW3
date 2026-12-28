@@ -1,0 +1,16 @@
+# Plan a bounded frame set using exact rational time, rounding each
+# sample independently to the nearest millisecond. No accumulated drift.
+fn boundedCount(b,hi) {
+    if kind(b) != 2 or len(b) > 5 { stop("positive decimal required") }
+    n = number(b)
+    if n <= 0 or n > hi or decimal(n) != b { stop("invalid frame options") }
+    return n
+}
+fn main(rate,frames) {
+    fps = boundedCount(rate,240)
+    total = boundedCount(frames,14400)
+    for i in 0 .. total {
+        label = decimal(100000+i)
+        put(label[1:6]," ",decimal((2000*i+fps)/(2*fps)),"\n")
+    }
+}

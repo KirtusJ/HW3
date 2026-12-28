@@ -63,6 +63,17 @@ cmp "$w/large2.wh" "$w/large3.wh"
 cmp "$w/beacon.svg" examples/beacon.svg
 ./wh page examples/beacon.wh "$w/beacon.svg" >"$w/beacon.html"
 cmp "$w/beacon.html" examples/beacon.html
+# Serial and four-way batched sampling at a non-integer ms period.
+WH_JOBS=1 ./wh frames examples/beacon.wh examples/beacon.svg "$w/serial" 24 12
+WH_JOBS=4 ./wh frames examples/beacon.wh examples/beacon.svg "$w/parallel" 24 12
+diff -rq "$w/serial" "$w/parallel"
+./wh sample examples/beacon.wh 458 examples/beacon.svg >"$w/direct.svg"
+cmp "$w/direct.svg" "$w/parallel/00011.svg"
+reject ./wh frames examples/beacon.wh examples/beacon.svg "$w/serial" 24 12
+reject ./wh frames examples/beacon.wh examples/beacon.svg "$w/zero" 0 12
+reject ./wh frames examples/beacon.wh examples/beacon.svg "$w/too-many" 60 14401
+reject ./wh frames examples/beacon.wh "$w/ok.svg" "$w/partial" 30 2
+[ ! -e "$w/partial" ] && [ ! -e "$w/too-many" ] && [ ! -e "$w/zero" ] || exit 1
 d=$(WH_JOBS=1 ./wh studio)
 ./wh flat "$d/full.wh" >"$w/flat.wh"
 ./wh flat "$w/flat.wh" >"$w/flat2.wh"
