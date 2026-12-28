@@ -1,0 +1,95 @@
+use layout
+# Kinematics in hundredths of an SVG unit. Each link is 218 units long.
+# Rotation accumulator in millionths. Re-anchor the orbit at tick 100.
+const L = 21800
+fn root(n) {
+    if n < 0 { stop("unreachable leg") }
+    if n == 0 { return 0 }
+    x = n
+    loop {
+        y = (x + n/x)/2
+        if y >= x { break }
+        x = y
+    }
+    return x
+}
+fn angle(x,y) {
+    # CORDIC vectoring in millidegrees. Support the left half-plane.
+    a = 0
+    if x < 0 {
+        a = 180000
+        if y < 0 { a = -180000 }
+        x = 0-x
+        y = 0-y
+    }
+    x *= 4096
+    y *= 4096
+    steps = "45000 26565 14036 7125 3576 1790 895 448 224 112 56 28 14 7 3 2 1 "
+    start = 0
+    for i in 0 .. 17 {
+        last = find(steps,32,start)
+        theta = number(steps[start:last])
+        start = last+1
+        if y == 0 { break }
+        sign = 1
+        if y < 0 { sign = -1 }
+        a += sign*theta
+        old = x
+        x += sign*sar(y,i)
+        y -= sign*sar(old,i)
+    }
+    if a < 0 { return (a-50)/100 }
+    return (a+50)/100
+}
+fn limb(x,y,hx,hy) {
+    # Clockwise-facing bird. The forward bend selects one intersection.
+    dx = x-hx
+    dy = y-hy
+    d2 = dx*dx+dy*dy
+    if d2 < 1 or d2 >= 4*L*L { stop("singular pose") }
+    h = root(L*L-d2/4)
+    d = root(d2)
+    kx = hx+dx/2 + dy*h/d
+    ky = hy+dy/2 - dx*h/d
+    k = list(4)
+    k[0] = kx
+    k[1] = ky
+    k[2] = angle(kx-hx,ky-hy)
+    k[3] = angle(x-kx,y-ky)
+    return k
+}
+fn key(i,x,y,a) {
+    put("key ",decimal(i*10)," ",decimal(x)," ",decimal(y)," ",decimal(a)," 1000 1000 1000\n")
+}
+fn track(id,side,part,period) {
+    hx = 78000
+    hy = 48800
+    if side > 0 { hx = 86400 hy = 48700 }
+    put("fine ",id," ",period," 0 0\n")
+    c = 1000000
+    s = 0
+    for i in 0 .. 101 {
+        if i == 100 { c = 1000000 s = 0 }
+        px = CX*100+side*(DX*c-DY*s)/10000
+        py = CY*100+side*(DX*s+DY*c)/10000
+        foot = limb(px-2400,py-4000,hx,hy)
+        if part == 0 { key(i,hx,hy,foot[2]) }
+        if part == 1 { key(i,foot[0],foot[1],foot[3]) }
+        if part == 2 { key(i,px-(CX+side*DX)*100,py-(CY+side*DY)*100,0) }
+        old = c
+        c = (c*998027-s*62791)/1000000
+        s = (old*62791+s*998027)/1000000
+    }
+}
+fn main(period) {
+    if kind(period) != 2 { stop("supply crank period in milliseconds") }
+    if number(period) < 250 or number(period) > 4000 { stop("tempo outside 250..4000") }
+    if decimal(number(period)) != period { stop("whole milliseconds required") }
+    track("near-thigh",-1,0,period)
+    track("near-shin",-1,1,period)
+    track("near-shoe",-1,2,period)
+    track("back-thigh",1,0,period)
+    track("back-shin",1,1,period)
+    track("back-shoe",1,2,period)
+    put("turn front-arm ",period," 888 823 3600\nturn rear-arm ",period," 888 823 3600\n")
+}

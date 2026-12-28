@@ -1,0 +1,23 @@
+# A minimal independent scene, in a different viewBox from the film.
+fn main() {
+    put("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 400' width='1600' height='800' role='img' aria-label='A pair of sailboats pass below a glowing coastal light at dusk.'>",
+        "<defs><linearGradient id='dusk' x2='0' y2='1'><stop stop-color='#181839'/><stop offset='.65' stop-color='#65527d'/><stop offset='1' stop-color='#ff9064'/></linearGradient>",
+        "<linearGradient id='light'><stop stop-color='#fff9ba' stop-opacity='0'/><stop offset='1' stop-color='#fff9ba' stop-opacity='.75'/></linearGradient>",
+        "<linearGradient id='deep' x2='0' y2='1'><stop stop-color='#298f9c'/><stop offset='1' stop-color='#0c2944'/></linearGradient></defs>",
+        "<path fill='url(#dusk)' d='M0 0H800V282H0Z'/><circle cx='177' cy='190' r='72' fill='#ffd181'/>",
+        "<g fill='#fffae1'><path d='M288 47Q289 61 303 62Q289 63 288 77Q287 63 273 62Q287 61 288 47Z'/>")
+    for j in 0 .. 27 {
+        put("<circle cx='",decimal((37+j*173)%800),"' cy='",decimal(18+(j*j*13)%89),"' r='",decimal(j%2+1),"'/>")
+    }
+    put("</g><g id='beam'><path d='M610 114L-94 34V156Z' fill='url(#light)'/></g>",
+        "<path fill='#3a3658' d='M0 201L64 222L91 220L240 274L287 262L336 274L424 244L469 251L533 197L671 197L754 159L800 151V282H0Z'/>",
+        "<path d='M0 268H800V400H0Z' fill='url(#deep)'/><path fill='#ffcb80' d='M118 269H217L204 275H137ZM143 280H196L175 285H148ZM134 294H206L158 299Z'/>",
+        "<path d='M581 225L599 130H621L639 225Z' fill='#fff5db'/><path d='M596 148H624L628 170H592ZM588 190H632L636 213H584Z' fill='#fa5e49'/>",
+        "<path fill='#0e223c' d='M405 281L484 247L518 249L547 206L650 214L669 235L749 220L800 186V281ZM587 131V123H594V104H587L610 87L633 104H626V123H633V131ZM603 206V181H615V207Z'/>",
+        "<path d='M600 108H620V121H600Z' fill='#ffe593'/><g id='pulse'><circle cx='610' cy='114' r='9' fill='#fff8ba'/><circle cx='610' cy='114' r='22' fill='#fff1a1' opacity='.3'/></g>")
+    for i in 0 .. 22 {
+        put("<path stroke='#8affee' stroke-width='3' opacity='.4' d='M",decimal(i*193%785)," ",decimal(287+(i*53%109)),"h",decimal(18+17*(i%4)),"'/>")
+    }
+    put("<g id='boat'><path d='M256 336H343L330 350H270Z' fill='#142341'/><path d='M298 329V237L253 329Z' fill='#fff7df'/><path d='M305 260L336 329H305Z' fill='#f96044'/></g>",
+        "<g id='tender'><path d='M416 302H462L453 312H423Z' fill='#112340'/><path d='M439 246V298H412Z' fill='#ffdf99'/></g></svg>")
+}

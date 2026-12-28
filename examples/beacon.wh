@@ -1,0 +1,17 @@
+# Two boats share a pose in the same coordinate space.
+smooth boat 3000 300 331
+ key 0 0 0 0 1000 1000 1000
+ key 245 4 -8 25 1000 1000 1000
+ key 530 0 0 0 1000 1000 1000
+ key 750 -4 7 -20 1000 1000 1000
+ key 1000 0 0 0 1000 1000 1000
+follow tender boat
+smooth beam 6000 610 114
+ key 0 0 0 60 1000 1000 950
+ key 500 0 0 -115 1000 1000 410
+ key 1000 0 0 60 1000 1000 950
+smooth pulse 3000 610 114
+ key 0 0 0 0 500 500 400
+ key 100 0 0 0 1150 1150 1000
+ key 325 0 0 0 500 500 400
+ key 1000 0 0 0 500 500 400

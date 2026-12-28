@@ -1,0 +1,231 @@
+use marks, layout
+fn wheel(x) {
+    shift(x,HUB)
+    if x == REAR { layer("rear-rim") } else { layer("front-rim") }
+    put("<g opacity='.72'>")
+    for i in 0 .. 12 {
+        spin(i*30)
+        line("M-9 10L0 -175",ink,3)
+        line("M9 10L45 -169","#2e596c",2)
+        end()
+    }
+    end()
+    # One amber reflector on a spoke pair keeps the direction legible.
+    if x == REAR { spin(248) } else { spin(58) }
+    path("M-5 -127L37 -122L31 -103L-5 -107Z",gold,4)
+    line("M2 -120L29 -117",milk,3)
+    end()
+    ring(0,0,TIRE,pair(deep,WIDTH))
+    ring(0,0,188,pair("#fdb665",9))
+    ring(0,0,174,pair(ink,22))
+    ring(0,0,182,pair("#607381",2))
+    ring(0,0,165,pair("#244860",3))
+    for i in 0 .. 3 {
+        spin(i*120+8)
+        flat("M-78 -154A173 173 0 0 1 18 -172L9 -168A168 168 0 0 0 -90 -142Z",milk)
+        flat("M27 -176L39 -174L26 -165L14 -167Z M46 -172L57 -169L44 -161L33 -164Z",red)
+        end()
+    }
+    line("M-197 -51A204 204 0 0 1 -99 -178","#4c5968",4)
+    line("M-168 112A202 202 0 0 0 -87 182","#9c5452",4)
+    line("M67 191A203 203 0 0 0 109 171","#9c5452",4)
+    line("M183 -84A202 202 0 0 0 122 -161","#4c5968",3)
+    spin(83)
+    line("M0 -167V-149",ink,7)
+    line("M0 -160V-155",milk,3)
+    end()
+    disc(0,0,23,pair(cold,7))
+    disc(0,0,11,pair(milk,4))
+    end()
+    end()
+}
+# Tube highlights stay inside the edging, even on tight turns.
+fn tube(d,w,c) {
+    line(d,ink,w+12)
+    line(d,c,w)
+    put("<g transform='translate(-2 -3)'>")
+    line(d,milk,3)
+    end()
+}
+fn axle(x,y) {
+    disc(x,y,14,pair(shade,6))
+    disc(x,y,6,pair(ink,0))
+}
+fn pedal(x,y) {
+    shift(x,y)
+    path("M-42 -8H45L40 11H-37Z",ink,5)
+    line("M-29 3H-11M12 3H32",gold,4)
+    end()
+}
+fn chainset() {
+    # Two wheel turns per crank turn. Keep the chain visible around both cogs.
+    layer("rear-cog")
+    shift(REAR,HUB)
+    disc(0,0,28,pair(ink,2))
+    ring(0,0,21,pair(shade,8))
+    for j in 0 .. 5 {
+        spin(j*72)
+        disc(0,-21,3,pair(deep,0))
+        end()
+    }
+    end()
+    end()
+    axle(REAR,HUB)
+    layer("front-arm")
+    shift(CX,CY)
+    disc(0,0,58,pair(ink,4))
+    ring(0,0,53,pair(shade,4))
+    disc(0,0,45,pair("#327087",3))
+    for j in 0 .. 5 {
+        spin(j*72)
+        path("M-7 -39Q-25 -37 -33 -23L-16 -13Q-5 -12 -7 -39Z",deep,3)
+        disc(8, -36,4,pair(milk,0))
+        end()
+    }
+    end()
+    tube(arm(-1),12,shade)
+    axle(CX,CY)
+    end()
+}
+fn drive() {
+    # External tangent at the top. The lower return hangs 8.07 units at midpoint.
+    # Eighty graphic links at 402/36 pitch travel 36 links per crank turn.
+    d = "M596.11 758L888.219 759A64 64 0 1 1 873.93 885.434C826.436 874.731 777.167 871.904 729.673 861.201S636.459 831.92 588.965 821.217A32 32 0 0 1 596.11 758Z"
+    line(d,ink,12)
+    put("<path id='chain' fill='none' stroke='#a5b9bd' stroke-width='3' stroke-dasharray='3 8.16666667' d='",d,"'/>")
+    chainset()
+}
+fn cables() {
+    # Distinct housings from the hood. The longer one passes through two
+    # stops on the underside of the top tube and arcs over the rear bridge.
+    layer("rear-cable")
+    line("M1273 425C1222 406 1154 416 1144 472C1138 506 1174 539 1123 549L838 571C786 578 709 570 687 583",ink,5)
+    line("M1101 539L1102 550M838 554L839 571",ink,12)
+    line("M1095 551L1109 550M832 571L846 570",shade,4)
+    end()
+    layer("front-cable")
+    line("M1290 429C1366 429 1381 547 1290 561L1274 566",ink,5)
+    end()
+}
+fn brakes() {
+    # Side-pull calipers. The pad centres sit on the 174-unit brake tracks.
+    layer("rear-brake")
+    # Seatstay bridge, cable adjuster, leading arm and near-side shoe
+    path("M715 603L720 585L742 595L736 615Z",red,6)
+    line("M689 581L676 601",ink,12)
+    line("M687 584L682 591",gold,6)
+    line("M683 587L690 592",ink,5)
+    path("M736 607Q706 599 688 591L673 593Q690 613 675 636L690 643Q708 624 704 611L727 616Z",shade,7)
+    line("M699 608Q699 621 690 629",milk,4)
+    line("M670 632L698 648",ink,15)
+    line("M674 634L695 646",cold,6)
+    disc(684,640,6,pair(milk,4))
+    disc(730,606,10,pair(gold,5))
+    disc(730,606,4,pair(ink,0))
+    end()
+    layer("front-brake")
+    # Fork crown and front cable stop
+    line("M1281 564L1262 570",ink,12)
+    line("M1279 565L1273 567",gold,6)
+    path("M1220 574L1267 562Q1259 577 1252 580Q1276 588 1270 618L1255 619Q1257 590 1228 588Z",shade,7)
+    line("M1243 583Q1261 587 1264 604",milk,4)
+    line("M1246 619L1278 616",ink,15)
+    line("M1250 618L1274 616",cold,6)
+    disc(1262,617,6,pair(milk,4))
+    disc(1226,578,10,pair(gold,5))
+    disc(1226,578,4,pair(ink,0))
+    end()
+}
+fn bars() {
+    tube("M1187 499L1170 454L1237 442",16,shade)
+    path("M1159 475L1184 466L1191 485L1166 494Z",ink,3)
+    line("M1225 444L1262 439Q1308 437 1309 477C1310 506 1287 521 1256 527L1231 531",ink,34)
+    line("M1225 444L1262 439Q1308 437 1309 477C1310 506 1287 521 1256 527L1231 531",cold,20)
+    line("M1230 439L1262 434Q1296 431 1301 457",aqua,6)
+    line("M1233 521L1238 540M1250 518L1255 536M1267 514L1274 530M1283 507L1294 521M1297 496L1311 505",ink,4)
+    path("M1260 425L1274 403Q1282 396 1289 406L1297 433L1286 451L1271 447Z",ink,6)
+    line("M1291 434Q1337 439 1332 501",ink,14)
+    line("M1294 431Q1333 437 1332 475",shade,4)
+}
+fn bike() {
+    # Far-side pedal and arm pass behind both wheels and the central frame.
+    farleg()
+    layer("rear-arm")
+    tube(arm(1),10,cold)
+    disc(CX+DX,CY+DY,6,pair(shade,4))
+    end()
+    layer("wheels")
+    wheel(REAR)
+    wheel(FRONT)
+    end()
+    layer("machine")
+    tube("M596 790L775 543",12,red)
+    tube("M596 790L888 823",14,red)
+    tube("M763 516L784 569",19,shade)
+    tube("M775 543L1196 518",25,red)
+    flat("M975 533L1077 527L1057 540L951 546Z",milk)
+    tube("M776 544L888 823",25,red)
+    tube("M888 823L1224 594",36,red)
+    flat("M955 762L1133 640L1115 680L930 803Z",milk)
+    flat("M1139 636L1152 627L1134 667L1121 676Z M1159 622L1168 616L1150 656L1141 662Z",ink)
+    tube("M1222 591Q1245 646 1257 727Q1265 771 1280 790",21,red)
+    path("M1170 499L1210 487L1248 599L1204 613Z","url(#enamel)",7)
+    line("M1174 508L1210 497M1207 603L1242 592",milk,5)
+
+    axle(FRONT,HUB)
+    cables()
+    shift(-38,78)
+    path("M686 440Q727 450 859 451L841 478Q752 503 687 461Z",cold,8)
+    path("M667 431Q711 413 774 430L863 438Q887 457 852 461Q791 463 752 475Q664 484 667 431Z",ink,7)
+    line("M689 464Q738 481 775 462",red,5)
+    end()
+    drive()
+    bars()
+    path("M1191 531L1212 523L1215 539L1208 554L1196 546Z",gold,4)
+    flat("M1195 533L1209 529L1206 542Z",red)
+    brakes()
+    end()
+}
+fn farleg() {
+    links(1)
+    layer("back-shoe")
+    pedal(CX+DX,CY+DY)
+    put("<g transform='translate(948 127) scale(.775 1) translate(-933 0)'>")
+    path("M936 696Q958 708 979 707C1008 699 1028 701 1046 714Q1024 712 1023 719Q1042 719 1054 733Q1025 728 1018 734L1036 744Q1005 740 990 746Q949 752 930 745Q913 728 936 696Z","#e86a24",9)
+    line("M956 725Q989 714 1017 717M963 737Q993 725 1015 730",gold,6)
+    end()
+    end()
+}
+fn main() { bike() nearleg() }
+fn arm(sign) {
+    return join("M",decimal(CX)," ",decimal(CY),"L",decimal(CX+sign*DX)," ",decimal(CY+sign*DY))
+}
+fn links(side) {
+    c = "#f98a29"
+    hi = "#ffdf71"
+    f = "near"
+    if side > 0 { c = "#d45a23" hi = "#f6a533" f = "back" }
+    # Overlap the rounded cap at the knee. The shin highlight faces forward.
+    layer(join(f,"-thigh"))
+    path("M0 -34L218 -23A23 23 0 0 1 218 23L0 34Z",c,10)
+    line("M57 -17L204 -11",hi,7)
+    end()
+    layer(join(f,"-shin"))
+    path("M0 -23L218 -17L218 17L0 23A23 23 0 0 1 0 -23Z",c,10)
+    line("M14 -11L185 -9",hi,7)
+    flat("M0 -18A18 18 0 0 0 0 18L19 13L19 -13Z",c)
+    line("M-12 -5Q-16 5 -5 10",hi,5)
+    end()
+}
+fn nearleg() {
+    links(-1)
+    layer("near-shoe")
+    pedal(CX-DX,CY-DY)
+    put("<g transform='translate(780 -127) scale(.77 1) translate(-792 0)'>")
+    path("M782 825L822 840L808 867Q787 871 765 850Z","#ff8140",8)
+    path("M769 845C796 858 814 850 831 845Q872 832 901 848Q880 846 871 856Q895 854 912 871Q892 867 872 872Q885 872 899 886Q867 879 840 885Q782 897 750 875Q740 863 769 845Z","url(#pouch)",10)
+    flat("M771 866Q821 846 870 849Q831 852 781 877Z","#fff088")
+    line("M815 867Q846 856 868 856M811 879Q844 868 867 872","#c6482f",4)
+    end()
+    end()
+}

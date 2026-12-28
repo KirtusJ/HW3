@@ -1,0 +1,56 @@
+use wasm
+# Emit a standard WebAssembly test module. The first function comes
+# byte-for-byte from the admitted module. Only the start function changes.
+# An independent runtime can execute this without glue or host imports.
+fn varint(x,signed) {
+    b = bytes(10)
+    i = 0
+    loop {
+        b[i] = x & 127
+        x = sar(x,7)
+        if x == 0 and (signed == 0 or b[i] < 64) { break }
+        if x == -1 and signed and b[i] >= 64 { break }
+        b[i] |= 128
+        i += 1
+    }
+    return b[0:i+1]
+}
+fn imm(x) { return join(whOne(0x42),varint(x,1)) }
+data RUN_CALL = 10 00
+data RUN_ASSERT = 52 04 40 00 0b
+fn cases(b,at,p,q) {
+    params = join(imm(p[0]),imm(p[1]),imm(q[0]),imm(q[1]))
+    for u in 0 .. 1001 {
+        v = 1000-u
+        y = p[0]*v*v*(1000+2*u)+p[1]*u*u*(1000+2*v)
+        expect = (y+q[0]*u*v*v-q[1]*u*u*v)/1000000000
+        row = join(imm(u),params,RUN_CALL,imm(expect),RUN_ASSERT)
+        paste(b,at,row)
+        at += len(row)
+    }
+    return at
+}
+fn main(wrongOrRight,control) {
+    checkWasm(wrongOrRight)
+    w = wrongOrRight
+    p = list(2)
+    q = list(2)
+    b = bytes(160000)
+    p[0] = 0 p[1] = 64 q[0] = 0 q[1] = 0
+    n = cases(b,1,p,q)
+    p[0] = -99456 p[1] = 1290 q[0] = 33001 q[1] = 100746
+    n = cases(b,n,p,q)
+    p[0] = 100000000 p[1] = -100000000 q[0] = -200000000 q[1] = -30000001
+    n = cases(b,n,p,q)
+    b[n] = 11
+    if kind(control) == 2 {
+        if control != "trap" { stop("expected =trap") }
+        # Change the first comparison from i64.ne to i64.eq.
+        at = find(b,0x52,1)
+        b[at] = 0x51
+    }
+    size = len(whPrefix())
+    first = w[size+2:size+4+w[size+3]]
+    second = join(varint(n+1,0),b[0:n+1])
+    put(w[0:size],10,varint(len(first)+len(second),0),first,second)
+}

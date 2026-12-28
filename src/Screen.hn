@@ -1,0 +1,69 @@
+# Web Humboldt • standalone film page
+# Both the motion score and the drawing are build inputs, never fetched at runtime.
+fn icon(d) {
+    put("<svg width='24' height='24' viewBox='0 0 24 24' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linejoin='round' stroke-linecap='round'><path d='",d,"'/></svg>")
+}
+fn wordmark() {
+    put("<svg class='brand' viewBox='0 0 348 44' role='img' aria-label='Slipstream'>",
+    "<g transform='translate(10 3) skewX(-13)'>",
+    "<path fill='#ffb733' d='M1 19A19 19 0 0 1 39 19ZM-6 22H39L36 27H-6ZM-14 30H31L25 35H-14Z'/>",
+    "<path fill='#fff7e2' fill-rule='evenodd' d='",
+    "M50 2H75V10H57V14H69L74 19V30L69 35H46V27H64V22H52L47 17V6Z ",
+    "M79 2H89V26H101V35H79Z M105 2H115V35H105Z ",
+    "M120 2H143L148 7V22L143 26H130V35H120Z M130 10V18H138V10Z ",
+    "M156 2H181V10H163V14H175L180 19V30L175 35H152V27H170V22H158L153 17V6Z ",
+    "M184 2H211V11H202V35H192V11H184Z ",
+    "M215 2H238L243 7V19L238 23L244 35H233L228 24H225V35H215Z M225 10V17H233V10Z ",
+    "M248 2H272V10H258V14H270V22H258V27H272V35H248Z ",
+    "M283 2H298L305 35H295L294 29H285L284 35H274Z M289 10L287 22H293L291 10Z ",
+    "M308 2H319L325 16L331 2H342V35H333V17L327 29H323L317 17V35H308Z'/></g></svg>")
+}
+fn buttons() {
+    put("<footer><label class='round action' for='pause' title='Play or pause'><span class='hold'>")
+    icon("M8 5H10V19H8ZM15 5H17V19H15Z")
+    put("</span><span class='go'>")
+    icon("M7 4L20 12L7 20Z")
+    put("</span></label><label class='control again' for='reset' title='Restart from the beginning'>")
+    icon("M4 11a8 8 0 1 1 2 7M4 4v7h7")
+    put("</label><div class='time' aria-label='Twelve second loop'><div class='readout' aria-hidden='true'><div class='digits'>")
+    for n in 0 .. 12 {
+        put("<span>0:")
+        if n < 10 { put("0") }
+        put(decimal(n),"</span>")
+    }
+    put("</div></div><span class='slash'>/</span><span class='total'>0:12</span></div>")
+    put("<div class='rail' aria-hidden='true'><div class='sweep'><i></i></div></div>",
+        "<span class='loop'>")
+    icon("M6 14L2 10L6 6M3 10H17Q22 10 21 15Q20 19 16 19H8")
+    put("LOOP</span><label for='wide' class='control expand' title='Toggle cinema view'><span class='outward'>")
+    icon("M3 9V4H8M16 4H21V9M21 15V20H16M8 20H3V15")
+    put("</span><span class='inward'>")
+    icon("M3 9H9V4M15 4V9H21M21 15H15V20M9 20V15H3")
+    put("</span></label></footer>")
+}
+fn credits() {
+    put("<aside popover id='credits'><button class='dismiss' popovertarget='credits' aria-label='Close credits'>")
+    icon("M6 6L18 18M18 6L6 18")
+    put("</button><div class='eyebrow'>BEHIND THE RIDE</div><h2>Web Humboldt</h2>",
+        "<p>Web Humboldt turns the motion score into a ride. A WebAssembly kernel computes the curves at build time. Your browser plays the result without JavaScript.</p>",
+        "<pre>turn rear-rim 500 0 0 3600</pre>",
+        "<p>One turn every half second. Look for the boardwalk rushing by in the lenses as he lifts the frames.</p>",
+        "<div class='credit'>Humboldt, Emperor, Canary, Lattice &amp; ACR<br><strong>Kirtus Justus</strong><br><br>Animation &amp; Web Humboldt 0.2<br><strong>Codex</strong></div></aside>")
+}
+fn main(art,motion,style) {
+    put("<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>",
+    "<meta name='theme-color' content='#0a1b2c'><meta name='description' content='A coastal bicycle ride, a pelican and a well-timed pair of shades. A 12-second vector film.'>",
+    "<title>Slipstream — The Boardwalk</title><style>",style,"\n",motion,"</style></head><body>",
+    "<input class='key' id='pause' aria-label='Toggle playback' type='checkbox' autocomplete='off'>",
+    "<input class='key' id='reset' aria-label='Restart loop' type='checkbox' autocomplete='off'>",
+    "<input class='key' id='wide' aria-label='Cinema view' type='checkbox' autocomplete='off'>",
+    "<main><header><h1>")
+    wordmark()
+    put("</h1><button class='about' popovertarget='credits' aria-label='About Web Humboldt'>")
+    icon("M8 6L2 12L8 18M16 6L22 12L16 18M14 4L10 20")
+    put("Web Humboldt</button></header><section class='screen' aria-label='Animated film'>",art,"<label for='pause' class='hit' title='Play or pause'></label></section>")
+    buttons()
+    put("</main>")
+    credits()
+    put("</body></html>")
+}

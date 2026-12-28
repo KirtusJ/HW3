@@ -1,0 +1,22 @@
+# Perspective conveyor. Duplicate art at powers of two around the pivot.
+# One octave doubles projected size. Use the same samples per octave to
+# keep moving supports and lamps at the same depth over different periods.
+fn depthKeys(keys,octaves) {
+    steps = octaves*8
+    z = 1000000000
+    for i in 0 .. steps+1 {
+        if i%8 == 0 { z = 1000000000 << (i/8) }
+        scale = (z+500000)/1000000
+        k = list(7)
+        k[0] = (i*1000+steps/2)/steps
+        k[1] = 0
+        k[2] = 0
+        k[3] = 0
+        k[4] = scale
+        k[5] = scale
+        k[6] = 1000
+        keys[i] = k
+        if i < steps { z = (z*1090507733+500000000)/1000000000 }
+    }
+    return steps+1
+}

@@ -1,0 +1,10 @@
+use marks
+fn main(coast,bike,rider) {
+    put("<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='3840' height='2160' viewBox='0 0 1920 1080' role='img' aria-labelledby='film-title film-desc' stroke='",ink,"' stroke-linecap='round' stroke-linejoin='round'>\n")
+    put("<title id='film-title'>Slipstream • The Boardwalk</title><desc id='film-desc'>A white pelican in a turquoise scarf rides a racing bicycle along the coast. Mid-stride, he lifts a pair of mirrored sunglasses, slips them on and taps the frame. The passing boardwalk is reflected in his lenses.</desc>\n")
+    palettes()
+    layer("camera")
+    put(coast,bike,rider)
+    end()
+    put("</svg>")
+}

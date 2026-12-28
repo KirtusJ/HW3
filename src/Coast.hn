@@ -1,0 +1,216 @@
+use marks
+fn cloud(x,y,size) {
+    shift(x,y)
+    put("<g transform='scale(",size,")'>")
+    flat("M-212 0Q-187 -9 -122 -12Q-97 -34 -68 -24Q-65 -57 -35 -54C-14 -115 61 -91 62 -50Q105 -54 114 -25Q136 -28 151 -13Q230 -9 245 0Z","#ffebbb")
+    flat("M-120 -12Q-96 -35 -68 -24Q-58 -43 -37 -34C-13 -66 35 -47 30 -29Q65 -34 76 -13L141 -8H-92Z","#ffce95")
+    flat("M-255 11H-48L-200 18Z M41 15H181L72 21Z","#ffe9b5")
+    end()
+    end()
+}
+fn highair() {
+    layer("trade-winds")
+    cloud(78,287,"1.12")
+    cloud(1770,228,"1.14")
+    cloud(1914,340,".64")
+    cloud(1417,479,".42")
+    flat("M0 91L402 117L0 112Z M97 141L260 147L196 150Z M1920 64L1530 109L1920 86Z M1665 116L1848 99L1733 115Z","#ffc687")
+    end()
+}
+fn island() {
+    layer("outer-coast")
+    flat("M0 463Q80 462 169 517L217 512L275 532Q308 526 367 581L445 588L518 623L601 645H0Z M1920 523L1844 554L1766 549Q1676 549 1554 600L1500 597L1360 645H1920Z","#ee9867")
+    flat("M0 503L134 552L180 547Q223 549 298 596L359 606L455 643H0Z M1920 544L1815 582L1743 577L1640 608L1579 608L1506 641H1920Z","#bc6663")
+    flat("M0 554L132 581L167 608L223 619L278 644H0Z","#754863")
+    end()
+}
+fn beacon() {
+    layer("needle-point")
+    put("<g transform='translate(1715 640) scale(.75) translate(-1715 -640)'>") 
+    # Low rocks, a striped light and its keeper's cottage.
+    flat("M1497 640L1534 631L1551 608L1602 599L1619 577L1684 544L1744 539L1783 568L1816 571L1845 605L1920 619L1994 634L2024 640Z","#38405a")
+    flat("M1599 602L1621 577L1684 544L1745 540L1708 551L1676 576L1659 611L1663 574L1616 614Z","#9e5560")
+    flat("M1681 626L1730 558L1716 598L1739 587L1717 615Z","#74435c")
+    flat("M1533 632L1552 608L1582 606L1554 633Z M1792 593L1812 587L1832 613Z","#6b425c")
+    flat("M1680 542L1697 418H1732L1749 542Z","#fffae0")
+    flat("M1695 441H1736L1740 473H1690Z M1686 501H1744L1749 542H1680Z","#eb4e3e")
+    put("<g opacity='.24'>")
+    flat("M1719 419L1721 542H1749L1732 419Z","#3c3152")
+    end()
+    flat("M1688 418L1681 406H1748L1740 418Z M1694 406V379H1736V406Z M1687 379L1715 360L1743 379Z M1708 436V423H1715V436Z M1705 494V479H1714V494Z M1703 542V521H1716V542Z","#373954")
+    flat("M1700 384H1711V401H1700Z M1717 384H1729V401H1717Z","#fff9a6")
+    line("M1715 362V350M1686 406V397H1744V406","#373954",3)
+    flat("M1745 550V523H1799V572L1769 565Z",milk)
+    flat("M1736 525L1753 506H1794L1806 525Z","#dd4543")
+    flat("M1773 561V526L1790 509L1800 525V568Z","#994c5a")
+    flat("M1753 533H1762V545H1753Z M1784 532H1793V543H1784Z","#423b56")
+    end()
+    end()
+}
+fn shine(x,y,size) {
+    shift(x,y)
+    put("<g transform='scale(",size,")'>")
+    flat("M0 -19Q2 -2 22 0Q2 2 0 19Q-1 2 -22 0Q-2 -2 0 -19Z",light)
+    end()
+    end()
+}
+fn water() {
+    layer("cross-swell")
+    flat("M0 640H1920V917H0Z","url(#sea)")
+    flat("M0 640H1920V646H0Z","#ffedae")
+    flat("M0 646L392 650L131 659L284 667L0 676Z M1920 646H1465L1679 662L1599 671L1920 660Z","#137889")
+    # Atmospheric glitter on a receding, ruffled sea
+    layer("ripples")
+    layer("blue-water")
+    put("<g opacity='.49'>")
+    for i in 0 .. 86 {
+        x = (i*131 + i*i*23) % 2030 - 102
+        y = 652 + (i*73 % 250)
+        w = 12 + i*59 % 125
+        shift(x,y)
+        if i % 3 == 0 {
+            flat(join("M0 0L",decimal(w)," 0L8 4Z"),"#0c9ea5")
+        } else {
+            flat(join("M0 0L",decimal(w)," -2L14 5Z"),milk)
+        }
+        end()
+    }
+    end()
+    end()
+    put("<use xlink:href='#blue-water' x='1920'/><use xlink:href='#blue-water' x='-1920'/><use xlink:href='#blue-water' x='3840'/>")
+    end()
+    put("<g opacity='.6'>")
+    for i in 0 .. 17 {
+        x = 796 + (i*51 % 90) - 40
+        y = 647 + i*7 + i*i/2
+        w = 228 - i*9
+        oval(x,y,w,pair(2+i/5,"#ffefb1"))
+    }
+    end()
+    flat("M0 820Q66 810 143 826T335 824Q256 849 126 835T0 847Z M1468 847Q1606 816 1704 830T1920 811V829Q1854 861 1700 841T1468 847Z","#17b9b0")
+    flat("M0 844Q74 818 201 853T482 873Q295 905 163 873T0 885Z M1180 912Q1390 858 1555 872Q1766 897 1920 831V917H0V889Q196 934 318 904Q592 840 840 897Z","#94f3d1")
+    flat("M0 875Q50 847 175 873T459 885Q322 918 152 884T0 895Z M1434 879Q1611 890 1701 877T1920 840V854Q1706 908 1434 879Z",light)
+    layer("sea-gleam")
+    shine(224,754,".9")
+    shine(274,735,".46")
+    shine(149,798,".4")
+    shine(1688,757,"1.12")
+    shine(1725,733,".46")
+    shine(1548,821,".65")
+    end()
+    end()
+}
+fn road() {
+    layer("promenade")
+    flat("M0 916H1920V1080H0Z","#dc795c")
+    flat("M0 933H1920V1080H0Z","#f49961")
+    flat("M0 905H1920V929H0Z","#ffda90")
+    flat("M0 905H1920V914H0Z",milk)
+    flat("M0 926H1920V942H0Z","#c06150")
+    flat("M0 944H1920V950H0Z","#fbb16a")
+    layer("roadway")
+    for i in 0 .. 4 {
+        shift(i*1326,905)
+        for j in 0 .. 3 {
+            shift(j*442,0)
+            flat("M0 0H7L1 20H-7Z","#e99556")
+            end()
+        }
+        flat("M0 66L360 59L147 67Z M720 57L990 56L880 60Z M180 145L896 130L610 146Z","#fbc277")
+        flat("M138 97L620 95L117 103Z M805 155L1251 149L1050 161Z M936 102L1280 97L1094 108Z","#e47e53")
+        end()
+    }
+    end()
+    put("<g opacity='.5'>")
+    flat("M0 1065L1920 1020V1080H0Z","url(#screen)")
+    end()
+    oval(951,1005,616,pair(23,"#bd514a"))
+    oval(939,1003,568,pair(14,ink))
+    end()
+}
+fn fan(angle,size,c) {
+    spin(angle)
+    put("<g transform='scale(",size,")'>")
+    flat("M-10 0Q119 -90 203 32Q183 20 163 18L154 2L157 16L133 10L107 -14L126 9L112 7L91 -8L100 6L68 6L50 -9L59 6Q26 8 -8 17Z",c)
+    flat("M0 0Q91 -40 161 2Q102 -23 0 4Z","#497380")
+    end()
+    end()
+}
+fn palm(x,y,size) {
+    shift(x,y)
+    put("<g transform='scale(",size,")'>")
+    flat("M-10 0Q-30 150 -150 326L-109 326Q-11 160 6 0Z","#34344e")
+    flat("M-9 99Q-52 251 -113 322L-101 288Z","#ae5655")
+    fan(-160,".96","#34344e")
+    fan(-120,".7","#34344e")
+    fan(-67,".89","#34344e")
+    fan(-23,"1","#34344e")
+    fan(16,".91","#293b53")
+    fan(58,".69","#293b53")
+    fan(126,".81","#293b53")
+    fan(166,"1","#293b53")
+    end()
+    end()
+}
+fn west() {
+    layer("west-cove")
+    layer("palms")
+    palm(64,500,".43")
+    palm(175,536,".29")
+    end()
+    flat("M-153 640L-98 616L-64 610L-33 584L0 570L95 581L162 614L207 610L250 626L310 642Z","#30364f")
+    flat("M-95 632L0 588L49 596L81 615L114 622L166 633Z","#3f4e62")
+    end()
+}
+fn wind() {
+    layer("wind")
+    # Carved streaks rather than a blur
+    layer("draft")
+    flat("M111 171L449 177L469 185Z M272 215L400 218L410 227Z M338 282L559 286L582 296Z M294 467L486 464L451 473Z M241 506L594 502L522 512Z M305 538L517 537L485 542Z",light)
+    line("M321 155H378M365 314H460","#db6545",6)
+    line("M125 691H363M254 713H352M203 776H361M81 953H399",light,6)
+    line("M310 806H366M178 936H367",cold,4)
+    flat("M116 980L458 965L468 973Z",milk)
+    flat("M1018 976L1152 970L1166 978Z",milk)
+    end()
+    line("M402 657Q431 618 471 598M380 866Q393 908 425 941",ink,6)
+    line("M367 885Q378 920 398 942",ink,3)
+    end()
+}
+fn tern(x,y,size,angle) {
+    shift(x,y)
+    spin(angle)
+    put("<g transform='scale(",size,")'>")
+    flat("M-61 -12Q-15 -11 1 4Q18 -16 59 -21Q16 -5 4 17Q-22 -6 -61 -12Z","#653d53")
+    end()
+    end()
+    end()
+}
+fn coast() {
+    layer("coast")
+    flat("M0 0H1920V640H0Z","url(#sky)")
+    highair()
+    disc(790,492,432,pair("url(#sun)",0))
+    put("<g opacity='.32'>")
+    flat("M0 0H1920V142Q1504 25 1254 60Q846 7 0 146Z","url(#screen)")
+    end()
+    island()
+    layer("terns")
+    tern(1490,137,".72",-9)
+    tern(1590,168,".42",5)
+    tern(1528,190,".3",-6)
+    end()
+    layer("cape-scroll")
+    beacon()
+    put("<use xlink:href='#needle-point' x='1920'/><use xlink:href='#needle-point' x='-1920'/>")
+    end()
+    layer("palm-scroll")
+    west()
+    put("<use xlink:href='#west-cove' x='1920'/><use xlink:href='#west-cove' x='3840'/>")
+    end()
+    water()
+    road()
+    wind()
+    end()
+}
+fn main() { coast() }

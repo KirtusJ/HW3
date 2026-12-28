@@ -1,0 +1,14 @@
+# Reusable no-script player. Scenes are trusted markup authored by the caller.
+fn main(scene,css) {
+    put("<!doctype html><html lang='en'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>",
+        "<title>Web Humboldt • Motion study</title><style>",
+        "*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-content:center;background:#081929;color:#fff9e9;font:600 16px system-ui}",
+        "main{width:min(94vw,1200px,155svh);--play:running}main>svg{display:block;width:100%;height:auto;border-radius:18px}",
+        "footer{display:flex;align-items:center;gap:12px;padding:18px 0}b{margin-right:auto;letter-spacing:-.04em}label{cursor:pointer;color:#092438;background:#64edce;border-radius:32px;padding:10px 16px}label:last-child{color:inherit;background:#19374c}",
+        "input{position:absolute;width:1px;height:1px;opacity:0}#pause:checked~main{--play:paused}#pause:focus-visible~main [for=pause],#reset:focus-visible~main [for=reset]{outline:3px solid white;outline-offset:3px}",
+        "[for=pause]:before{content:'Pause'}#pause:checked~main [for=pause]:before{content:'Play'}",
+        "@media(prefers-reduced-motion:reduce){main{--play:paused}#pause:checked~main{--play:running}[for=pause]:before{content:'Play'}#pause:checked~main [for=pause]:before{content:'Pause'}}",
+        "@media(max-width:420px){footer{font-size:13px;gap:6px}label{padding:9px 12px}}",css,"</style>",
+        "<body><input type='checkbox' id='pause' aria-label='Toggle playback' autocomplete='off'><input type='checkbox' id='reset' aria-label='Restart' autocomplete='off'>",
+        "<main>",scene,"<footer><b>Web Humboldt</b><label for='pause'></label><label for='reset'>Restart</label></footer></main></body></html>")
+}

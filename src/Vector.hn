@@ -1,0 +1,24 @@
+# Insert compact animation rules into a trusted standalone SVG.
+# For a picture opened without its player, honor reduced motion by holding
+# the supplied cover time. No SMIL, scripts, fetches or external styles.
+fn main(scene,motion,cover) {
+    if kind(cover) != 2 { cover = "0" }
+    if len(cover) < 1 or len(cover) > 8 { stop("invalid cover time") }
+    for i in 0 .. len(cover) {
+        if cover[i] < '0' or cover[i] > '9' { stop("invalid cover time") }
+    }
+    if number(cover) > 86400000 { stop("cover outside clock range") }
+    if len(scene)<6 or scene[0:4] != "<svg" or scene[4] > 32 { stop("scene must begin with an svg root") }
+    i = 4
+    while i < len(scene) {
+        if scene[i] == 34 or scene[i] == 39 {
+            i = find(scene,scene[i],i+1)
+        } else if scene[i] == '>' { break }
+        i += 1
+    }
+    if i >= len(scene) { stop("incomplete svg root") }
+    if scene[i-1] == 47 { stop("nonempty SVG root required") }
+    put(scene[0:i+1],"<style>",motion,
+        "@media(prefers-reduced-motion:reduce){svg{--play:paused}svg,svg *{animation-delay:-",cover,"ms!important}}",
+        "</style>",scene[i+1:len(scene)])
+}

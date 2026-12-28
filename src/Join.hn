@@ -1,0 +1,5 @@
+fn main(a,b,c,d) {
+    put(a,"\n",b,"\n")
+    if kind(c) == 2 { put(c,"\n") }
+    if kind(d) == 2 { put(d,"\n") }
+}

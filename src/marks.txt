@@ -1,0 +1,57 @@
+# SLIPSTREAM   /   Humboldt 0.6
+# All dimensions in half-resolution design units. The paper is 4K UHD.
+data ink = "#10263e"
+data deep = "#081b32"
+data milk = "#fff6db"
+data light = "#fffef0"
+data aqua = "#35d7c4"
+data cold = "#137e91"
+data shade = "#aacfd1"
+data red = "#fa493c"
+data gold = "#ffb52f"
+data none = "none"
+
+fn path(d,c,w) {
+    put("<path fill='",c,"' stroke-width='",decimal(w),"' d='",d,"'/>\n")
+}
+fn flat(d,c) { path(d,c,0) }
+fn line(d,c,w) {
+    put("<path fill='none' stroke='",c,"' stroke-width='",decimal(w),"' d='",d,"'/>\n")
+}
+fn pair(a,b) { t = list(2) t[0] = a t[1] = b return t }
+fn disc(x,y,r,style) { c = style[0] w = style[1] 
+    put("<circle cx='",decimal(x),"' cy='",decimal(y),"' r='",decimal(r),"' fill='",c,"' stroke-width='",decimal(w),"'/>\n")
+}
+fn ring(x,y,r,style) { c = style[0] w = style[1]
+    put("<circle cx='",decimal(x),"' cy='",decimal(y),"' r='",decimal(r),"' fill='none' stroke='",c,"' stroke-width='",decimal(w),"'/>\n")
+}
+fn oval(x,y,rx,style) { ry = style[0] c = style[1]
+    put("<ellipse cx='",decimal(x),"' cy='",decimal(y),"' rx='",decimal(rx),"' ry='",decimal(ry),"' fill='",c,"' stroke-width='0'/>\n")
+}
+fn layer(id) { put("<g id='",id,"'>\n") }
+fn shift(x,y) { put("<g transform='translate(",decimal(x)," ",decimal(y),")'>\n") }
+fn spin(a) { put("<g transform='rotate(",decimal(a),")'>\n") }
+fn end() { put("</g>\n") }
+fn fade(id,top,mid,bottom) {
+    put("<linearGradient id='",id,"' x2='0' y2='1'><stop stop-color='",top,"'/><stop offset='.57' stop-color='",mid,"'/><stop offset='1' stop-color='",bottom,"'/></linearGradient>\n")
+}
+fn dots(id,colour) {
+    put("<pattern id='",id,"' patternUnits='userSpaceOnUse' width='9' height='9'>")
+    disc(2,2,1,pair(colour,0))
+    disc(7,7,1,pair(colour,0))
+    put("</pattern>")
+}
+fn palettes() {
+    put("<defs>\n")
+    dots("screen","#cf4b42")
+    dots("blueScreen","#32637a")
+    fade("sky","#f77566","#ffb567","#ffe4a1")
+    fade("sea","#1fa9b5","#4edbc4","#b8efd1")
+    fade("sun","#fffee2","#ffeb9b","#ffd679")
+    fade("pouch","#ffd94f","#ff9c25","#f55a28")
+    fade("ivory",light,milk,"#ffe5b3")
+    fade("rim","#344259",ink,deep)
+    fade("enamel","#ff8062",red,"#cf2542")
+    put("</defs>\n")
+}
+# Landscape elements are grouped by distance, from sky to road.

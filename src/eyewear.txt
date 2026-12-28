@@ -1,0 +1,78 @@
+# One forward view, sampled through both lens apertures. Coordinates in
+# the reflected world are relative to the boardwalk vanishing point.
+fn mirrorDefs() {
+    put("<defs>")
+    fade("mirror","#152047","#176d93","#45f7db")
+    put("<linearGradient id='salt-air' x2='0' y2='1'><stop stop-color='#11183e'/><stop offset='.72' stop-color='#173b70'/><stop offset='.92' stop-color='#31d2e3'/><stop offset='1' stop-color='#ffda90'/></linearGradient>")
+    put("<clipPath id='glass-cut' clipPathUnits='userSpaceOnUse'><path d='M1165 168Q1210 154 1268 161Q1267 231 1210 231Q1176 231 1165 168Z M1294 153L1331 146Q1336 167 1325 190Q1317 207 1299 204L1281 199L1284 175L1299 170Z'/></clipPath>")
+    # Two successive scale octaves share their visible boundary.
+    layer("deck-slice")
+    flat("M-30 32H30L28 34H-28Z M-22 24H22L21 25H-21Z","#b85436")
+    flat("M-29 31L21 30L29 32H-30Z",milk)
+    flat("M-30 5H-26L-25 33L-31 35Z M26 5H30L31 35L25 33Z",ink)
+    flat("M-29 6H-27V30H-29Z M26 6H28V30H26Z","#66d4d8")
+    end()
+    layer("pier-light")
+    line("M32 31V-16Q32 -24 24 -22L22 -19",ink,3)
+    flat("M16 -17L21 -22L27 -17L25 -9H19Z",ink)
+    flat("M19 -17H25L24 -11H20Z","#ffee9d")
+    end()
+    put("</defs>")
+}
+fn deck() {
+    flat("M0 0L226 211H-226Z","#e77843")
+    flat("M0 0L190 211H-190Z","#ffbd58")
+    flat("M0 0L107 211H76Z M0 0L-131 211H-162Z","#ffdd80")
+    layer("deck-run")
+    put("<use xlink:href='#deck-slice' transform='scale(.0625)'/><use xlink:href='#deck-slice' transform='scale(.125)'/><use xlink:href='#deck-slice' transform='scale(.25)'/><use xlink:href='#deck-slice' transform='scale(.5)'/><use xlink:href='#deck-slice'/><use xlink:href='#deck-slice' transform='scale(2)'/><use xlink:href='#deck-slice' transform='scale(4)'/><use xlink:href='#deck-slice' transform='scale(8)'/>")
+    end()
+    # Rail caps and deck edges meet at the same point.
+    flat("M0 0L166 164L166 194Z M0 0L-166 164L-166 194Z","#faf4cd")
+    flat("M0 0L166 37V61Z M0 0L-166 37V61Z M0 0L166 95V107Z M0 0L-166 95V107Z",ink)
+    flat("M0 0L166 26V40Z M0 0L-166 26V40Z",light)
+    layer("lamp-run")
+    put("<use xlink:href='#pier-light' transform='scale(.015625)'/><use xlink:href='#pier-light' transform='scale(.0625)'/><use xlink:href='#pier-light' transform='scale(.25)'/><use xlink:href='#pier-light'/><use xlink:href='#pier-light' transform='scale(4)'/><use xlink:href='#pier-light' transform='scale(16)'/>")
+    end()
+}
+fn promenade() {
+    put("<g clip-path='url(#glass-cut)'>")
+    layer("horizon")
+    shift(1222,184)
+    flat("M-250 -125H250V0H-250Z","url(#salt-air)")
+    flat("M-250 0H250V144H-250Z","#23d2c5")
+    flat("M-219 0H222V7L105 4L80 7L67 5L-25 7L-105 4L-219 7Z","#127c9b")
+    flat("M-128 -1L-61 -6L-57 -4L-37 -10L-13 -4L-5 0H-128Z M9 0L38 -6L51 -3L68 -7L78 -6L106 -12L193 -6V0Z","#23436c")
+    flat("M-70 13H-12L-27 15Z M11 10H60L26 12Z M46 18H96L82 20Z M-70 27H-27L-50 30Z",milk)
+    flat("M-58 -14L-18 -11H-36Z M57 -20L92 -24H119Z","#77e4e8")
+    # A palm on the far headland drifts across the second lens.
+    flat("M70 0L91 -7L115 -3L130 1Z",ink)
+    line("M89 -4Q92 -11 90 -18",ink,2)
+    flat("M90 -18Q84 -24 78 -17Q84 -19 89 -16Q82 -15 83 -10Q87 -14 90 -15Q94 -13 97 -10Q96 -16 92 -17Q98 -20 103 -17Q98 -24 91 -19Q90 -24 84 -25Z",ink)
+    deck()
+    # Hide the sub-pixel emergence of the deepest posts.
+    flat("M-3 -1H3L2 2H-2Z","#ffe59e")
+    end()
+    end()
+    layer("lens-flare")
+    put("<g opacity='.47'>")
+    flat("M1141 204L1178 135H1190L1136 223Z M1154 231L1203 137H1222L1160 248Z M1175 241L1232 133H1237L1182 241Z M1291 220L1325 130H1338L1302 218Z","#d1fffc")
+    end()
+    end()
+    end()
+}
+fn sunglasses() {
+    layer("sunglasses")
+    mirrorDefs()
+    path("M1259 152L1336 139Q1345 157 1331 192Q1322 213 1297 209L1274 202Z","url(#mirror)",12)
+    path("M1146 156Q1221 136 1285 148L1299 170L1281 174Q1278 251 1202 246Q1158 244 1146 179L1044 161Q1030 159 1028 146Z",deep,8)
+    path("M1165 168Q1210 154 1268 161Q1267 231 1210 231Q1176 231 1165 168Z","url(#mirror)",3)
+    promenade()
+    line("M1072 156L1112 162M1124 163L1143 166",cold,5)
+    line("M1264 147L1296 148",ink,10)
+    line("M1169 153Q1219 141 1253 146","#38637d",3)
+    layer("spark")
+    flat("M1310 101Q1311 139 1345 139Q1313 141 1310 174Q1308 142 1276 139Q1307 137 1310 101",light)
+    end()
+    disc(1157,166,5,pair(gold,0))
+    end()
+}

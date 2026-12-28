@@ -1,0 +1,14 @@
+# Mechanical datums shared by the drawing and the Lattice Atlas survey.
+# Screen frame, x right and y down. These are anchors, not a rig.
+const REAR = 596
+const FRONT = 1280
+const HUB = 790
+const TIRE = 201
+const WIDTH = 20
+const CX = 888
+const CY = 823
+const DX = 84
+const DY = 58
+const ROAD = 1001
+const TALL = 1080
+const WIDE = 1920

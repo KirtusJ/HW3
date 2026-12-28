@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# No graphics or network required. Negative fixtures must fail without output.
+set -euo pipefail
+root=$(cd -- "$(dirname -- "$0")/.." && pwd)
+H=${HUMBOLDT:-humboldt}
+case "$H" in /*) ;; */*) H=$PWD/$H;; esac
+export HUMBOLDT="$H"
+cd "$root"
+w=$(mktemp -d "${TMPDIR:-/tmp}/wh-test.XXXXXXXX")
+d=''
+trap 'rm -rf -- "$w"; if [ -n "$d" ]; then rm -rf -- "$d"; fi' EXIT
+failures=0
+reject(){
+    if "$@" >"$w/bad" 2>"$w/reason"; then echo "Unexpected success: $*" >&2; exit 1; fi
+    [ ! -s "$w/bad" ] || { echo "Partial output: $*" >&2; exit 1; }
+    [ -s "$w/reason" ] || { echo "Silent failure: $*" >&2; exit 1; }
+    failures=$((failures+1))
+}
+./wh kernel >"$w/cubic.wasm"
+"$H" run src/Verify.hn "$w/cubic.wasm"
+"$H" run src/Conformance.hn "$w/cubic.wasm" --output "$w/verify.wasm"
+"$H" run src/Conformance.hn "$w/cubic.wasm" =trap --output "$w/trap.wasm"
+# Optional independent WebAssembly engine, invoked on binaries directly.
+if [ "${WH_NATIVE:-0}" = 1 ]; then
+    node --experimental-wasm-modules "$w/cubic.wasm"
+    node --experimental-wasm-modules "$w/verify.wasm"
+    reject node --experimental-wasm-modules "$w/trap.wasm"
+    grep -q 'unreachable' "$w/reason"
+    echo 'Native Wasm checks and deliberate trap passed'
+fi
+printf 'changed' >"$w/mutant"
+reject "$H" run src/Web.hn examples/beacon.wh =css "$w/mutant"
+reject "$H" run src/Web.hn examples/beacon.wh =css "$w/missing"
+"$H" run src/Web.hn src/Test.wh =250 >"$w/pose"
+grep -q 'rotate(72deg)' "$w/pose"
+grep -q 'translate(2px,-8px)' "$w/pose"
+for s in '' 'wrong scene' 'slide x 50 0 0 0' 'turn x 49 0 0 1' 'turn x 600001 0 0 1' \
+ 'turn x 500 0 0 36.0' 'turn x{} 500 0 0 1' 'turn 7 500 0 0 1' 'turn x 500 0 0 0 turn x 500 0 0 1' \
+ 'track x 500 0 0 key 1 0 0 0 1000 1000 1000' 'track x 500 0 0 key 0 0 0 0 1000 1000 1001' \
+ 'track x 500 0 0 key 0 0 0 0 1 1 1 key 0 0 0 0 1 1 1' 'smooth x 500 0 0' \
+ 'follow b a' 'follow a a' 'depth x 1000 0 0 4' 'depth x 1000 0 0 0'; do
+    printf '%s\n' "$s" >"$w/bad.wh"
+    reject ./wh compile "$w/bad.wh"
+done
+echo 'turn orbit 500 0 0 3600' >"$w/turn.wh"
+for body in "<g data-id='orbit'/>" "<!-- id='orbit' -->" "<g title=\" id='orbit'\"/>" \
+ "<g id='orbit'/><g id='orbit'/>" "<g id='orbit' transform='rotate(3)'/>" \
+ "<g id='orbit' style='opacity:.8'/>" "<g id='orbit'/><g id='reset'/>" \
+ "<g id='orbit'/><g ID='pause'/>" "<g id='orbit'/><g id='cr&#101;dits'/>" "<desc> id='orbit' </desc>"; do
+    echo "<svg>$body</svg>" >"$w/bad.svg"
+    reject ./wh page "$w/turn.wh" "$w/bad.svg"
+done
+echo "<svg id='orbit'/>" >"$w/empty.svg"
+reject ./wh svg "$w/turn.wh" "$w/empty.svg"
+reject ./wh svg examples/beacon.wh examples/beacon.svg 86400001
+echo '<svg><g id = "orbit"/></svg>' >"$w/ok.svg"
+./wh sample "$w/turn.wh" 125 "$w/ok.svg" |grep -q 'rotate(90)'
+echo 'slide max 500 0 0 -1000000 1000000' >"$w/large.wh"
+./wh flat "$w/large.wh" >"$w/large2.wh"
+./wh flat "$w/large2.wh" >"$w/large3.wh"
+cmp "$w/large2.wh" "$w/large3.wh"
+"$H" run examples/Beacon.hn --output "$w/beacon.svg"
+cmp "$w/beacon.svg" examples/beacon.svg
+./wh page examples/beacon.wh "$w/beacon.svg" >"$w/beacon.html"
+cmp "$w/beacon.html" examples/beacon.html
+d=$(WH_JOBS=1 ./wh studio)
+./wh flat "$d/full.wh" >"$w/flat.wh"
+./wh flat "$w/flat.wh" >"$w/flat2.wh"
+cmp "$w/flat.wh" "$w/flat2.wh"
+for t in 0 245 2810 3551 4320 4776 6333 7400 10210 11200 11999 12000 86400000; do
+    ./wh sample "$d/full.wh" "$t" "$d/stage.svg" >"$w/raw.svg"
+    ./wh sample "$w/flat.wh" "$t" "$d/stage.svg" >"$w/lowered.svg"
+    cmp "$w/raw.svg" "$w/lowered.svg"
+done
+cmp "$w/raw.svg" "$d/first.svg"
+./wh compile "$d/full.wh" --single >"$w/single"
+grep -vE '^(#reset:|@keyframes re-)' "$d/motion.css" >"$w/primary"
+cmp "$w/primary" "$w/single"
+./wh svg "$d/full.wh" "$d/stage.svg" 8700 >"$w/ride.svg"
+cmp "$w/ride.svg" Slipstream.svg
+cmp "$d/index.html" index.html
+if grep -Eiq '<(script|iframe|video|canvas|foreignObject)|javascript:| on[a-z]+=' index.html Slipstream.svg; then exit 1; fi
+target="$w/same path.html"
+pids=()
+for j in 2 3 4 5; do WH_JOBS="$j" ./wh build "$target" & pids+=($!); done
+for p in "${pids[@]}"; do wait "$p"; done
+cmp "$d/index.html" "$target"
+reject env WH_JOBS=0 ./wh build "$target"
+reject env HUMBOLDT="$w/nonexistent" ./wh build "$target"
+cmp "$d/index.html" "$target"
+printf 'OK. Rebuild, replay, concurrent publication and %s expected rejections.\n' "$failures"
