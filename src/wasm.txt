@@ -1,0 +1,84 @@
+# Web Humboldt | Motion kernel, WebAssembly 1.0, no imports or linear memory.
+# Signature cubic(u, start, end, entry tangent, exit tangent) -> i64
+# u in [0,1000], tangents in units per segment. Accumulate before division.
+# start*1000^3 + (end-start)*u*u*(3000-2*u)
+#     + entry*u*(1000-u)^2 - exit*u*u*(1000-u), all over 1000^3.
+# Constants are signed LEB128. Local.get 20, const 42, + - * /s 7c..7f.
+data WH_HEADER = 00 61 73 6d 01 00 00 00
+data WH_TYPES = 01 0d 02 60 05 7e 7e 7e 7e 7e 01 7e 60 00 00
+data WH_FUNCS = 03 03 02 00 01
+data WH_EXPORT = 07 09 01 05 63 75 62 69 63 00 00
+data WH_START = 08 01 01
+data WH_P0 = 20 01 42 80 94 eb dc 03 7e
+data WH_BLEND = 20 02 20 01 7d 20 00 7e 20 00 7e 42 b8 17 42 02 20 00 7e 7d 7e 7c
+data WH_IN = 20 03 20 00 7e 42 e8 07 20 00 7d 7e 42 e8 07 20 00 7d 7e 7c
+data WH_OUT = 20 04 20 00 7e 20 00 7e 42 e8 07 20 00 7d 7e 7d
+data WH_DIV = 42 80 94 eb dc 03 7f 0b
+# start invokes cubic(250,0,64,0,0) == 10. Trap if false.
+data WH_ASSERT = 00 42 fa 01 42 00 42 c0 00 42 00 42 00 10 00 42 0a 52 04 40 00 0b 0b
+fn whOne(n) {
+    if n < 0 or n > 127 { stop("Wasm short length overflow") }
+    b = bytes(1)
+    b[0] = n
+    return b
+}
+fn whPrefix() { return join(WH_HEADER,WH_TYPES,WH_FUNCS,WH_EXPORT,WH_START) }
+fn whCode() { return join(WH_P0,WH_BLEND,WH_IN,WH_OUT,WH_DIV) }
+fn motionModule() {
+    body = join(whOne(0),whCode())
+    code = join(whOne(2),whOne(len(body)),body,whOne(len(WH_ASSERT)),WH_ASSERT)
+    return join(whPrefix(),whOne(10),whOne(len(code)),code)
+}
+# Only the exact emitted module is admitted. This is not a general VM.
+fn checkWasm(w) {
+    if kind(w) != 2 { stop("motion module required") }
+    if w != motionModule() { stop("unsupported motion module") }
+}
+fn cubic(wasm,u,ab,tangents) {
+    if kind(wasm) == 0 { wasm = motionModule() }
+    if u < 0 or u > 1000 { stop("phase outside motion kernel") }
+    args = list(5)
+    args[0] = u
+    args[1] = ab[0]
+    args[2] = ab[1]
+    args[3] = tangents[0]
+    args[4] = tangents[1]
+    # First body follows section id, size, function count, body size, local count.
+    pc = len(whPrefix())+5
+    stack = list(12)
+    top = 0
+    loop {
+        op = wasm[pc]
+        pc += 1
+        if op == 0x0b { break }
+        if op == 0x20 {
+            stack[top] = args[wasm[pc]]
+            pc += 1
+            top += 1
+        } else if op == 0x42 {
+            n = 0
+            bits = 0
+            loop {
+                b = wasm[pc]
+                pc += 1
+                n = n | ((b & 127) << bits)
+                bits += 7
+                if b < 128 { break }
+            }
+            # Every constant in the admitted expression is nonnegative.
+            stack[top] = n
+            top += 1
+        } else {
+            top -= 1
+            a = stack[top-1]
+            b = stack[top]
+            if op == 0x7c { stack[top-1] = a+b }
+            else if op == 0x7d { stack[top-1] = a-b }
+            else if op == 0x7e { stack[top-1] = a*b }
+            else if op == 0x7f { stack[top-1] = a/b }
+            else { stop("unsupported Wasm instruction") }
+        }
+    }
+    if top != 1 { stop("Wasm result arity") }
+    return stack[0]
+}

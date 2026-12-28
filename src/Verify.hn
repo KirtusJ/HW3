@@ -1,0 +1,31 @@
+use wasm
+# Direct polynomial reference, no VM calls in the expected value.
+fn verify(w,p,q) {
+    for u in 0 .. 1001 {
+        v = 1000-u
+        a = p[0]*v*v*(1000+2*u)+p[1]*u*u*(1000+2*v)
+        expected = (a+q[0]*u*v*v-q[1]*u*u*v)/1000000000
+        if cubic(w,u,p,q) != expected { stop("phase mismatch at ",decimal(u)) }
+    }
+}
+fn main(w) {
+    checkWasm(w)
+    p = list(2)
+    m = list(2)
+    p[0] = 0
+    p[1] = 64
+    m[0] = 0
+    m[1] = 0
+    verify(w,p,m)
+    p[0] = -99456
+    p[1] = 1290
+    m[0] = 33001
+    m[1] = 100746
+    verify(w,p,m)
+    p[0] = 100000000
+    p[1] = -100000000
+    m[0] = -200000000
+    m[1] = -30000001
+    verify(w,p,m)
+    put("3003 WebAssembly interpolation samples verified\n")
+}
