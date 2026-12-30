@@ -1,0 +1,32 @@
+GET / 11 200 200 True OK
+GET /next/0907 11 200 200 True OK
+GET /next?at=0907 11 200 200 True OK
+GET /next/2301 11 200 200 True OK
+GET /next/0960 11 422 422 True Unprocessable Content
+GET /next/907 11 404 404 True Not Found
+GET /next/0907? 11 404 404 True Not Found
+GET /? 11 404 404 True Not Found
+GET /other 11 404 404 True Not Found
+GET /xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx 11 414 414 True URI Too Long
+POST /next/0907 11 405 405 False Method Not Allowed
+POST /other 11 405 405 False Method Not Allowed
+HEAD /next/0907 11 200 200 True OK
+HEAD /next/2460 11 422 422 True Unprocessable Content
+GET /next/0907 10 200 505 False HTTP Version Not Supported
+socket still open after replies 18088 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+socket still open after replies 18089 [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1]
+second reply started before first request completed 18088 False 930 930
+second reply started before first request completed 18089 True 948 948
+120 pairs OK
+240 pairs OK
+360 pairs OK
+480 pairs OK
+600 pairs OK
+720 pairs OK
+840 pairs OK
+960 pairs OK
+1080 pairs OK
+1200 pairs OK
+1320 pairs OK
+1440 pairs OK
+PASS

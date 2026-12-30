@@ -1,0 +1,98 @@
+# Robin. The router takes an origin-form request line, matches exact paths
+# or a decimal suffix and returns a typed capture to the application.
+# A match packs a 16-bit route ID above the 32-bit capture. Zero is a miss.
+fn rb_match(q: read u8[n], n, pat: read u8[k], k, width, id) -> u64
+    if k > n -> miss
+    if width > 9 -> miss
+    rem = n - k
+    if rem != width -> miss
+    i = 0
+  link literal
+    if i >= k -> capture
+    if i >= n -> miss
+    a = q[i]
+    b = pat[i]
+    if a != b -> miss
+    i += 1
+    -> literal
+  link capture
+    value = 0
+  link digit
+    if i >= n -> done
+    d = q[i]
+    if d < 48 -> miss
+    if d > 57 -> miss
+    d -= 48
+    value *= 10
+    value += d
+    i += 1
+    -> digit
+  link done
+    r = id << 32
+    r |= value
+    return r
+  link miss
+    return 0
+
+# Return method 1 GET, 2 HEAD, 3 other token, 0 malformed.
+fn rb_method(q: read u8[n], n) -> u64 gives result <= 3
+    if n < 4 -> bad
+    c = q[0]
+    if c != 71 -> head
+    c = q[1]
+    if c != 69 -> other
+    c = q[2]
+    if c != 84 -> other
+    c = q[3]
+    if c != 32 -> other
+    return 1
+  link head
+    if c != 72 -> other
+    if n < 5 -> bad
+    c = q[1]
+    if c != 69 -> other
+    c = q[2]
+    if c != 65 -> other
+    c = q[3]
+    if c != 68 -> other
+    c = q[4]
+    if c != 32 -> other
+    return 2
+  link other
+    i = 0
+  link scan
+    if i >= n -> bad
+    b = q[i]
+    if b == 32 -> end
+    if b < 65 -> bad
+    if b > 90 -> bad
+    i += 1
+    -> scan
+  link end
+    if i == 0 -> bad
+    return 3
+  link bad
+    return 0
+
+# One request per connection. Find CRLF CRLF. Zero means more input.
+fn rb_end(q: read u8[n], n) -> u64
+    i = 0
+    if n < 4 -> more
+    last = n - 4
+  link scan
+    if i > last -> more
+    c = q[i]
+    if c != 13 -> step
+    c = q[i + 1]
+    if c != 10 -> step
+    c = q[i + 2]
+    if c != 13 -> step
+    c = q[i + 3]
+    if c != 10 -> step
+    i += 4
+    return i
+  link step
+    i += 1
+    -> scan
+  link more
+    return 0

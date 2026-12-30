@@ -1,0 +1,28 @@
+[
+  {
+    "driver": "document",
+    "generation": 4,
+    "locks": 4,
+    "ok": true,
+    "records": 5,
+    "revisions": 8,
+    "sha256": "cbf12c3389c7424a739c23932219463b01ca83fac783b9179b7fbab5939ac766"
+  },
+  {
+    "bytes": 6654,
+    "checked": "source projection + internal consistency",
+    "generation": 4,
+    "id": "review",
+    "inputs": 4,
+    "links": 4,
+    "lock": "B3",
+    "maxDepth": 1,
+    "ok": true,
+    "protocols": 0,
+    "receiptMatched": true,
+    "sha256": "a86ed3839f12a40dece77b5cca3c09ead2a14815dabee681cb78c6fcb23c018d",
+    "version": 4,
+    "warnings": 0,
+    "workspace": "Last Light \u2022 Robin + Wren live ACR"
+  }
+]

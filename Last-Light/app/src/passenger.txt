@@ -1,0 +1,37 @@
+# Canary extension for Last Light. Route IDs above 2 are app-specific.
+table signin_url: u8 = 47 108 111 103 105 110
+table signout_url: u8 = 47 108 111 103 111 117 116
+table save_url: u8 = 47 115 97 118 101
+table clear_url: u8 = 47 99 108 101 97 114
+table clock_url: u8 = 47 110 101 120 116 63 97 116 61
+table colon_url: u8 = 37 51 65
+fn passenger_route(p: read u8[n], n) -> u64
+    r = app_routes(p, n)
+    if r != 0 -> done
+    a = signin_url
+    r = rb_match(p, n, a, 6, 0, 3)
+    if r != 0 -> done
+    b = signout_url
+    r = rb_match(p, n, b, 7, 0, 4)
+    if r != 0 -> done
+    c = save_url
+    r = rb_match(p, n, c, 5, 0, 5)
+    if r != 0 -> done
+    d = clear_url
+    r = rb_match(p, n, d, 6, 0, 6)
+    if r != 0 -> done
+    # Native HTML time controls encode the colon as %3A.
+    if n != 16 -> done
+    prefix = clock_url
+    hours = rb_match(p, 11, prefix, 9, 2, DEPARTURE)
+    if hours == 0 -> done
+    tail: u8[] = p + 11
+    colon = colon_url
+    minutes = rb_match(tail, 5, colon, 3, 2, DEPARTURE)
+    if minutes == 0 -> done
+    h = hours & 65535
+    h *= 100
+    r = minutes + h
+  link done
+    return r
+

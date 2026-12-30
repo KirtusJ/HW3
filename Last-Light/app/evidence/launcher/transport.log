@@ -1,0 +1,4 @@
+PASS fragmented GET, pipelined HEAD and GET on one socket, ordered 1..3, matching lengths, explicit close
+PASS eight simultaneous sessions, eight distinct saved arrivals on two demo names, connections [129, 130, 131, 132, 133, 134, 136, 135]
+Idle close observed after 5.005 host seconds
+PASS response on fresh connection after idle close

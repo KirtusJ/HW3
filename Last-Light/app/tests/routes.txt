@@ -1,0 +1,28 @@
+# Compare every four-digit representation against a walking schedule.
+fn dd(x) { if x < 10 { return join("0",decimal(x)) } return decimal(x) }
+fn main() {
+    ok = 0
+    bad = 0
+    for i in 0 .. 10000 {
+        hh = dd(i/100)
+        mm = dd(i%100)
+        a = host(5,"passenger_route",join("/next/",hh,mm))
+        b = host(5,"passenger_route",join("/next?at=",hh,mm))
+        c = host(5,"passenger_route",join("/next?at=",hh,"%3A",mm))
+        if a != b or b != c or a >> 32 != 2 or (a & 65535) != i { stop("capture") }
+        actual = host(5,"next_boat",i)
+        if i >= 2400 or i%100 >= 60 {
+            if actual != 0 { stop("expected invalid") }
+            bad += 1
+        } else {
+            t = i/100*60+i%100
+            boat = 360
+            while boat < t { boat += 20 }
+            if boat > 1380 { boat = 1800 }
+            if (actual & 65535) != boat%1440 or (actual >> 16 & 65535) != boat-t or actual >> 32 != (boat >= 1440) { stop("timetable") }
+            ok += 1
+        }
+    }
+    if host(5,"passenger_route","/next/0907?") != 0 { stop("raw target") }
+    put("PASS ",decimal(ok)," valid and ",decimal(bad)," invalid inputs across all three forms, raw target preserved\n")
+}

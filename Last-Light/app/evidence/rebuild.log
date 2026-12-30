@@ -1,0 +1,30 @@
+patching file build.txt
+patching file programs/start.txt
+patching file hall/make.sh
+fill_row is left out: it takes more than 3 values
+veil_row is left out: it takes more than 3 values
+ink_row is left out: it takes more than 3 values
+ghost_row is left out: it takes more than 3 values
+swap_row is left out: it takes more than 3 values
+dark_row is left out: it takes more than 3 values
+rb_match is left out: it takes more than 3 values
+line_end is left out: it needs something of its values
+outside is left out: it takes more than 3 values
+one_line is left out: it takes more than 3 values
+alike is left out: it takes more than 3 values
+row is left out: it takes more than 3 values
+mark is left out: it takes more than 3 values
+ d1 21 30 90 b0 c3 81 85 c1 20 27 84 97 49 30 1c
+ cc d8 b8 0f 16 3f 3a 52 06 0d 92 eb fe 02 73 48
+stage/os/hall.humboldt.canary: OK
+programs/start.txt: 2352 bytes, 27021 of machine code
+programs/screen.txt: 32162 bytes, 349225 of machine code
+programs/keys.txt: 1676 bytes, 17542 of machine code
+programs/disk.txt: 5685 bytes, 67909 of machine code
+programs/usb.txt: 13536 bytes, 153752 of machine code
+programs/files.txt: 20635 bytes, 214731 of machine code
+programs/fat.txt: 9661 bytes, 120575 of machine code
+programs/card.txt: 4095 bytes, 45823 of machine code
+programs/net.txt: 19221 bytes, 193753 of machine code
+programs/robin.txt: 19579 bytes, 69107 of machine code
+f0165f95f256af7f160993f8f8a89964a8d714a94b6411f6fe871a7c892d1348  Last-Light.iso

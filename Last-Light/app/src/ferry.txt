@@ -1,0 +1,50 @@
+# One application. Last Light crosses every 20 minutes, 06:00 to 23:00.
+# Paths are case-sensitive. A capture of width 4 includes leading zeros.
+table home_path: u8 = 47
+table next_path: u8 = 47 110 101 120 116 47
+table form_path: u8 = 47 110 101 120 116 63 97 116 61
+const INDEX_PAGE = 1
+const DEPARTURE = 2
+fn app_routes(p: read u8[n], n) -> u64
+    a = home_path
+    r = rb_match(p, n, a, 1, 0, INDEX_PAGE)
+    if r != 0 -> found
+    b = next_path
+    r = rb_match(p, n, b, 6, 4, DEPARTURE)
+    if r != 0 -> found
+    c = form_path
+    r = rb_match(p, n, c, 9, 4, DEPARTURE)
+  link found
+    return r
+
+# Return minutes of departure plus wait shifted by 16. Bit 32 marks tomorrow.
+fn next_boat(hhmm) -> u64
+    if hhmm > 2359 -> invalid
+    hundred = 100
+    period = 20
+    hour = hhmm / hundred
+    minute = hhmm % hundred
+    if minute >= 60 -> invalid
+    at = hour * 60
+    at += minute
+    sailing = 360
+    if at < 360 -> answer
+    if at > 1380 -> tomorrow
+    sailing = at + 19
+    sailing = sailing / period
+    sailing *= 20
+  link answer
+    wait = sailing - at
+    wait = wait << 16
+    wait |= sailing
+    return wait
+  link tomorrow
+    wait = 1800 - at
+    wait = wait << 16
+    wait |= 360
+    flag = 1
+    flag = flag << 32
+    wait |= flag
+    return wait
+  link invalid
+    return 0

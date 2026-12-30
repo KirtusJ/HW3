@@ -1,0 +1,64 @@
+# Dynamic server-rendered pages. No user-supplied text goes into a template.
+fn html(code,title,theme,slots) {
+    top = slots[0] content = slots[1]
+    prefix = join("<!doctype html><html lang='en'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><link rel='icon' href='data:,'><title>",title," · Last Light</title><style>",page_css(),"</style><body class='",theme,"'>")
+    art = join("<main><figure>",scenery(),"<figcaption><div class='stamp'>Route 01</div><div class='route'>Harbour <span>→</span> Pine Isle</div></figcaption></figure><section class='content'>")
+    trace = "Last Light Ferries"
+    if len(slots) == 3 { trace = slots[2] }
+    foot = join("</section></main><footer><span>",trace,"</span><span>Robin + Wren / Tailorbird OS</span></footer></body></html>")
+    return answer(code,"text/html; charset=utf-8",join(prefix,brand(),top,"</header>",art,content,foot))
+}
+fn login_view(code,message) {
+    intro = "<p class='eyebrow'>Passenger sign-in</p><h1>Welcome aboard</h1><p class='intro'>Find your next ferry and save a sailing for this visit.</p>"
+    warning = ""
+    if len(message) > 0 { warning = join("<p class='error' role='alert'>",message,"</p>") }
+    return html(code,"Sign in","sunset",two("<span class='mini'><i class='dot'></i>Local demo</span>",join(intro,warning,login_form())))
+}
+fn exit_form() { return "<form action='/logout' method='post'><button class='link'>Sign out</button></form>" }
+fn bad_view() { return html(422,"Time unavailable","",two(exit_form(),"<h1>Check the time</h1><p class='intro'>Enter a time between 00:00 and 23:59.</p><a href='/'>Back to sailings</a>")) }
+fn digits(x) { if x < 10 { return join("0",decimal(x)) } return decimal(x) }
+fn clock_at(t) { return join(digits(t/100),":",digits(t%100)) }
+fn departure(info) {
+    t = info & 65535
+    return join(digits(t/60),":",digits(t%60))
+}
+fn numeric(t) { return join(digits(t/100),digits(t%100)) }
+fn day_name(info) { if info >> 32 { return "Tomorrow" } return "Today" }
+fn when(t) {
+    if t < 500 or t >= 2000 { return "board night" }
+    if t < 1000 { return "board morning" }
+    if t < 1700 { return "board midday" }
+    return "board sunset"
+}
+fn saved_line(person,at) {
+    previous = person[3]
+    controls = ""
+    if at != previous {
+        controls = join("<form class='save' method='post' action='/save'><input type='hidden' name='at' value='",numeric(at),"'><button>")
+        if previous < 0 { controls = join(controls,"Save this sailing") }
+        else { controls = join(controls,"Replace saved sailing") }
+        controls = join(controls,"</button></form>")
+    }
+    if previous < 0 { return controls }
+    old = host(5,"next_boat",previous)
+    ticket = join("<a href='/next/",numeric(previous),"'>Saved · ",day_name(old)," ",departure(old),"</a>")
+    return join(controls,"<div class='saved line'>",ticket,"<form action='/clear' method='post'><button class='link'>Remove</button></form></div>")
+}
+fn board_view(person,at,info,q) {
+    intro = join("<p class='eyebrow'>Hello, ",person[1],"</p><h1>Your crossing</h1>")
+    change = join("<form method='get' action='/next'><label for='at'>Arrival at Harbour</label><div class='action'><input type='time' id='at' name='at' value='",clock_at(at),"' required><button>Find ferry</button></div></form>")
+    quick = "<nav class='quick'><a href='/next/0558'>Early bird</a><a href='/next/2300'>Last ferry</a><a href='/next/2301'>After hours</a></nav>"
+    mins = info >> 16 & 65535
+    wait_ = join(decimal(mins)," minutes")
+    if mins == 1 { wait_ = "1 minute" }
+    if mins >= 60 { wait_ = join(decimal(mins/60)," hr ",decimal(mins%60)," min") }
+    desc = join("Arrive at ",clock_at(at)," · Wait ",wait_)
+    if mins == 0 { desc = "Right on time · No wait" }
+    label = join("<div class='ticket'><div class='mini'>Next departure</div><div class='trip'><h2>",departure(info),"</h2><span class='pill'>",day_name(info),"</span></div><p class='wait'>",desc,"</p></div>")
+    note = "<p class='service'>Every 20 min · 06:00 – 23:00 daily</p>"
+    slots = list(3)
+    slots[0] = exit_form()
+    slots[1] = join(intro,change,quick,label,saved_line(person,at),note)
+    slots[2] = join("TCP ",decimal(q[CLIENT])," · Request ",decimal(q[SEQUENCE]),"/",decimal(REUSE))
+    return html(200,"Sailings",when(at),slots)
+}

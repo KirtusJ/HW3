@@ -1,0 +1,12 @@
+stage/os/hall.humboldt.canary: OK
+programs/start.txt: 2352 bytes, 27021 of machine code
+programs/screen.txt: 32162 bytes, 349225 of machine code
+programs/keys.txt: 1676 bytes, 17542 of machine code
+programs/disk.txt: 5685 bytes, 67909 of machine code
+programs/usb.txt: 13536 bytes, 153752 of machine code
+programs/files.txt: 20635 bytes, 214731 of machine code
+programs/fat.txt: 9661 bytes, 120575 of machine code
+programs/card.txt: 4095 bytes, 45823 of machine code
+programs/net.txt: 19221 bytes, 193753 of machine code
+programs/robin.txt: 4897 bytes, 53584 of machine code
+bd4d5582061258536ad0ab7fbc2fc744a47f018de51030fbf3f1fa40cb162566  Last-Light.iso

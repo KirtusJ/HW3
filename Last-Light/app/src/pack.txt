@@ -1,0 +1,17 @@
+# Embed static page assets as bytes at build time.
+fn main(name,body) {
+    put("fn ",name,"() { return \"")
+    start = 0
+    for i in 0 .. len(body) {
+        c = body[i]
+        if c == 34 or c == 92 or c == 10 or c == 13 {
+            put(body[start:i])
+            if c == 34 { put("\\\"") }
+            if c == 92 { put("\\\\") }
+            if c == 10 { put("\\n") }
+            if c == 13 { put("\\r") }
+            start = i+1
+        }
+    }
+    put(body[start:len(body)],"\" }\n")
+}

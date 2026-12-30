@@ -1,0 +1,99 @@
+GET /
+HTTP/1.1 200 OK
+Server: Wren/0.1
+Content-Type: text/html
+Content-Length: 8
+X-Wren-Connection: 1
+X-Wren-Request: 1
+Cache-Control: no-store
+
+Sign in 
+
+POST /login
+HTTP/1.1 303 See Other
+Server: Wren/0.1
+Content-Type: text/plain
+Content-Length: 0
+Location: /
+X-Wren-Connection: 2
+X-Wren-Request: 1
+Cache-Control: no-store
+
+
+GET /
+HTTP/1.1 200 OK
+Server: Wren/0.1
+Content-Type: text/html
+Content-Length: 14
+X-Wren-Connection: 3
+X-Wren-Request: 1
+Cache-Control: no-store
+
+Mira 1742 1080
+
+GET /next?at=23%3A01
+HTTP/1.1 200 OK
+Server: Wren/0.1
+Content-Type: text/html
+Content-Length: 13
+X-Wren-Connection: 4
+X-Wren-Request: 1
+Cache-Control: no-store
+
+Mira 2301 360
+
+GET /next/0907
+HTTP/1.1 200 OK
+Server: Wren/0.1
+Content-Type: text/html
+Content-Length: 12
+X-Wren-Connection: 5
+X-Wren-Request: 1
+Cache-Control: no-store
+
+Mira 907 560
+
+POST /save
+HTTP/1.1 303 See Other
+Server: Wren/0.1
+Content-Type: text/plain
+Content-Length: 0
+Location: /
+X-Wren-Connection: 6
+X-Wren-Request: 1
+Cache-Control: no-store
+
+
+GET /
+HTTP/1.1 200 OK
+Server: Wren/0.1
+Content-Type: text/html
+Content-Length: 13
+X-Wren-Connection: 7
+X-Wren-Request: 1
+Cache-Control: no-store
+
+Mira 2301 360
+
+POST /logout
+HTTP/1.1 303 See Other
+Server: Wren/0.1
+Content-Type: text/plain
+Content-Length: 0
+Location: /
+X-Wren-Connection: 8
+X-Wren-Request: 1
+Cache-Control: no-store
+
+
+GET /
+HTTP/1.1 200 OK
+Server: Wren/0.1
+Content-Type: text/html
+Content-Length: 8
+X-Wren-Connection: 9
+X-Wren-Request: 1
+Cache-Control: no-store
+
+Sign in 
+

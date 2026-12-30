@@ -1,0 +1,10 @@
+run,request_position,GETs,median_ms,p95_ms,max_ms,over_200ms
+steady,all,1920,18.635,48.09,1079.18,23
+steady,new,120,32.105,1052.81,1079.18,23
+steady,reused,1800,18.13,44.58,174.1,0
+repeat,all,1920,20.045,51.32,1078.37,16
+repeat,new,120,29.725,1044.94,1078.37,16
+repeat,reused,1800,19.585,47.83,168.56,0
+staggered,all,1920,5.99,11.82,125.73,0
+staggered,new,120,7.32,12.91,64.84,0
+staggered,reused,1800,5.92,11.31,125.73,0

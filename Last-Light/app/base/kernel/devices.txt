@@ -1,0 +1,157 @@
+# ---- What only drivers may do. Each gives 0, or the reason for which p ends
+
+# The bits of a page: how 1 to write, 2 as devices need it (nothing is kept in the caches), 4 for pictures (writes are gathered)
+fn bits_of(how) -> u64
+    y = 0x8000000000000605
+    z = how & 1
+    z += z
+    y |= z
+    z = how & 2
+    z = 0x18 if z != 0 else 0
+    y |= z
+    z = how & 4
+    z = z << 5
+    y |= z
+    return y
+
+# n bytes of physical memory from a on appear at p. how, the third value:
+# see bits_of. Never memory that this system uses: nothing for p then
+fn mapped(keep k: write u64[K], keep t: write u64[T], g: gate, keep p, a, n) needs p < P
+    keep gg = g
+    if n == 0 -> none
+    if n > 0x20000000 -> none
+    if a >= 0x10000000000000 -> none
+    x = a & 4095
+    if x != 0 -> none
+    k[SEEKING] = a
+    k[LENDER] = n
+    e = a + n
+    e += 4095
+    e = e >> 12
+    f = a >> 12
+    x = used(k, f, e)
+    drop a, e, f
+    if x != 0 -> none
+    n = k[LENDER]
+    x = record(k, p, n)
+    if x == 0 -> none
+    keep c = x
+    c = c << 4
+    k[c + SORT] = 3
+    x = k[SEEKING]
+    k[LAYFROM] = x
+    r = p << 7
+    x = whole(k, p, 3)
+    x = bits_of(x)
+    k[LAYING] = x
+    r = p << 7
+    root = k[r + ROOT]
+    a = k[c + PLACE]
+    n = k[c + LONG]
+    x = lay(k, t, root, a, n)
+    if x == 0 -> lost
+    x = k[c + PLACE]
+    y = k[LENDER]
+    y = y << 32
+    x |= y
+    answer(k, p, x, 2)
+    return
+  link lost
+    x = c >> 4
+    if x >= LEAFMAX -> none
+    lose(k, t, gg, x)
+  link none
+    answer(k, p, 0, 0)
+    return
+
+# A number for interrupts, which arrive at p as messages from now on
+fn vector(k: write u64[K], p) needs p < P
+    v = 33
+  link more
+    x = k[v + WHO]
+    if x == 0 -> found
+    v += 1
+    if v < 64 -> more
+    answer(k, p, 0, 0)
+    return
+  link found
+    k[v + WHO] = p
+    answer(k, p, v, 1)
+    return
+
+fn out(k: write u64[K], g: gate, p, a) needs p < P
+    b = whole(k, p, 2)
+    c = whole(k, p, 3)
+    x = g.tell(a, b, c)
+    answer(k, p, 0, 0)
+    return
+
+# 39: word a (device << 8 | place) of what PCI devices say about themselves is read, or with b 1 becomes c. It takes two steps, with nobody
+# between them: two drivers on two cores would otherwise read what the other one asked for
+fn pci(k: write u64[K], g: gate, p, a) needs p < P
+    x = a & 0xfffffc
+    y = 0x80000000
+    x |= y
+    x = g.tell(0xcf8, 4, x)
+    b = whole(k, p, 2)
+    if b == 1 -> set
+    x = g.ask(0xcfc, 4)
+    answer(k, p, x, 1)
+    return
+  link set
+    c = whole(k, p, 3)
+    x = g.tell(0xcfc, 4, c)
+    answer(k, p, 0, 0)
+    return
+
+# what: 15 to 19, 21, 39
+fn device(keep k: write u64[K], keep t: write u64[T], keep g: gate, keep p, what) -> u64 needs p < P
+    r = p << 7
+    x = k[r + RIGHTS]
+    x &= DEVICES
+    if x == 0 -> no
+    if what == 18 -> where
+    a = whole(k, p, 1)
+    if what == 15 -> in
+    if what == 16 -> out
+    if what == 17 -> map
+    if what == 19 -> number
+    if what == 21 -> clock
+    if what == 39 -> pci
+  link no
+    return 39
+  link in
+    b = whole(k, p, 2)
+    x = g.ask(a, b)
+    answer(k, p, x, 1)
+    return 0
+  link out
+    out(k, g, p, a)
+    return 0
+  link pci
+    pci(k, g, p, a)
+    return 0
+  link map
+    b = whole(k, p, 2)
+    mapped(k, t, g, p, a, b)
+    return 0
+  link where
+    # the place of something, or the something itself
+    a = k[r + ASKED1]
+    a &= 0xffffffff
+    x = seen(k, t, p, a)
+    y = 1 if x != 0 else 0
+    answer(k, p, x, y)
+    return 0
+  link number
+    vector(k, p)
+    return 0
+  link clock
+    # it is a milliseconds after 1970 now
+    y = k[NOW]
+    z = 1000000
+    y = y / z
+    a -= y
+    k[EPOCH] = a
+    answer(k, p, 0, 0)
+    return 0

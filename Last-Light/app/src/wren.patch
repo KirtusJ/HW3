@@ -1,0 +1,87 @@
+--- src/wren-original.txt	2026-12-29 17:50:26.720936552 -0700
++++ src/wren.txt	2026-12-29 17:51:16.572832011 -0700
+@@ -1,5 +1,6 @@
+ # Wren. A bounded HTTP/1.1 application runner for Tailorbird OS.
+ use os, words, net
++const TARGET = 12
+ const METHOD = 0
+ const PATH = 1
+ const QUERY = 2
+@@ -40,9 +41,10 @@
+     if b >= e or h[a+1] != '/' { return 400 }
+     if h[b+1:e] != "HTTP/1.1" { return 505 }
+     for j in 0 .. b { if j != a and (h[j] < 33 or h[j] > 126) { return 400 } }
+-    q = list(12) q[CHUNKED] = 0 q[EXPECTING] = 0 q[BODY] = "" q[AFTER] = len(h)
++    q = list(13) q[CHUNKED] = 0 q[EXPECTING] = 0 q[BODY] = "" q[AFTER] = len(h)
+     q[METHOD] = h[0:a]
+     target = h[a+1:b]
++    q[TARGET] = target
+     mark = find(target, '?', 0)
+     q[PATH] = target[0:mark]
+     q[QUERY] = ""
+@@ -89,10 +91,10 @@
+     q[LENGTH] = larger_(size,0)
+     return q
+ }
+-# Response tuple: status, MIME, body, stream cursor, allowed methods.
++# Response tuple: status, MIME, body, stream cursor, allowed methods, application headers.
+ fn answer(code, mime, body) {
+-    r = list(5)
+-    r[0] = code r[1] = mime r[2] = body r[3] = nil r[4] = ""
++    r = list(6)
++    r[0] = code r[1] = mime r[2] = body r[3] = nil r[4] = "" r[5] = ""
+     return r
+ }
+ fn text_reply(body) { return answer(200, "text/plain; charset=utf-8", body) }
+@@ -104,11 +106,16 @@
+ fn reason(n) {
+     if n == 200 { return "OK" }
+     if n == 201 { return "Created" }
++    if n == 303 { return "See Other" }
++    if n == 403 { return "Forbidden" }
++    if n == 503 { return "Service Unavailable" }
+     if n == 400 { return "Bad Request" }
+     if n == 404 { return "Not Found" }
+     if n == 405 { return "Method Not Allowed" }
+     if n == 408 { return "Request Timeout" }
+     if n == 413 { return "Content Too Large" }
++    if n == 414 { return "URI Too Long" }
++    if n == 422 { return "Unprocessable Content" }
+     if n == 417 { return "Expectation Failed" }
+     if n == 431 { return "Request Header Fields Too Large" }
+     if n == 501 { return "Not Implemented" }
+@@ -123,7 +130,7 @@
+     extra = ""
+     if close_ { extra = "Connection: close\r\n" }
+     if len(r[4]) > 0 { extra = join(extra,"Allow: ",r[4],"\r\n") }
+-    return join(line,"Server: Wren/0.1\r\nContent-Type: ",r[1],"\r\n",length,extra,"\r\n")
++    return join(line,"Server: Wren/0.1\r\nContent-Type: ",r[1],"\r\n",length,extra,r[5],"Cache-Control: no-store\r\n","\r\n")
+ }
+ fn reject(c, n) {
+     r = failure(n)
+@@ -132,7 +139,7 @@
+ }
+ # One response start per request. Only the server writes HTTP, even for streams.
+ fn invoke(q, app) {
+-    allowed = app_methods(q[PATH])
++    allowed = app_methods(q[TARGET])
+     if len(allowed) == 0 { return failure(404) }
+     if not group_has(allowed,q[METHOD]) {
+         r = failure(405)
+@@ -140,7 +147,7 @@
+         return r
+     }
+     r = app_request(q, app)
+-    if kind(r) != 3 or len(r) != 5 { return failure(500) }
++    if kind(r) != 3 or len(r) != 6 { return failure(500) }
+     return r
+ }
+ # Slot fields: socket, pending bytes, deadline, count, serial, cursor, closing,
+@@ -239,6 +246,7 @@
+         q[SEQUENCE] = s[3] q[CLIENT] = s[4]
+         s[6] = q[CLOSE] or s[3] >= REUSE
+         r = invoke(q,app)
++        r[5] = join(r[5],"X-Wren-Connection: ",decimal(q[CLIENT]),"\r\nX-Wren-Request: ",decimal(q[SEQUENCE]),"\r\n")
+         h = header(r,s[6])
+         if q[METHOD] == "HEAD" {
+             if not send_all(s[0],h) { return 0 }

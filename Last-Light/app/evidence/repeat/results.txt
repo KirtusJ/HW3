@@ -1,0 +1,4 @@
+PASS 8 clients x 240 complete pages including 15 saved-state revisits each
+128 connections, 1,920 GETs, 24 POSTs, 16-response limit checked
+Longest client duration after login and save through logout 60.022 seconds
+GET median, p95, max wall ms 20.045 51.32 1078.37

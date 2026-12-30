@@ -1,0 +1,41 @@
+# Files, beside read(name) and write(name, bytes): ask(FILES | LIST << 8, ...). Names begin with / or lie in the folder the
+# program was given. Every write is whole: after a power cut there is the old file or the new one.
+const LIST = 3          # what is in folder a: for each 2 bytes length of its name, 1 kind, 8 size, 8 time, name
+const REMOVE = 4        # file a, or folder a if it is empty. b: 1 with everything in it
+const RENAME = 5        # a is called b
+const FOLDER = 6        # a new folder a
+const FACTS = 7         # of a: 1 kind, 8 size, 8 time
+const SPACE = 8         # 8 bytes in all, 8 bytes free, 1: 1 it lasts. 0 everything is only in memory. 2 the disk refused something, so files can only be read. 3 the disk is gone.
+                        # 4 only in memory, because two disks look like the one that the system came from
+const SOME = 9          # of file a the c bytes from b on
+# A file that is larger than memory comes in pieces. Until COMPLETE is answered there is no such file, and the old one stays; whoever began it and
+# ends, or begins another one, leaves nothing behind. One at a time in the whole system
+const COMING = 10       # file a will have b bytes. 1, or nil: there is no room, or somebody else's is still coming
+const PIECE_OF = 11     # the next bytes, a. Each piece but the last has a multiple of 4096 bytes. How many there are now
+const COMPLETE = 12     # that was the last one
+const STARTED_FROM = 13 # the disk with the system that runs, as a folder in /disks, or nil if that is not certain
+                        # a = 1 asks for a writable startup volume: 8 bytes free clusters, 8 bytes cluster size, 8 bytes disk number, then the volume name
+const VOLUMES = 14      # name|kind|device name|bytes in all|bytes free|format|USB|disk number|protected from eject|connection|free space known|media state
+                        # kind: 0 a FAT volume in /disks/NAME, 1 a startup partition, 2 this system's startup partition, 3 no mounted volume
+                        # media state: 0 normal, 1 read only, 2 sector size unsupported, 3 status unavailable
+const EJECT = 15        # USB disk by name a and disk number b from VOLUMES. A name alone works for mounted volumes. 1 if the whole disk was ejected.
+const A_FILE = 1
+const A_FOLDER = 2
+const CREATE_ONLY = 16  # a new file on the internal shelf only. a path, b contents. Refuse an existing or incoming name.
+fn list_of(name) { l = ask(FILES | LIST << 8, name, nil, nil) if kind(l) != 2 { return "" } return l }
+# Where the next one begins
+fn after(l, at) { return at + 19 + get2(l, at) }
+fn name_in(l, at) { return l[at + 19 : at + 19 + get2(l, at)] }
+fn last_of(name) { i = len(name) while i > 0 { if name[i - 1] == '/' { break } i -= 1 } return name[i : len(name)] }
+fn folder_of(name) { i = len(name) - 1 while i > 0 { if name[i] == '/' { break } i -= 1 } if i < 1 { return "/" } return name[0 : i] }
+fn inside_of(folder, name) {
+    n = len(folder)
+    if n > 0 { if folder[n - 1] == '/' { n -= 1 } }
+    o = bytes(n + 1 + len(name))
+    paste(o, 0, folder[0 : n])
+    o[n] = '/'
+    paste(o, n + 1, name)
+    return o
+}
+# Is it on the disk? write() says nothing at all if not, and nothing cannot be compared with a number
+fn is_saved(name, b) { return kind(write(name, b)) == 1 }

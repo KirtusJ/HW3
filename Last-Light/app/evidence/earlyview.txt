@@ -1,0 +1,3 @@
+fn login_view(code,message) { return answer(code,"text/html",join("Sign in ",message)) }
+fn board_view(person,at,info) { return answer(200,"text/html",join(person[1]," ",decimal(at)," ",decimal(info & 65535))) }
+fn bad_view() { return failure(422) }

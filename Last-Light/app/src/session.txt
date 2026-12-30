@@ -1,0 +1,105 @@
+# Synthetic local demo only. No real passenger data or durable account store.
+const PORT = 8089
+const CAPACITY = 32
+const TTL = 1800
+fn app_start() { return list(CAPACITY) }
+fn app_methods(target) {
+    route = host(5,"passenger_route",target) >> 32
+    if route == 0 { return "" }
+    if route >= 3 { return "POST" }
+    return "GET, HEAD"
+}
+fn app_next(cursor,state) { return nil }
+fn redirect(path,extra) {
+    r = answer(303,"text/plain","")
+    r[5] = join("Location: ",path,"\r\n",extra)
+    return r
+}
+fn cookie(token,age) {
+    return join("Set-Cookie: ll_pass=",token,"; Path=/; HttpOnly; SameSite=Strict; Max-Age=",decimal(age),"\r\n")
+}
+fn read_token(headers) {
+    i = 0
+    while i < len(headers) {
+        e = find(headers,13,i)
+        k = find(headers,':',i)
+        if k < e and lowercase(headers[i:k]) == "cookie" {
+            pos = k+1
+            while pos < e {
+                end = smaller_(e,find(headers,';',pos))
+                part = trim(headers[pos:end])
+                if len(part) == 56 and starts(part,"ll_pass=") { return part[8:56] }
+                pos = end+1
+            }
+        }
+        i = e+2
+    }
+    return ""
+}
+# Each slot is [opaque id, passenger name, absolute expiry, saved arrival or -1].
+fn locate(state,token) {
+    t = now()
+    slot = -1
+    for i in 0 .. CAPACITY {
+        item = state[i]
+        if kind(item) == 3 {
+            if item[2] <= t { state[i] = nil }
+            else if item[0] == token { slot = i }
+        }
+    }
+    return slot
+}
+fn sign_in(data_,state,old) {
+    name = ""
+    if data_ == "user=mira&pin=0620" { name = "Mira" }
+    if data_ == "user=kai&pin=0620" { name = "Kai" }
+    if len(name) == 0 { return login_view(403,"Check your demo name and PIN.") }
+    slot = old
+    if slot < 0 {
+        for i in 0 .. CAPACITY { if kind(state[i]) == 0 { slot = i break } }
+    }
+    if slot < 0 { return login_view(503,"All demo passes are in use. Try again later.") }
+    entropy = random(24)
+    if kind(entropy) != 2 or len(entropy) != 24 { return failure(503) }
+    token = bytes(48)
+    for i in 0 .. 24 { paste(token,i*2,hex_text(entropy[i],2)) }
+    item = list(4)
+    item[0] = token item[1] = name item[2] = now()+TTL*SECOND item[3] = -1
+    state[slot] = item
+    return redirect("/",cookie(token,TTL))
+}
+fn app_request(q,state) {
+    pair = host(5,"passenger_route",q[TARGET])
+    route = pair >> 32
+    slot = locate(state,read_token(q[RAW_HEADERS]))
+    if route == 3 { return sign_in(q[BODY],state,slot) }
+    if route == 4 {
+        if slot >= 0 { state[slot] = nil }
+        return redirect("/",cookie("",0))
+    }
+    if slot < 0 {
+        if route == 1 { return login_view(200,"") }
+        return redirect("/","")
+    }
+    person = state[slot]
+    if route == 6 { person[3] = -1 return redirect("/","") }
+    if route == 5 {
+        pair = host(5,"passenger_route",join("/next?",q[BODY]))
+        if pair >> 32 != 2 { return failure(422) }
+        t = pair & 65535
+        if host(5,"next_boat",t) == 0 { return failure(422) }
+        person[3] = t
+        return redirect("/","")
+    }
+    if route == 1 or route == 2 {
+        at = pair & 65535
+        if route == 1 {
+            at = 1742
+            if person[3] >= 0 { at = person[3] }
+        }
+        info = host(5,"next_boat",at)
+        if info == 0 { return bad_view() }
+        return board_view(person,at,info,q)
+    }
+    return failure(404)
+}

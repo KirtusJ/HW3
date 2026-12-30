@@ -1,0 +1,63 @@
+--- a/build.txt
++++ b/build.txt
+@@ -26,7 +26,7 @@
+ # The trusted copy of this text pins the complete checked kernel, including its
+ # trailer, and the exact hall bytes mapped into the guest. See tools/approve_modules.py.
+ data APPROVED_KERNEL = cb e3 31 7f 1a 16 53 71 f5 e2 e5 a5 5a ed 8e db 7a ba d4 cf 4d e0 f2 56 d8 06 90 a2 ea f6 f2 dd
+-data APPROVED_HALL = 19 eb 2b 54 30 6d b3 ff 81 67 bd e0 9d e7 c2 e8 f4 7d 04 90 ee a3 34 9c dc 79 dd 35 b5 f7 3b 9b
++data APPROVED_HALL = 27 c3 12 f6 cf 59 4b 50 2b ef 1b d4 cb 49 60 45 4b 3b e8 fb 14 31 3b c4 8c 0d 02 c3 d5 66 8e b5
+ 
+ fn main(system, what, offset) {
+     model = 0
+--- a/programs/start.txt
++++ b/programs/start.txt
+@@ -15,7 +15,7 @@
+     # Without chance in the processor it is gathered from the moments at which the timer comes. Nobody else begins before there is enough
+     n = 0
+     while kind(random(1)) != 2 and n < 3000 { sleep(100000 + n % 7 * 10000) n += 1 }
+-    l = list(16)
++    l = list(17)
+     l[0] = service("screen", ALL | DEVICES | SERVES | SEES, 1 << 30, 1)
+     l[1] = service("keys", ALL | DEVICES, 1 << 24, 0)
+     l[2] = service("disk", ALL | DEVICES | SERVES | SEES, 1 << 26, 0)
+@@ -60,14 +60,12 @@
+     private = ask(FILES | 63 << 8, nil, nil, nil)
+     if kind(private) != 1 { session_failed() }
+     l[3][PRIVATE_] = private
+-    for i in 4 .. 11 { if i != 6 { launch(l[i]) } }
+-    launch(l[14])
+-    d = nil
+-    if not private { d = read("/settings/start") }
+-    if kind(d) == 2 { if starts(d, "console") { l[11] = service("console", ALLRIGHTS, 1 << 27, 1) l[13] = service("none", 0, 1 << 20, 1) } }
+-    # Start Shop after the file service is ready, before the desk.
+-    launch(l[15])
+-    for i in 11 .. 14 { if l[i][NAME_] != "none" { launch(l[i]) } }
++    if private { session_failed() }
++    launch(l[4])
++    launch(l[5])
++    launch(l[7])
++    l[16] = service("robin", SYSTEM | TIMES | RANDOMS | LOGS | 1 << 8 + NET, 1 << 26, 2)
++    launch(l[16])
+     loop { turn(l) }
+ }
+ # What came is gone when this returns. In a loop of `main` every message would stay until the part itself ends
+@@ -77,7 +75,7 @@
+     if what(m) == -2 and l[3][PRIVATE_] {
+         if is_gone(m, l[0][NUMBER_]) or is_gone(m, l[3][NUMBER_]) { session_failed() }
+     }
+-    if what(m) == -2 { for i in 0 .. 16 { if l[i][NUMBER_] > 0 { if ended_in(m, l[i][NUMBER_]) { if i == 0 { blind(l) } once_more(l[i]) } } } }
++    if what(m) == -2 { for i in 0 .. 17 { if l[i][NUMBER_] > 0 { if ended_in(m, l[i][NUMBER_]) { if i == 0 { blind(l) } once_more(l[i]) } } } }
+ }
+ # Restarting just one server would separate the lock from the mounted files.
+ # Stop instead. Unsaved work can be lost when a core service has failed.
+--- a/hall/make.sh
++++ b/hall/make.sh
+@@ -8,7 +8,7 @@
+ trap 'rm -f "$out" "$out.canary"' EXIT
+ trap 'exit 1' HUP INT TERM
+ rm -f "$out" "$out.canary"
+-F=""; for f in *.txt ../engine/*.txt ../macaw/kernels/*.txt ../lamp/loops.txt ../lamp/rows.txt; do F="$F $f"; done
++F=""; for f in *.txt ../engine/*.txt; do F="$F $f"; done
+ "$1" make $F -o "$out.canary"
+ sh ../kernel/check.sh "$1" "$out.canary" > /dev/null
+ "$1" humboldt "$out.canary" "$2" -o "$out" --needs avx2

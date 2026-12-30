@@ -1,0 +1,4 @@
+PASS public entry, redirect, method, time boundaries, HEAD, raw query and recovery
+PASS one partial request held while another client signed in, loaded a complete page and signed out
+PASS eight clients 8 complete GETs 2048 all replies 2064 connections 136 elapsed s 9.235 GET median / p95 / max ms 26.45 38.02 91.24
+PASS day clients 1 complete GETs 1440 all replies 1442 connections 91 elapsed s 7.356 GET median / p95 / max ms 4.83 6.96 29.31

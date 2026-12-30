@@ -1,0 +1,18 @@
+patching file build.txt
+patching file programs/start.txt
+patching file hall/make.sh
+fill_row is left out: it takes more than 3 values
+veil_row is left out: it takes more than 3 values
+ink_row is left out: it takes more than 3 values
+ghost_row is left out: it takes more than 3 values
+swap_row is left out: it takes more than 3 values
+dark_row is left out: it takes more than 3 values
+rb_match is left out: it takes more than 3 values
+line_end is left out: it needs something of its values
+outside is left out: it takes more than 3 values
+one_line is left out: it takes more than 3 values
+alike is left out: it takes more than 3 values
+row is left out: it takes more than 3 values
+mark is left out: it takes more than 3 values
+ d1 21 30 90 b0 c3 81 85 c1 20 27 84 97 49 30 1c
+ cc d8 b8 0f 16 3f 3a 52 06 0d 92 eb fe 02 73 48
