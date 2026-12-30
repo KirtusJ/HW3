@@ -1,0 +1,22 @@
+fn answer(method,path,s,expected) {
+    route=host(5,"lamps_routes",path)
+    verb=host(5,"wr_verb",method)
+    v=host(5,"lamps_handle",route,verb,s)
+    if (v&1023)!=expected { stop(path) }
+    if expected!=303 and v>>12!=s { stop("unexpected write") }
+}
+fn main() {
+    answer("POST","/flip/0",8160,422)
+    answer("POST","/reset/0",8160,303)
+    answer("POST","/reset/99999",99999<<13,507)
+    answer("POST","/flip/999984",99998<<13,303)
+    answer("POST","/flip/999994",99999<<13,507)
+    answer("POST","/flip/9999999",0,404)
+    answer("POST","/flip/000",0,404)
+    answer("GET","/state/",0,404)
+    answer("DELETE","/state",0,405)
+    answer("HEAD","/state",0,200)
+    answer("OPTIONS","/missing",0,404)
+    answer("OPTIONS","/reset/1",0,204)
+    put("12 boundary decisions passed\n")
+}

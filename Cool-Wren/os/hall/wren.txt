@@ -1,0 +1,17 @@
+# Index immediately after CR LF CR LF. Zero means the prefix is incomplete.
+# current is a four-byte window. The caller can resume with a three-byte overlap.
+fn wren_end(b: read u8[n], n) -> u64
+    i = 0
+    current: u32 = 0
+  link scan
+    if i >= n -> missing
+    x: u32 = b[i]
+    current = current << 8
+    current |= x
+    i += 1
+    if current == 218762506 -> found
+    -> scan
+  link found
+    return i
+  link missing
+    return 0

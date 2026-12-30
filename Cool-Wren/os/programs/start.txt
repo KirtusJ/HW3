@@ -1,0 +1,160 @@
+# The first process. It starts all others, starts those again that stopped, and knows how late it is.
+use os, devices, words, stall
+const ALL = 0xffffff      # all powers and all servers
+const NAME_ = 0
+const RIGHTS_ = 1
+const MEMORY_ = 2
+const LEVEL_ = 3
+const NUMBER_ = 4       # of the process
+const TIMES_ = 5        # so many times it was started in a row
+const SINCE_ = 6        # when
+const PRIVATE_ = 8      # files and screen must not restart separately in a private session
+const WHY_ = 7          # what it is told when it starts, or nil
+fn main() {
+    clock_set()
+    # Without chance in the processor it is gathered from the moments at which the timer comes. Nobody else begins before there is enough
+    n = 0
+    while kind(random(1)) != 2 and n < 3000 { sleep(100000 + n % 7 * 10000) n += 1 }
+    l = list(17)
+    l[0] = service("screen", ALL | DEVICES | SERVES | SEES, 1 << 30, 1)
+    l[1] = service("keys", ALL | DEVICES, 1 << 24, 0)
+    l[2] = service("disk", ALL | DEVICES | SERVES | SEES, 1 << 26, 0)
+    l[3] = service("files", ALL | SERVES | SEES, 1 << 30, 1)
+    l[4] = service("card", ALL | DEVICES | SERVES, 1 << 26, 0)
+    l[5] = service("net", ALL | SERVES | SEES, 1 << 28, 1)
+    l[6] = service("usb", ALL | DEVICES | SERVES, 1 << 26, 0)
+    l[7] = service("fat", ALL | SERVES, 1 << 28, 1)
+    l[8] = service("maker", ALL | SERVES | STARTS | SEES, 1 << 30, 2)
+    l[9] = service("weigh", ALLRIGHTS - DEVICES, 1 << 28, 1)
+    l[10] = service("models", ALL | SERVES | MANAGES | STARTS | SEES, 1 << 28, 1)
+    l[12] = service("mcp", SYSTEM | TIMES | RANDOMS | LOGS | READS | WRITES | STARTS | SERVES | 1 << 8 + FILES | 1 << 8 + NET | 1 << 8 + WEIGH, 1 << 28, 2)
+    l[13] = service("taylor", ALLRIGHTS - DEVICES, 1 << 27, 1)
+    l[11] = service("desk", ALLRIGHTS - DEVICES, 1 << 28, 1)
+    l[14] = service("lamp", ALL | SERVES | STARTS | SEES, 1 << 28, 2)
+    l[15] = service("shop", SYSTEM | TIMES | RANDOMS | LOGS | READS | WRITES | SERVES | STARTS | SEES | OPENING | 1 << 8 | 1 << 8 + FILES | 1 << 8 + SCREEN | 1 << 8 + DESK, 1 << 27, 2)
+    for i in 0 .. 4 { launch(l[i]) }
+    launch(l[6])
+    # a desk, or only lines of text? That is a setting, so the files have to be there first
+    n = 0
+    shown = 0
+    # as long as the part for files is alive it is worth waiting for: without it nobody would have their settings. After two seconds a person is told why
+    while not host(5, 26, FILES) {
+        sleep(10000000)
+        n += 1
+        # Only while waiting for files. SCREEN 20, -2 reports a confirmed
+        # power request at setup, sign-in or an unusable disk. The screen
+        # has no authority to switch off the machine itself.
+        if n % 50 == 0 and host(5, 26, SCREEN) {
+            off = ask(SCREEN | 20 << 8, -2, nil, nil)
+            if kind(off) == 1 and off == 1 {
+                log("Confirmed power off before sign-in.\n")
+                host(5, 22, 2)
+            }
+        }
+        if n > 500 and n % 100 == 0 {
+            if not lives(l[3][NUMBER_]) or not lives(l[0][NUMBER_]) { session_failed() }
+        }
+        if n == 200 and host(5, 26, SCREEN) { shown = begin("patience", options("patience", SYSTEM | TIMES | SEES | 1 << 8 + SCREEN | 1 << 8 + DESK | 1 << 8 + FILES, 1 << 27, none())) }
+    }
+    # There is no timeout that can turn a locked profile into a live desk.
+    private = ask(FILES | 63 << 8, nil, nil, nil)
+    if kind(private) != 1 { session_failed() }
+    l[3][PRIVATE_] = private
+    if private { session_failed() }
+    launch(l[4])
+    launch(l[5])
+    launch(l[7])
+    l[16] = service("harbour", SYSTEM | TIMES | LOGS | 1 << 8 + NET, 1 << 24, 2)
+    launch(l[16])
+    loop { turn(l) }
+}
+# What came is gone when this returns. In a loop of `main` every message would stay until the part itself ends
+fn turn(l) {
+    m = wait(now() + 5 * SECOND)
+    if kind(m) == 0 { return hung(l) }
+    if what(m) == -2 and l[3][PRIVATE_] {
+        if is_gone(m, l[0][NUMBER_]) or is_gone(m, l[3][NUMBER_]) { session_failed() }
+    }
+    if what(m) == -2 { for i in 0 .. 17 { if l[i][NUMBER_] > 0 { if ended_in(m, l[i][NUMBER_]) { if i == 0 { blind(l) } once_more(l[i]) } } } }
+}
+# Restarting just one server would separate the lock from the mounted files.
+# Stop instead. Unsaved work can be lost when a core service has failed.
+fn session_failed() {
+    log("The screen or file service stopped. Ending this session.\n")
+    host(5, 22, 2)
+    loop { sleep(SECOND) }
+}
+# The part for the screen has stopped, and every window with it. The desk would find out only when it draws the next time, and nobody could do
+# anything until then. So it begins again at once, and says what happened. So does Taylor
+fn blind(l) {
+    if l[11][NAME_] != "desk" { return 0 }
+    l[11][WHY_] = "screen"
+    if l[11][NUMBER_] > 0 { host(5, 8, l[11][NUMBER_]) }
+    if l[13][NUMBER_] > 0 { host(5, 8, l[13][NUMBER_]) }
+}
+# A service that computes for half a minute and hears nobody meanwhile is stopped, and with that started again.
+fn hung(l) {
+    t = listing()
+    if kind(t) != 2 { return 0 }
+    for i in 0 .. 11 { p = l[i][NUMBER_] if p > 0 { if get8(row_in(t, p), L_BUSY) > 30 * SECOND { log(l[i][NAME_]) log(" does not answer\n") host(5, 8, p) } } }
+}
+fn service(name, rights, memory, level) {
+    s = list(9)
+    s[PRIVATE_] = 0
+    s[NAME_] = name
+    s[RIGHTS_] = rights
+    s[MEMORY_] = memory
+    s[LEVEL_] = level
+    s[TIMES_] = 0
+    s[NUMBER_] = 0
+    return s
+}
+fn launch(s) {
+    x = none()
+    if kind(s[WHY_]) == 2 { x = one(s[WHY_]) s[WHY_] = nil }
+    o = options(s[NAME_], s[RIGHTS_], s[MEMORY_], x)
+    if s[NAME_] == "mcp" { paste(o, 64, "/shared") paste(o, 128, "/shared") }
+    set4(o, 24, s[LEVEL_])
+    set4(o, 28, 1)
+    if s[NAME_] == "desk" { while not host(5, 26, SCREEN) { sleep(20000000) } }
+    s[NUMBER_] = begin(s[NAME_], o)
+    s[TIMES_] = s[TIMES_] + 1
+    s[SINCE_] = now()
+}
+# Something that all others need has stopped. It gets a few more chances. A program without a device for it ends by itself
+# and is not missed.
+fn once_more(s) {
+    r = host(5, 9, s[NUMBER_])
+    s[NUMBER_] = 0
+    if kind(r) == 2 { if get8(r, 0) == 0 { return 0 } }
+    # what worked for a minute may try as often as at the beginning
+    if now() - s[SINCE_] > 60 * SECOND { s[TIMES_] = 0 }
+    if s[TIMES_] > 8 { log(s[NAME_]) log(" stopped too often\n") return 0 }
+    sleep(100000000)
+    log(s[NAME_]) log(" is started again\n")
+    launch(s)
+}
+
+# ---- The clock in the chipset. It is taken to be in universal time.
+fn cmos(i) { port_out(0x70, i) return port_in(0x71) }
+fn clock_set() {
+    n = 0
+    while cmos(10) & 128 == 0 and n < 100000 { n += 1 }
+    while cmos(10) & 128 != 0 and n < 200000 { n += 1 }
+    b = cmos(11)
+    s = plain(cmos(0), b)
+    m = plain(cmos(2), b)
+    v = cmos(4)
+    h = plain(v & 127, b)
+    if b & 2 == 0 { h = h % 12 if v & 128 { h += 12 } }
+    d = plain(cmos(7), b)
+    o = plain(cmos(8), b)
+    y = plain(cmos(9), b) + 2000
+    host(5, 21, (days(y, o, d) * 86400 + h * 3600 + m * 60 + s) * 1000)
+}
+fn plain(v, b) { if b & 4 { return v } return (v >> 4) * 10 + (v & 15) }
+# Days from 1970 to this date
+fn days(y, m, d) {
+    if m < 3 { y -= 1 m += 12 }
+    return 365 * y + y / 4 - y / 100 + y / 400 + (153 * (m - 3) + 2) / 5 + d - 1 - 719468
+}

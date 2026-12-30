@@ -1,0 +1,119 @@
+# Cool Wren. Path patterns are literal or end with #, a decimal capture.
+# 0 miss, 1..1000000 capture plus one, 1048576 exact.
+fn wr_match(p: read u8[n], n, t: read u8[m], m) -> u64
+    if n == 0 -> miss
+    if m == 0 -> miss
+    if n > 240 -> miss
+    if m > 240 -> miss
+    c = p[0]
+    if c != 47 -> miss
+    i = 0
+  link scan
+    if i >= m -> exact
+    if i >= n -> miss
+    a = t[i]
+    if a == 35 -> digits
+    b = p[i]
+    if a != b -> miss
+    i += 1
+    -> scan
+  link exact
+    if i != n -> miss
+    return 1048576
+  link digits
+    j = i + 1
+    if j != m -> miss
+    d = p[i]
+    if d != 48 -> start
+    if j != n -> miss
+  link start
+    value = 0
+  link number
+    if i >= n -> done
+    d = p[i]
+    if d < 48 -> miss
+    if d > 57 -> miss
+    value *= 10
+    value += d
+    value -= 48
+    if value > 999999 -> miss
+    i += 1
+    -> number
+  link done
+    value += 1
+    return value
+  link miss
+    return 0
+
+# route is handler*16 + method mask. 1 read, 2 submit, 3 both.
+# The strongest match wins. Ties are configuration errors.
+fn wr_pick(old, hit, route) -> u64
+    if hit == 0 -> keep_old
+    prev = old & 2097151
+    if prev == 0 -> replace
+    if prev == 1048576 -> exact_old
+    if hit == 1048576 -> replace
+    -> tie
+  link exact_old
+    if hit < prev -> keep_old
+  link tie
+    prev |= 2147483648
+    return prev
+  link replace
+    id = route & 1023
+    id = id << 21
+    id |= hit
+    return id
+  link keep_old
+    return old
+
+# Tokenize a request method once. HEAD shares GET routing.
+fn wr_verb(v: read u8[n], n) -> u64
+    if n > 7 -> other
+    i = 0
+    word = 0
+  link loop
+    if i >= n -> select
+    c = v[i]
+    word = word << 8
+    word |= c
+    i += 1
+    -> loop
+  link select
+    if word == 0x474554 -> get
+    if word == 0x48454144 -> head
+    if word == 0x504f5354 -> post
+    if word == 0x4f5054494f4e53 -> options
+  link other
+    return 0
+  link get
+    return 1
+  link post
+    return 2
+  link head
+    return 5
+  link options
+    return 8
+
+# Outputs carry the status in the bottom ten bits and Allow above it.
+fn wr_status(choice, verb) -> u64
+    if choice == 0 -> absent
+    if choice >= 2147483648 -> ambiguous
+    methods = choice >> 21
+    methods &= 3
+    out = methods << 10
+    if verb == 8 -> opts
+    methods &= verb
+    if methods == 0 -> wrong
+    out |= 200
+    return out
+  link opts
+    out |= 204
+    return out
+  link wrong
+    out |= 405
+    return out
+  link absent
+    return 404
+  link ambiguous
+    return 500

@@ -1,0 +1,23 @@
+--- a/robin/ferry.txt
++++ b/robin/ferry.txt
+@@ -21,7 +21,7 @@
+ fn next_boat(hhmm) -> u64
+     if hhmm > 2359 -> invalid
+     hundred = 100
+-    period = 20
++    period = 30
+     hour = hhmm / hundred
+     minute = hhmm % hundred
+     if minute >= 60 -> invalid
+@@ -30,9 +30,9 @@
+     sailing = 360
+     if at < 360 -> answer
+     if at > 1380 -> tomorrow
+-    sailing = at + 19
++    sailing = at + 29
+     sailing = sailing / period
+-    sailing *= 20
++    sailing *= 30
+   link answer
+     wait = sailing - at
+     wait = wait << 16

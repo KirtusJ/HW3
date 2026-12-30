@@ -1,0 +1,107 @@
+# What a program can ask Tailorbird OS for. The kernel, kernel/power.txt, says more about each.
+const FILES = 1
+const SCREEN = 2
+const NET = 3
+const DESK = 4
+const DISK = 5
+const CARD = 6
+const STICKS = 8        # 7 is USB, see usb.txt
+const MAKER = 9
+const TIMES = 1
+const RANDOMS = 2
+const LOGS = 4
+const READS = 8
+const WRITES = 16
+const SYSTEM = 32
+const STARTS = 1 << 24
+const DEVICES = 1 << 25
+const SERVES = 1 << 26
+const SEES = 1 << 27
+const SWITCHES = 1 << 28
+const MANAGES = 1 << 29   # the desk does what it says: settings, starting programs, switching off
+const HALTING = 1 << 30
+const GIVING = 1 << 31
+const OPENING = 1 << 32
+const ALLRIGHTS = 0x1ffffffff
+const EVER = -1
+const SECOND = 1000000000
+
+# Ask a server for something: `to` is the server | what it should do << 8. Values can be integers, bytes or nil.
+# The answer is nil if there is no such server, or if it had to refuse.
+fn ask(to, a, b, c) { return host(5, 1 | to << 8, a, b, c) }
+fn wait(until) { return host(5, 2, until) }
+fn reply(m, v) { return host(5, 3, get8(m, 0), v) }
+fn lend(m, sheet) { return host(5, 4, get8(m, 0), sheet) }
+fn lend_to_read(m, sheet) { return host(5, 4, get8(m, 0), sheet, 1) }
+fn sheet(n) { return host(5, 5, n, 0) }
+fn piece(n) { return host(5, 5, n, 1) }
+fn drop(s) { return host(5, 6, s) }
+fn now() { return host(0, 1) }
+fn serve(n) { return host(5, 10, n) }
+# What a message asks for, and value i of it, from 0
+fn what(m) { return get8(m, 8) }
+fn arg(m, i) {
+    v = get8(m, 16 + i * 8)
+    k = m[40 + i]
+    if k == 1 { return v }
+    if k == 2 { return m[v & 0xffffffff : (v & 0xffffffff) + (v >> 32)] }
+    return nil
+}
+# The same if it is an integer, otherwise 0
+fn int(m, i) { if m[40 + i] == 1 { return get8(m, 16 + i * 8) } return 0 }
+# Message m says which processes ended: is `who` among them?
+fn ended_in(m, who) { p = who & 127 return get8(m, 16 + (p >> 6) * 8) >> (p & 63) & 1 }
+# All processes: 128 bytes for each of 128 numbers, with these places
+const L_TOKEN = 0
+const L_STATE = 8       # 0: there is none with this number
+const L_LEVEL = 16
+const L_PARENT = 24
+const L_RIGHTS = 32
+const L_TIME = 40       # nanoseconds it ran
+const L_BUSY = 48       # the same since it last waited for a message
+const L_PAGES = 56
+const L_LIMIT = 64
+const L_STALL = 72      # stall | its term << 8
+const L_CORE = 80       # which core it runs on, and 1 more, or 0
+const L_BEGAN = 88
+const L_NAME = 96
+fn listing() { return host(5, 11) }
+fn row_in(t, who) { return t[(who & 127) * 128 : (who & 127) * 128 + 128] }
+# Is there still a program with this token? The list keeps the token of one that ended until its number is given again, so the state counts, too:
+# 0 nobody, 5 it has ended and its parent has not asked yet how, 7 its memory is being given back. Needs SEES
+fn lives(who) { r = row_in(listing(), who) x = get8(r, L_STATE) return get8(r, L_TOKEN) == who and x != 0 and x != 5 and x != 7 }
+# Has `who` really ended? Its number may belong to a new one by the time the message is read
+fn is_gone(m, who) { if not ended_in(m, who) { return 0 } return not lives(who) }
+fn is_there(r) { x = get8(r, L_STATE) return x > 0 and x != 7 }
+fn called(r) { n = r[L_NAME : L_NAME + 32] return n[0 : find(n, 0, 0)] }
+# Starts a program: its name in the system, or [program, machine code]. o comes from `options`. Its number, or -1.
+fn begin(p, o) {
+    if kind(p) == 3 { return host(5, 7, p[0], p[1], o) }
+    return host(5, 7, p, nil, o)
+}
+# name: for lists. rights: the sum of what it may do. memory in bytes. x: a list of inputs
+fn options(name, rights, memory, x) {
+    n = 256
+    for i in 0 .. len(x) { if kind(x[i]) == 2 { n += len(x[i]) + 7 & -8 } }
+    o = bytes(n)
+    set8(o, 0, rights)
+    set8(o, 8, memory)
+    set8(o, 16, 1 << 62)
+    set4(o, 24, 2)
+    if len(name) > 31 { name = name[0 : 31] }
+    paste(o, 32, name)
+    set8(o, 192, len(x))
+    n = 256
+    for i in 0 .. len(x) {
+        if kind(x[i]) != 2 { set8(o, 200 + i * 8, -1) continue }
+        set8(o, 200 + i * 8, len(x[i]))
+        paste(o, n, x[i])
+        n += len(x[i]) + 7 & -8
+    }
+    return o
+}
+fn none() { return list(0) }
+fn one(a) { l = list(1) l[0] = a return l }
+fn two(a, b) { l = list(2) l[0] = a l[1] = b return l }
+# Nothing for so many nanoseconds. Messages stay where they are until the next wait.
+fn sleep(ns) { return host(5, 23, now() + ns) }

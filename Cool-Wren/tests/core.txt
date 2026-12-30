@@ -1,0 +1,9 @@
+fn main(req) {
+    i = find(req, 32, 0)
+    j = find(req, 32, i+1)
+    method = host(5,"wr_verb",req[0:i])
+    found = host(5,"lamps_routes",req[i+1:j])
+    value = host(5,"lamps_handle",found,method,number(req[j+1:len(req)]))
+    next = value >> 12
+    put(decimal(value & 1023), " ", decimal(value >> 10 & 3), " ", decimal(next), " ", decimal(host(5,"lamps_hint",next)), "\n")
+}

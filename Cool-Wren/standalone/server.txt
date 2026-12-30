@@ -1,0 +1,109 @@
+# Cool Wren HTTP transport for a single disposable Tailorbird desk.
+use os, net
+fn main(template, count_) {
+    limit = number(count_)
+    if limit < 1 or limit > 1024 { stop("choose 1 to 1024 connections") }
+    listener = ask(NET | LISTEN << 8,8088,nil,nil)
+    if kind(listener) != 1 { return "No listener\n" }
+    state = 0
+    log("Cool Wren listening\n")
+    for i in 0 .. limit {
+        client = ask(NET | ACCEPT << 8,listener,now()+60*SECOND,nil)
+        if kind(client) != 1 { break }
+        packet = readFrame(client)
+        result = respond(packet,state,template)
+        if send_all(client,result[0]) { state = result[1] }
+        hang_up(client)
+    }
+    hang_up(listener)
+    put("Cool Wren ended at ",decimal(state),"\n")
+}
+fn readFrame(c) {
+    b = bytes(4096)
+    n = 0
+    end = now()+3*SECOND
+    while n < len(b) {
+        d = receive(c,end)
+        if kind(d)!=2 or len(d)==0 or n+len(d)>len(b) { return "" }
+        paste(b,n,d)
+        n += len(d)
+        if n>=4 and b[n-4:n]=="\r\n\r\n" { return b[0:n] }
+    }
+    return ""
+}
+fn respond(b,state,template) {
+    e = find(b,13,0)
+    x = find(b,32,0)
+    if x>=e { return output(state<<12 | 400,0,0,template) }
+    y = find(b,32,x+1)
+    if y>=e or b[y+1:e]!="HTTP/1.1" { return output(state<<12 | 400,0,0,template) }
+    verb = host(5,"wr_verb",b[0:x])
+    i = e+2
+    while i < len(b)-2 {
+        end = find(b,13,i)
+        line = join(b[i:end])
+        k = find(line,58,0)
+        if k==len(line) { return output(state<<12 | 400,verb,0,template) }
+        for j in 0 .. k {
+            if line[j]>=65 and line[j]<=90 { line[j]+=32 }
+        }
+        if line[0:k]=="transfer-encoding" or line[0:k]=="content-length" and line[k+1:len(line)]!=" 0" {
+            return output(state<<12 | 415,verb,0,template)
+        }
+        i = end+2
+    }
+    path = b[x+1:y]
+    route = host(5,"lamps_routes",path[0:find(path,63,0)])
+    next = host(5,"lamps_handle",route,verb,state)
+    return output(next,verb,route >> 25,template)
+}
+fn output(meta,verb,id,template) {
+    state = meta >> 12
+    meta = meta & 4095
+    code = meta & 1023
+    status = "Error"
+    extra = ""
+    mime = "application/json"
+    body = join("{\"status\":",decimal(code),"}")
+    if code == 200 {
+        status = "OK"
+        if id==1 { mime="text/html; charset=utf-8" body=render(template,state) }
+        else { body=join("{\"lit\":",decimal(state&31),",\"moves\":",decimal(state>>5&255),",\"revision\":",decimal(state>>13),",\"solution\":",decimal(host(5,"lamps_hint",state)),"}") }
+    }
+    if code == 303 { status="See Other" extra="Location: /\r\n" body="" }
+    if code == 405 or code == 204 {
+        if meta >> 10 == 1 { extra="Allow: GET, HEAD, OPTIONS\r\n" }
+        else { extra="Allow: POST, OPTIONS\r\n" }
+        if meta >> 10 == 3 { extra="Allow: GET, HEAD, POST, OPTIONS\r\n" }
+    }
+    if code == 204 { status="No Content" body="" }
+    if code == 404 { status="Not Found" }
+    if code == 409 { status="Conflict" }
+    if code == 405 { status="Method Not Allowed" }
+    if code != 204 { extra=join(extra,"Content-Type: ",mime,"\r\nContent-Length: ",decimal(len(body)),"\r\n") }
+    if verb==5 { body="" }
+    result=list(2)
+    result[0]=join("HTTP/1.1 ",decimal(code)," ",status,"\r\nServer: Cool Wren\r\nConnection: close\r\nCache-Control: no-store\r\n",extra,"\r\n",body)
+    result[1]=state
+    return result
+}
+fn render(t,s) {
+    hint=host(5,"lamps_hint",s)
+    solution=""
+    buttons=""
+    for i in 0 .. 5 {
+        k=host(5,"lamps_button",s,i)
+        mode="off"
+        if k&1 { mode="on" }
+        if hint>>i&1 { solution=join(solution," ",decimal(i+1)) }
+        buttons=join(buttons,"<button class=",mode," formaction=/flip/",decimal(k>>1),"><i></i><b>",decimal(i+1),"</b><small>",mode,"</small></button>")
+    }
+    title="Light the harbour"
+    if hint==0 { title="All lights on!" solution=" Solved" }
+    a=find(t,126,0)
+    b=find(t,126,a+1)
+    c=find(t,126,b+1)
+    d=find(t,126,c+1)
+    e=find(t,126,d+1)
+    return join(t[0:a],title,t[a+1:b],buttons,t[b+1:c],decimal(s>>5&255),t[c+1:d],decimal(s>>13),t[d+1:e],solution,t[e+1:len(t)])
+}

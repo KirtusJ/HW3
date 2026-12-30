@@ -1,0 +1,102 @@
+fn clock_pair(o: write u8[4096], pos, value)
+    if pos > 4094 -> done
+    base = 10
+    tens = value / base
+    ones = value % base
+    tens += 48
+    ones += 48
+    o[pos] = tens
+    o[pos + 1] = ones
+  link done
+    return
+
+fn clock_text(o: write u8[4096], pos, mins)
+    if pos > 4091 -> done
+    hour = 60
+    h = mins / hour
+    m = mins % hour
+    clock_pair(o, pos, h)
+    pos += 3
+    clock_pair(o, pos, m)
+  link done
+    return
+
+table day_words: u8 = 84 111 100 97 121 32 32 32 84 111 109 111 114 114 111 119
+fn day_text(o: write u8[4096], pos, later)
+    if pos > 4088 -> done
+    start = 8 if later == 1 else 0
+    t = day_words
+    i = 0
+  link more
+    if i >= 8 -> done
+    k = start + i
+    if k >= 16 -> done
+    b = t[k]
+    j = pos + i
+    if j >= 4096 -> done
+    o[j] = b
+    i += 1
+    -> more
+  link done
+    return
+
+fn boat_view(o: write u8[4096], hhmm, info)
+    i = boat_wire_head
+  link more
+    if i >= boat_wire_len -> done
+    if i > 4088 -> done
+    a = o[i]
+    if a == 64 -> arrival
+    if a == 35 -> departure
+    if a == 126 -> wait_text
+    if a == 68 -> day
+  link again
+    i += 1
+    -> more
+  link arrival
+    h = o[i + 1]
+    if h != 64 -> again
+    base = 100
+    x = hhmm / base
+    x *= 60
+    y = hhmm % base
+    x += y
+    clock_text(o, i, x)
+    -> again
+  link departure
+    h = o[i + 1]
+    if h != 35 -> again
+    x = info & 65535
+    clock_text(o, i, x)
+    -> again
+  link wait_text
+    x = info >> 16
+    x &= 65535
+    div = 100
+    y = x / div
+    y += 48
+    if y != 48 -> hundreds
+    y = 32
+  link hundreds
+    o[i] = y
+    x = x % div
+    p = i + 1
+    clock_pair(o, p, x)
+    if y != 32 -> again
+    if x >= 10 -> again
+    if i > 4094 -> done
+    o[i + 1] = 32
+    -> again
+  link day
+    h = o[i + 1]
+    if h != 65 -> again
+    h = o[i + 2]
+    if h != 89 -> again
+    h = o[i + 3]
+    if h != 76 -> again
+    x = info >> 32
+    day_text(o, i, x)
+    -> again
+  link done
+    return
+

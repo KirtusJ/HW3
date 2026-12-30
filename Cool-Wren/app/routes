@@ -1,0 +1,4 @@
+GET / home
+GET /state data
+POST /flip/# flip
+POST /reset/# reset

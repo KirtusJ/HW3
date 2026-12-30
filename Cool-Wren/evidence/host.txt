@@ -1,0 +1,10 @@
+160 board actions, links and stale submissions passed
+12 boundary decisions passed
+500
+500
+200
+200
+PASS 9841 prefixes from length 0 through 8
+PASS all 1440 arrival minutes, both request targets and exact rendered times, waits and service day
+All two-part divisions with a pipelined successor. Fixed 102, chunked 126
+PASS raw query, NUL and CRLF body, exact successor offset

@@ -1,0 +1,30 @@
+# Independent oracle. Walk a list of sailings, no division into intervals.
+fn main() {
+    for t in 0 .. 1440 { check(t) }
+    put("PASS all 1440 arrival minutes, both request targets and exact rendered times, waits and service day\n")
+}
+fn two(x) { if x < 10 { return join("0", decimal(x)) } return decimal(x) }
+fn clock(x) { return join(two(x / 60), ":", two(x % 60)) }
+fn check(t) {
+    d = 360
+    while d < t { d += 20 }
+    label = "Today   "
+    if d > 1380 { d = 1800 label = "Tomorrow" }
+    out = bytes(4096)
+    code = join(two(t / 60), two(t % 60))
+    size = host(5, "ferry_body", join("/next/", code), out)
+    if size == 0 { stop("no answer") }
+    body = out[0:size]
+    expect = join("Arriving at ", clock(t), "</p><hr>Next departure<h1>", clock(d % 1440), "</h1><strong>", label, "</strong><p>Wait in minutes &nbsp; <b>")
+    wait = decimal(d - t)
+    while len(wait) < 3 { wait = join(" ", wait) }
+    want = join(expect, wait, "</b>")
+    ok = 0
+    for i in 0 .. size - len(want) + 1 {
+        if body[i] == 'A' { if body[i:i+len(want)] == want { ok = 1 break } }
+    }
+    if not ok { stop("render ", code) }
+    alt = bytes(4096)
+    n = host(5, "ferry_body", join("/next?at=", code), alt)
+    if n != size or alt[0:n] != body { stop("form ", code) }
+}

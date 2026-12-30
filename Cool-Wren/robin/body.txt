@@ -1,0 +1,24 @@
+# Raw origin target in, HTML body out. Wren is the sole HTTP writer.
+fn ferry_body(target: read u8[n], n, o: write u8[4096]) -> u64
+    if n > 255 -> long
+    pair = app_routes(target, n)
+    id = pair >> 32
+    if id == INDEX_PAGE -> home
+    if id != DEPARTURE -> miss
+    t = pair & 65535
+    info = next_boat(t)
+    if info == 0 -> invalid
+    page = boat_wire
+    size = rb_copy(o, page, boat_wire_len, 0, 1)
+    boat_view(o, t, info)
+    return size
+  link home
+    index = home_wire
+    size = rb_copy(o, index, home_wire_len, 0, 1)
+    return size
+  link invalid
+    return 10422
+  link long
+    return 10414
+  link miss
+    return 10404

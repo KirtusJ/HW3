@@ -1,0 +1,15 @@
+# Build-time encoding of UTF-8 response templates into Canary byte tables.
+fn main(name, status, body) {
+    if len(body) == 0 or len(body) > 3600 { stop("bad body size") }
+    extra = ""
+    if status == "405 Method Not Allowed" { extra = "Allow: GET, HEAD\r\n" }
+    top = ""
+    text = join(top, body)
+    put("const ", name, "_head = ", decimal(len(top)), "\n")
+    put("const ", name, "_len = ", decimal(len(text)), "\ntable ", name, ": u8 =")
+    for i in 0 .. len(text) {
+        if i % 24 == 0 { put("\n    ") }
+        put(decimal(text[i]), " ")
+    }
+    put("\n")
+}

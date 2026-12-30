@@ -1,0 +1,17 @@
+own receiver 0
+hall hall hall.humboldt
+program start programs/start.txt
+program screen programs/screen.txt
+program keys programs/keys.txt
+program disk programs/disk.txt
+program usb programs/usb.txt
+program files programs/files.txt
+program fat programs/fat.txt
+program card programs/card.txt
+program net programs/net.txt
+program harbour programs/harbour.txt
+file new/settings/firewall new/harbour-rule.txt
+file sans assets/fonts/IBMPlexSans-Regular.ttf
+file bold assets/fonts/IBMPlexSans-SemiBold.ttf
+file mono assets/fonts/IBMPlexMono-Regular.ttf
+file serif assets/fonts/IBMPlexSerif-Medium.ttf

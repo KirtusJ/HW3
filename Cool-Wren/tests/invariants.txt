@@ -1,0 +1,23 @@
+# Independently calculate a flip by checking adjacency at every position.
+fn main() {
+    tested=0
+    for mask in 0 .. 32 {
+        for i in 0 .. 5 {
+            state=8192+mask
+            b=host(5,"lamps_button",state,i)
+            if b>>1!=10+i or (b&1)!=(mask>>i&1) { stop("wrong link") }
+            path=join("/flip/",decimal(b>>1))
+            route=host(5,"lamps_routes",path)
+            r=host(5,"lamps_handle",route,2,state)
+            expected=mask
+            for j in 0 .. 5 {
+                if i<=j+1 and j<=i+1 { expected=expected^(1<<j) }
+            }
+            if (r&1023)!=303 or r>>12!=16416+expected { stop("bad flip") }
+            stale=host(5,"lamps_handle",route,2,r>>12)
+            if (stale&1023)!=409 or stale>>12!=r>>12 { stop("stale changed") }
+            tested+=1
+        }
+    }
+    put(decimal(tested)," board actions, links and stale submissions passed\n")
+}

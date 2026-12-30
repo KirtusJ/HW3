@@ -1,0 +1,32 @@
+GET /who 200 OK 62 Wren 0.1 + Robin + Cool Wren
+connection=1 request=1 handled=1
+GET / 200 OK 4851 
+GET /ferry 200 OK 2441 
+GET /next/0907 200 OK 1015 
+GET /next?at=0907 200 OK 1015 
+POST /flip/0 303 See Other 0 
+POST /flip/0 409 Conflict 14 {"status":409}
+POST /flip/13 303 See Other 0 
+GET /next/0907 200 OK 1012 
+GET /state 200 OK 46 {"lit":31,"moves":2,"revision":2,"solution":0}
+OPTIONS /flip/20 204 No Content 0 
+GET /flip/20 405 Method Not Allowed 23 405 Method Not Allowed
+HEAD /next/0907 200 OK 0 
+GET /next/0907? 404 Not Found 14 404 Not Found
+GET /next/2360 422 Unprocessable Content 26 422 Unprocessable Content
+GET /who 200 OK 64 Wren 0.1 + Robin + Cool Wren
+connection=1 request=16 handled=14
+PASS persistent connection through all 16 responses and bounded close
+GET /next/2301 200 OK 1012 
+POST /flip/20 415 Unsupported Media Type 27 415 Unsupported Media Type
+POST /reset/2 303 See Other 0 
+b'id: 1' b'data: {"lit":0,"moves":0,"revision":3,"solution":9}'
+GET /next/0000 200 OK 1015 
+b'id: 2' b'data: {"lit":3,"moves":1,"revision":4,"solution":8}'
+b'id: 3' b'data: {"lit":3,"moves":1,"revision":4,"solution":8}'
+b'id: 4' b'data: {"lit":3,"moves":1,"revision":4,"solution":8}'
+b'id: 5' b'data: {"lit":3,"moves":1,"revision":4,"solution":8}'
+b'id: 6' b'data: {"lit":3,"moves":1,"revision":4,"solution":8}'
+GET /state 200 OK 45 {"lit":3,"moves":1,"revision":4,"solution":8}
+PASS two clients, same revision [303, 409] stream [3, 4, 4, 4, 4, 4] and final chunk
+POST /reset/4 303 See Other 0 

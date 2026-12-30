@@ -1,0 +1,60 @@
+crc32(bytes, 1024 elements in 4s, bytes, u32) -> u32
+sha_words(bytes, 64 elements in 4s, changed, bytes, 64 elements)
+sha_rounds(bytes, 8 elements in 4s, changed, bytes, 64 elements in 4s)
+sha_block(bytes, 8 elements in 4s, changed, bytes, 64 elements)
+sha256_blocks(bytes, 8 elements in 4s, changed, bytes) -> u64
+over(u32, u32, u32) -> u32
+draw_fill(bytes in 4s, changed, bytes, 8 elements in 8s) -> u64
+draw_veil(bytes in 4s, changed, bytes, 8 elements in 8s) -> u64
+draw_ink(bytes in 4s, changed, bytes, bytes, 8 elements in 8s) -> u64
+draw_ghost(bytes in 4s, changed, bytes in 4s, bytes, 8 elements in 8s) -> u64
+draw_swapped(bytes in 4s, changed, bytes in 4s, bytes, 8 elements in 8s) -> u64
+draw_dark(bytes in 4s, changed, bytes, 1100 elements, bytes, 3 elements in 8s) -> u64
+pwd_start(bytes, 8 elements in 4s, changed, bytes, 64 elements)
+pwd_half(bytes, 16 elements in 4s, changed, bytes, 8 elements in 4s)
+password_steps(bytes, 16 elements in 4s, changed, bytes, 128 elements, u64) -> u64
+app_routes(bytes) -> u64
+next_boat(u64) -> u64
+clock_pair(bytes, 4096 elements, changed, u64, u64)
+clock_text(bytes, 4096 elements, changed, u64, u64)
+day_text(bytes, 4096 elements, changed, u64, u64)
+boat_view(bytes, 4096 elements, changed, u64, u64)
+ferry_body(bytes, bytes, 4096 elements, changed) -> u64
+scale_line(bytes in 4s, changed, bytes in 4s, u64) -> u64
+scale_near(bytes in 4s, changed, bytes in 4s, u64) -> u64
+scale_between(bytes in 4s, changed, bytes in 4s, u32) -> u64
+scale_half(bytes in 4s, changed, bytes in 4s, u64) -> u64
+wren_end(bytes) -> u64
+wr_match(bytes, bytes) -> u64
+wr_pick(u64, u64, u64) -> u64
+wr_verb(bytes) -> u64
+wr_status(u64, u64) -> u64
+lamps_routes(bytes) -> u64
+lamps_handle(u64, u64, u64) -> u64
+lamps_hint(u64) -> u64
+lamps_button(u64, u64) -> u64
+letters(bytes, u64) -> u64
+plain(bytes, u64, u64) -> u64
+cut(bytes, u64, u64) -> u64
+ticks(bytes, u64) -> u64
+kind_of(u64) -> u64
+has(bytes, 32 elements in 8s) -> u64
+answer(bytes, bytes, 32 elements in 8s, changed, u64) -> u64
+times(u64, u64) -> u64
+numbered(bytes, bytes in 8s, changed, u64) -> u64
+marked(bytes in 8s, u64, u64) -> u64
+number_at(bytes in 8s, u64) -> u64
+zeros(bytes in 8s, changed, u64, u64)
+rows(bytes in 8s, changed, u64, u64)
+middle(bytes in 8s, changed, u64, u64) -> u64
+compared(bytes in 8s, changed) -> u64
+compare(bytes, bytes, bytes in 8s, changed) -> u64
+next(bytes, 16 elements in 8s, changed, u64) -> u64
+ends(bytes, 16 elements in 8s, changed, u64) -> u64
+asks(bytes, 16 elements in 8s, changed, u64) -> u64
+again(bytes, 16 elements in 8s, changed) -> u64
+better(bytes, 16 elements in 8s, changed) -> u64
+works(bytes, 16 elements in 8s, changed) -> u64
+used(bytes, 16 elements in 8s, changed, u64)
+answered(bytes, 16 elements in 8s, changed, u64, u64) -> u64
+course(bytes, 16 elements in 8s, changed, bytes, 4 elements in 8s) -> u64

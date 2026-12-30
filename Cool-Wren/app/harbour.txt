@@ -1,0 +1,71 @@
+# One listener, one board. No yield between reading the revision and publishing it.
+const PORT = 8088
+fn app_start() { return two(0,0) }
+fn app_methods(path) {
+    if path=="/pulse" or path=="/who" or path=="/ferry" or path=="/next" or (len(path)>=6 and path[0:6]=="/next/") { return "GET, HEAD, OPTIONS" }
+    key=host(5,"lamps_routes",path)
+    if key==0 { return "" }
+    mask=key>>21&3
+    if mask==1 { return "GET, HEAD, OPTIONS" }
+    if mask==2 { return "POST, OPTIONS" }
+    return "GET, HEAD, POST, OPTIONS"
+}
+fn app_request(q,app) {
+    app[1]+=1
+    p=q[PATH]
+    if p=="/who" {
+        return text_reply(join("Wren 0.1 + Robin + Cool Wren\nconnection=",decimal(q[CLIENT])," request=",decimal(q[SEQUENCE])," handled=",decimal(app[1]),"\n"))
+    }
+    if p=="/pulse" { return stream_reply("text/event-stream",two(0,q[CLIENT])) }
+    if p=="/ferry" or p=="/next" or (len(p)>=6 and p[0:6]=="/next/") {
+        target=q[TARGET]
+        if p=="/ferry" { target="/" }
+        buf=bytes(4096)
+        n=host(5,"ferry_body",target,buf)
+        if n>10000 { return failure(n-10000) }
+        if n<1 or n>4096 { return failure(500) }
+        banner="Lanterns waiting"
+        if app[0]&31==31 { banner="All lights on" }
+        page=buf[0:n]
+        k=find(page,60,n-8)
+        body=join(page[0:k],"<aside style='text-align:center;padding:1rem;font:14px system-ui'><a href='/' style='color:inherit'>",banner," · Revision ",decimal(app[0]>>13),"</a></aside>",page[k:n])
+        return answer(200,"text/html; charset=utf-8",body)
+    }
+    choice=host(5,"lamps_routes",p)
+    verb=host(5,"wr_verb",q[METHOD])
+    result=host(5,"lamps_handle",choice,verb,app[0])
+    code=result&1023
+    state=result>>12
+    if code==303 { app[0]=state return answer(303,"text/plain","") }
+    if code!=200 { return answer(code,"application/json",join("{\"status\":",decimal(code),"}")) }
+    if choice>>25==1 { return answer(200,"text/html; charset=utf-8",render(LAMP_PAGE,state)) }
+    return answer(200,"application/json",board_json(state))
+}
+fn board_json(state) {
+    return join("{\"lit\":",decimal(state&31),",\"moves\":",decimal(state>>5&255),",\"revision\":",decimal(state>>13),",\"solution\":",decimal(host(5,"lamps_hint",state)),"}")
+}
+fn app_next(cursor,app) {
+    if cursor[0]>=6 { return nil }
+    cursor[0]+=1
+    return two(join("id: ",decimal(cursor[0]),"\ndata: ",board_json(app[0]),"\n\n"),250000000)
+}
+fn render(t,s) {
+    hint=host(5,"lamps_hint",s)
+    solution=""
+    buttons=""
+    for i in 0 .. 5 {
+        k=host(5,"lamps_button",s,i)
+        mode="off"
+        if k&1 { mode="on" }
+        if hint>>i&1 { solution=join(solution," ",decimal(i+1)) }
+        buttons=join(buttons,"<button class=",mode," formaction=/flip/",decimal(k>>1),"><i></i><b>",decimal(i+1),"</b><small>",mode,"</small></button>")
+    }
+    title="Light the harbour"
+    if hint==0 { title="All lights on!" solution=" Solved" }
+    a=find(t,126,0)
+    b=find(t,126,a+1)
+    c=find(t,126,b+1)
+    d=find(t,126,c+1)
+    e=find(t,126,d+1)
+    return join(t[0:a],title,t[a+1:b],buttons,t[b+1:c],decimal(s>>5&255),t[c+1:d],decimal(s>>13),t[d+1:e],solution,t[e+1:len(t)])
+}

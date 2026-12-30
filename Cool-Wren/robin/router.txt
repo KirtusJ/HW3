@@ -1,0 +1,36 @@
+# Robin. The router takes an origin-form request line, matches exact paths
+# or a decimal suffix and returns a typed capture to the application.
+# A match packs a 16-bit route ID above the 32-bit capture. Zero is a miss.
+fn rb_match(q: read u8[n], n, pat: read u8[k], k, width, id) -> u64
+    if k > n -> miss
+    if width > 9 -> miss
+    rem = n - k
+    if rem != width -> miss
+    i = 0
+  link literal
+    if i >= k -> capture
+    if i >= n -> miss
+    a = q[i]
+    b = pat[i]
+    if a != b -> miss
+    i += 1
+    -> literal
+  link capture
+    value = 0
+  link digit
+    if i >= n -> done
+    d = q[i]
+    if d < 48 -> miss
+    if d > 57 -> miss
+    d -= 48
+    value *= 10
+    value += d
+    i += 1
+    -> digit
+  link done
+    r = id << 32
+    r |= value
+    return r
+  link miss
+    return 0
+

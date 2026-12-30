@@ -1,0 +1,18 @@
+fn main() {
+    a=host(5,"wr_match","/123","/#")
+    b=host(5,"wr_match","/123","/1#")
+    x=host(5,"wr_match","/123","/123")
+    u=host(5,"wr_pick",0,a,50)
+    v=host(5,"wr_pick",0,b,33)
+    f=host(5,"wr_pick",u,b,33)
+    g=host(5,"wr_pick",v,a,50)
+    j=host(5,"wr_pick",f,x,17)
+    k=host(5,"wr_pick",host(5,"wr_pick",0,x,17),a,50)
+    for i in 0 .. 4 {
+        n=f
+        if i==1 { n=g }
+        if i==2 { n=j }
+        if i==3 { n=k }
+        put(decimal(host(5,"wr_status",n,1)&1023),"\n")
+    }
+}

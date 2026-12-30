@@ -1,0 +1,19 @@
+# All wire lengths in bytes. The packed templates contain fixed-size slots.
+fn rb_copy(out: write u8[4096], text: read u8[n], n, h, head) -> u64
+    end = h if head == 2 else n
+    if end > n -> refused
+    if end > 4096 -> refused
+    i = 0
+  link more
+    if i >= end -> done
+    if i >= n -> refused
+    if i >= 4096 -> refused
+    b = text[i]
+    out[i] = b
+    i += 1
+    -> more
+  link done
+    return end
+  link refused
+    return 0
+

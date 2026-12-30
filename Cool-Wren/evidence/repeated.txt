@@ -1,0 +1,29 @@
+batch 1 eight full response lengths [354, 354, 354, 354, 354, 354, 354, 354]
+batch 2 eight full response lengths [354, 354, 354, 354, 354, 354, 354, 354]
+batch 3 eight full response lengths [354, 354, 354, 354, 354, 354, 354, 354]
+slots 0 0 statuses [303, 409] mask 3
+slots 0 1 statuses [303, 409] mask 3
+slots 0 2 statuses [303, 409] mask 3
+slots 0 3 statuses [303, 409] mask 28
+slots 0 4 statuses [303, 409] mask 24
+slots 1 0 statuses [303, 409] mask 7
+slots 1 1 statuses [303, 409] mask 7
+slots 1 2 statuses [303, 409] mask 14
+slots 1 3 statuses [303, 409] mask 28
+slots 1 4 statuses [303, 409] mask 7
+slots 2 0 statuses [303, 409] mask 3
+slots 2 1 statuses [303, 409] mask 7
+slots 2 2 statuses [303, 409] mask 14
+slots 2 3 statuses [303, 409] mask 14
+slots 2 4 statuses [303, 409] mask 24
+slots 3 0 statuses [303, 409] mask 28
+slots 3 1 statuses [303, 409] mask 28
+slots 3 2 statuses [303, 409] mask 28
+slots 3 3 statuses [303, 409] mask 28
+slots 3 4 statuses [303, 409] mask 24
+slots 4 0 statuses [303, 409] mask 3
+slots 4 1 statuses [303, 409] mask 24
+slots 4 2 statuses [303, 409] mask 14
+slots 4 3 statuses [303, 409] mask 28
+slots 4 4 statuses [303, 409] mask 24
+PASS 24 complete streams and 25 paired submissions

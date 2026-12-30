@@ -1,0 +1,18 @@
+GET http://127.0.0.1:18957/ 200
+PASS Light the harbour layout width 390
+POST http://127.0.0.1:18957/flip/0 303
+GET http://127.0.0.1:18957/ 200
+POST http://127.0.0.1:18957/flip/13 303
+GET http://127.0.0.1:18957/ 200
+PASS All lights on! layout width 390
+GET http://127.0.0.1:18957/ferry 200
+PASS Revision 2 layout width 390
+GET http://127.0.0.1:18957/next?at=0907 200
+PASS 09:20 layout width 390
+PASS All lights on layout width 390
+GET http://127.0.0.1:18957/ 200
+POST http://127.0.0.1:18957/reset/2 303
+GET http://127.0.0.1:18957/ 200
+PASS Light the harbour layout width 390
+PASS browser round trip
+Terminated
