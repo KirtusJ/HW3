@@ -1,0 +1,12 @@
+# Independent byte oracle for the decoded /bulk stream.
+fn main(b) {
+    if len(b) != 4194304 and len(b) != 16777216 { put("FAIL length ",decimal(len(b)),"\n") return 1 }
+    zeros = bytes(16382)
+    for i in 0 .. len(b)/16384 {
+        at = i*16384
+        if b[at] != i % 256 or b[at+1] != i / 256 or b[at+2:at+16384] != zeros {
+            put("FAIL block ",decimal(i),"\n") return 1
+        }
+    }
+    put("PASS ",decimal(len(b)/16384)," numbered blocks, every byte in order, ",decimal(len(b))," bytes\n")
+}

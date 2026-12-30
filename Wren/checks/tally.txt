@@ -1,0 +1,15 @@
+fn main() {
+    st = app_start()
+    a = parse_head("GET / HTTP/1.1\r\nHost: bird\r\n\r\n")
+    r = invoke(a,st)
+    if r[0] != 200 or r[2] != "bodies=0 bytes=0\n" { return 1 }
+    put(r[2])
+    b = parse_head("POST /tally HTTP/1.1\r\nHost: bird\r\nContent-Length: 10\r\n\r\n")
+    b[BODY] = "a tiny app"
+    r = invoke(b,st)
+    if r[0] != 200 or r[2] != "{\"bytes\":10,\"words\":3}\n" { return 1 }
+    put(r[2])
+    r = invoke(a,st)
+    if r[2] != "bodies=1 bytes=10\n" { return 1 }
+    put(r[2],"PASS host application boundary\n")
+}

@@ -1,0 +1,31 @@
+fill_row is left out: it takes more than 3 values
+veil_row is left out: it takes more than 3 values
+ink_row is left out: it takes more than 3 values
+ghost_row is left out: it takes more than 3 values
+swap_row is left out: it takes more than 3 values
+dark_row is left out: it takes more than 3 values
+line_end is left out: it needs something of its values
+outside is left out: it takes more than 3 values
+one_line is left out: it takes more than 3 values
+alike is left out: it takes more than 3 values
+row is left out: it takes more than 3 values
+mark is left out: it takes more than 3 values
+row4k is left out: it takes memory whose length is neither a number nor simply its next input
+row5k is left out: it takes memory whose length is neither a number nor simply its next input
+row6k is left out: it takes memory whose length is neither a number nor simply its next input
+row80 is left out: it takes memory whose length is neither a number nor simply its next input
+dots is left out: it takes memory whose length is neither a number nor simply its next input
+adds is left out: it takes memory whose length is neither a number nor simply its next input
+recall is left out: it takes a fraction
+ex is left out: it takes a fraction
+all4k is left out: it takes memory whose length is neither a number nor simply its next input
+all5k is left out: it takes memory whose length is neither a number nor simply its next input
+all6k is left out: it takes memory whose length is neither a number nor simply its next input
+all80 is left out: it takes memory whose length is neither a number nor simply its next input
+squares is left out: it gives a fraction
+scaled is left out: it takes memory whose length is neither a number nor simply its next input
+shrunk is left out: it takes a fraction
+sine is left out: it takes a fraction
+softplus is left out: it takes a fraction
+small is left out: it gives a fraction
+one_more is left out: it takes more than 3 values

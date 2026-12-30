@@ -1,0 +1,13 @@
+# External workload observer. Create an empty "streams" folder first.
+# The server runs inside Tailorbird. Only the external test client needs curl.
+fn main(size) {
+    n = number(size)
+    if n < 1 or n > 1200 { put("Supply a request count from 1 to 1200.\n") return 1 }
+    args = join("/usr/bin/curl\0-q\0--noproxy\0*\0-fsS\0--http1.1\0--parallel\0--parallel-immediate\0--parallel-max\012\0--max-time\015\0-o\0streams/event-#1\0-w\0",
+                "%{urlnum} %{http_code} %{time_starttransfer} %{time_total} %{size_download} %{conn_id} %{exitcode}\n\0",
+                "http://127.0.0.1:18800/pulse?round=[1-",decimal(n),"]")
+    result = command(args,"")
+    if kind(result) != 2 or len(result) < 1 { return 1 }
+    put(result[0:len(result)-1])
+    if result[len(result)-1] != 0 { return 1 }
+}

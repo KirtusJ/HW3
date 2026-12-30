@@ -1,0 +1,25 @@
+J[01;01HBdsDxe: loading Boot0001 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x2,0x0)
+BdsDxe: starting Boot0001 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x2,0x0)
+The gate is open.
+disk 0: virtio disk, 97 MiB
+A new shelf is made.
+network card 525400123456
+network address 10.0.2.15
+network: No internet. This network has no router, so it leads nowhere else.
+Wren ready 8000 Canary OK
+Wren ready 8001 Canary OK
+Booting Tailorbird. Look for two Wren ready lines in wren-serial.log.
+Pulse   http://127.0.0.1:19100/
+Counter http://127.0.0.1:19101/
+Ctrl+C stops the disposable guest.
+client start 00:54:48.854727378
+peer start 00:54:51.360168450
+reading 00:54:53.359280133
+connection=2 request=1 query=tap
+peer 200 2.441961
+transfer status 0
+PASS 1024 numbered blocks, every byte in order, 16777216 bytes
+c5ce6274a7a8bdab8b8bd776ca6becf8a613804d96f611ceed4aace056c5ec9f  src/wren.txt
+1dd6ddeab3fa0befd1f8668c2e7ae689536519232d99ae05d3d1ccbdfdad231e  src/pulse.txt
+cde999544aaccb007eb442c09452c4154792e702b4ceda62f20089c70080b4bb  os/programs/net.txt
+529fc77726895f3436304464a4f0b278f13d29b135a70447edebe2091f2eff79  Wren.iso

@@ -1,0 +1,352 @@
+accepted
+accepted, for x86-64
+
+fn crc32(t: read u32[1024], b: read u8[n], n, c: u32) -> u32
+  # 227 bytes, always ends, up to 24 bytes of stack
+
+fn sha_words(w: write u32[64], a: read u8[64])
+  # 148 bytes, always ends
+
+fn sha_rounds(s: write u32[8], w: read u32[64])
+  # 1027 bytes, always ends, up to 48 bytes of stack
+
+fn sha_block(state: write u32[8], a: read u8[64])
+  # 50 bytes, always ends, up to 336 bytes of stack
+
+fn sha256_blocks(s: write u32[8], b: read u8[n], n) -> u64
+  gives n >= result
+  # 92 bytes, always ends, up to 384 bytes of stack
+
+fn over(d: u32, s: u32, a: u32) -> u32
+  # 102 bytes, always ends
+
+fn fill_row(t: write u32[n], n, p, w, c: u32) -> u64
+  gives result <= 1
+  # 138 bytes, always ends
+
+fn draw_fill(t: write u32[n], n, g: read u64[8]) -> u64
+  # 119 bytes, always ends, up to 64 bytes of stack
+
+fn veil_row(t: write u32[n], n, p, w, c: u32, a: u32) -> u64
+  gives result <= 1
+  # 168 bytes, always ends, up to 16 bytes of stack
+
+fn draw_veil(t: write u32[n], n, g: read u64[8]) -> u64
+  # 145 bytes, always ends, up to 80 bytes of stack
+
+fn ink_row(t: write u32[n], n, s: read u8[m], m, g: read u64[8], y) -> u64
+  gives result <= 1
+  # 273 bytes, always ends, up to 48 bytes of stack
+
+fn draw_ink(t: write u32[n], n, s: read u8[m], m, g: read u64[8]) -> u64
+  # 115 bytes, always ends, up to 112 bytes of stack
+
+fn ghost_row(t: write u32[n], n, s: read u32[m], m, g: read u64[8], y) -> u64
+  gives result <= 1
+  # 252 bytes, always ends, up to 48 bytes of stack
+
+fn draw_ghost(t: write u32[n], n, s: read u32[m], m, g: read u64[8]) -> u64
+  # 115 bytes, always ends, up to 112 bytes of stack
+
+fn swap_row(t: write u32[n], n, s: read u32[m], m, g: read u64[8], y) -> u64
+  gives result <= 1
+  # 152 bytes, always ends, up to 24 bytes of stack
+
+fn draw_swapped(t: write u32[n], n, s: read u32[m], m, g: read u64[8]) -> u64
+  # 115 bytes, always ends, up to 88 bytes of stack
+
+fn dark_row(t: write u32[n], n, s: read u8[1100], p, xw, rv) -> u64
+  gives result <= 1
+  # 256 bytes, always ends, up to 32 bytes of stack
+
+fn draw_dark(t: write u32[n], n, s: read u8[1100], g: read u64[3]) -> u64
+  # 40 bytes, always ends, up to 48 bytes of stack
+
+fn pwd_start(h: write u32[8], block: read u8[64])
+  # 77 bytes, always ends, up to 352 bytes of stack
+
+fn pwd_half(u: write u32[16], base: read u32[8])
+  # 99 bytes, always ends, up to 400 bytes of stack
+
+fn password_steps(work: write u32[16], pads: read u8[128], count) -> u64
+  # 299 bytes, always ends, up to 592 bytes of stack
+
+fn scale_line(t: write u32[n], n, s: read u32[w], w, k) -> u64
+  # 248 bytes, always ends, up to 48 bytes of stack
+
+fn scale_near(t: write u32[n], n, s: read u32[w], w, k) -> u64
+  # 93 bytes, always ends, up to 16 bytes of stack
+
+fn scale_between(t: write u32[n], n, s: read u32[m], m, f: u32) -> u64
+  # 176 bytes, always ends, up to 32 bytes of stack
+
+fn scale_half(t: write u32[n], n, s: read u32[m], m, w) -> u64
+  # 289 bytes, always ends, up to 48 bytes of stack
+
+fn wren_end(b: read u8[n], n) -> u64
+  # 52 bytes, always ends
+
+fn wren_credit(queued, pending, paused) -> u64
+  # 81 bytes, always ends
+
+fn letters(t: read u8[n], n, i) -> u64
+  # 82 bytes, always ends
+
+fn plain(t: read u8[n], n, i, e) -> u64
+  # 110 bytes, always ends
+
+fn cut(t: read u8[n], n, i, e) -> u64
+  # 104 bytes, always ends
+
+fn ticks(t: read u8[n], n, i) -> u64
+  # 43 bytes, always ends
+
+fn line_end(t: read u8[n], n, i) -> u64
+  needs n >= i
+  gives n >= result, result >= i
+  # 40 bytes, always ends
+
+fn kind_of(x) -> u64
+  gives result <= 99
+  # 207 bytes, always ends
+
+fn outside(t: read u8[n], n, o: write u64[32], i, e)
+  # 566 bytes, always ends, up to 64 bytes of stack
+
+fn one_line(t: read u8[n], n, o: write u64[32], b, e)
+  # 325 bytes, always ends, up to 112 bytes of stack
+
+fn has(o: read u64[32]) -> u64
+  gives result <= 15
+  # 116 bytes, always ends
+
+fn answer(t: read u8[n], n, o: write u64[32], last) -> u64
+  gives result <= 15
+  # 158 bytes, always ends, up to 176 bytes of stack
+
+fn times(x, y) -> u64
+  # 79 bytes, always ends
+
+fn numbered(t: read u8[n], n, w: write u64[k], k, at) -> u64
+  # 244 bytes, always ends, up to 64 bytes of stack
+
+fn alike(w: write u64[k], k, a, b, most, step) -> u64
+  # 91 bytes, always ends, up to 16 bytes of stack
+
+fn row(w: write u64[k], k, at, m, x, b)
+  # 189 bytes, always ends, up to 32 bytes of stack
+
+fn mark(w: write u64[k], k, u, v, p, o)
+  # 242 bytes, always ends, up to 40 bytes of stack
+
+fn marked(w: read u64[k], k, at, m) -> u64
+  # 70 bytes, always ends
+
+fn number_at(w: read u64[k], k, i) -> u64
+  # 20 bytes, always ends
+
+fn zeros(w: write u64[k], k, o, m)
+  # 40 bytes, always ends
+
+fn rows(w: write u64[k], k, i, nb)
+  # 138 bytes, always ends, up to 80 bytes of stack
+
+fn middle(w: write u64[k], k, na, nb) -> u64
+  # 256 bytes, always ends, up to 128 bytes of stack
+
+fn compared(w: write u64[k], k) -> u64
+  # 299 bytes, always ends, up to 176 bytes of stack
+
+fn compare(a: read u8[n], n, b: read u8[m], m, w: write u64[k], k) -> u64
+  # 190 bytes, always ends, up to 240 bytes of stack
+
+fn next(s: write u64[16], x) -> u64
+  gives result <= 20
+  # 21 bytes, always ends
+
+fn ends(s: write u64[16], why) -> u64
+  gives result <= 20
+  # 83 bytes, always ends, up to 16 bytes of stack
+
+fn asks(s: write u64[16], x) -> u64
+  gives result <= 20
+  # 73 bytes, always ends, up to 32 bytes of stack
+
+fn again(s: write u64[16]) -> u64
+  gives result <= 20
+  # 75 bytes, always ends, up to 48 bytes of stack
+
+fn better(s: write u64[16]) -> u64
+  gives result <= 20
+  # 102 bytes, always ends, up to 48 bytes of stack
+
+fn works(s: write u64[16]) -> u64
+  gives result <= 20
+  # 111 bytes, always ends, up to 64 bytes of stack
+
+fn used(s: write u64[16], n)
+  # 29 bytes, always ends
+
+fn answered(s: write u64[16], has, sort) -> u64
+  gives result <= 20
+  # 315 bytes, always ends, up to 64 bytes of stack
+
+fn course(s: write u64[16], e: read u64[4]) -> u64
+  gives result <= 20
+  # 997 bytes, always ends, up to 96 bytes of stack
+
+fn row4k(w: read u8[144*k], x: read u8[292*k], k) -> f32
+  # 617 bytes, always ends, needs AVX2
+
+fn row5k(w: read u8[176*k], x: read u8[292*k], k) -> f32
+  # 760 bytes, always ends, needs AVX2
+
+fn row6k(w: read u8[210*k], x: read u8[292*k], k) -> f32
+  # 875 bytes, always ends, needs AVX2
+
+fn row80(w: read u8[272*k], x: read u8[292*k], k) -> f32
+  # 832 bytes, always ends, needs AVX2
+
+fn blockx(a: read f32[256], x: write u8[292])
+  # 236 bytes, always ends, needs AVX2
+
+fn dots(a: read f32[8*k], b: read f32[8*k], k) -> f32
+  # 72 bytes, always ends, needs AVX2
+
+fn adds(a: write f32[8*k], b: read f32[8*k], k, c: f32)
+  # 48 bytes, always ends, needs AVX2
+
+fn recall(m: write f32[128], kq: read f32[256], stays: f32, v: f32, beta: f32) -> f32
+  # 152 bytes, always ends, needs AVX2
+
+fn ex(x: f64) -> f64
+  # 536 bytes, always ends
+
+fn all4k(w: read u8[a], a, x: read u8[292*k], k, y: write f32[c], c) -> u64
+  gives result <= 1
+  # 141 bytes, always ends, up to 64 bytes of stack, needs AVX2
+
+fn all5k(w: read u8[a], a, x: read u8[292*k], k, y: write f32[c], c) -> u64
+  gives result <= 1
+  # 141 bytes, always ends, up to 64 bytes of stack, needs AVX2
+
+fn all6k(w: read u8[a], a, x: read u8[292*k], k, y: write f32[c], c) -> u64
+  gives result <= 1
+  # 141 bytes, always ends, up to 64 bytes of stack, needs AVX2
+
+fn all80(w: read u8[a], a, x: read u8[292*k], k, y: write f32[c], c) -> u64
+  gives result <= 1
+  # 141 bytes, always ends, up to 64 bytes of stack, needs AVX2
+
+fn lamp_rows(w: read u8[a], a, x: read u8[b], b, y: write f32[c], c) -> u64
+  gives result <= 1
+  # 245 bytes, always ends, up to 80 bytes of stack, needs AVX2
+
+fn lamp_blocks(v: read f32[n], n, x: write u8[m], m) -> u64
+  gives result <= 1
+  # 156 bytes, always ends, up to 64 bytes of stack, needs AVX2
+
+fn lamp_add(a: write f32[n], n, b: read f32[m], m) -> u64
+  gives result <= 1
+  # 57 bytes, always ends
+
+fn lamp_times(a: write f32[n], n, b: read f32[m], m) -> u64
+  gives result <= 1
+  # 57 bytes, always ends
+
+fn squares(a: read f32[n], n) -> f64
+  # 42 bytes, always ends
+
+fn scaled(a: write f32[n], g: read f32[n], n, c: f64)
+  # 56 bytes, always ends
+
+fn lamp_norm(a: write f32[n], n, g: read f32[m], m) -> u64
+  gives result <= 1
+  # 246 bytes, always ends, up to 48 bytes of stack
+
+fn shrunk(a: write f32[n], n, c: f64)
+  # 43 bytes, always ends
+
+fn lamp_unit(a: write f32[n], n) -> u64
+  gives result <= 1
+  # 145 bytes, always ends, up to 32 bytes of stack
+
+fn lamp_silu(a: write f32[n], n) -> u64
+  gives result <= 1
+  # 128 bytes, always ends, up to 32 bytes of stack
+
+fn lamp_sigmoid(a: write f32[n], n) -> u64
+  gives result <= 1
+  # 138 bytes, always ends, up to 32 bytes of stack
+
+fn lamp_short(s: write f32[n], n, k: read f32[m], m, a: write f32[c], c) -> u64
+  gives result <= 1
+  # 215 bytes, always ends
+
+fn lamp_head(m: write f32[n], n, p: write f32[c], c) -> u64
+  gives result <= 1
+  # 175 bytes, always ends, up to 32 bytes of stack, needs AVX2
+
+fn scores(p: write f32[n], n, k: read f32[a], a) -> u64
+  gives result <= 1
+  # 471 bytes, always ends, up to 80 bytes of stack, needs AVX2
+
+fn gathered(p: write f32[n], n, v: read f32[a], a) -> u64
+  gives result <= 1
+  # 170 bytes, always ends, up to 48 bytes of stack, needs AVX2
+
+fn lamp_look(p: write f32[n], n, k: read f32[a], a, v: read f32[b], b) -> u64
+  gives result <= 1
+  # 144 bytes, always ends, up to 128 bytes of stack, needs AVX2
+
+fn turned(a: write f32[256], c: read f32[64])
+  # 99 bytes, always ends
+
+fn lamp_turn(a: write f32[n], n, c: read f32[m], m) -> u64
+  gives result <= 1
+  # 117 bytes, always ends, up to 48 bytes of stack
+
+fn sine(x: f64, quarter) -> f64
+  # 471 bytes, always ends
+
+fn lamp_angles(c: write f32[n], n, at) -> u64
+  gives result <= 1
+  # 258 bytes, always ends, up to 48 bytes of stack
+
+fn softplus(x: f64) -> f64
+  # 524 bytes, always ends, up to 16 bytes of stack
+
+fn lamp_stays(x: write f32[n], n, dt: read f32[m], m, a: read f32[c], c) -> u64
+  gives result <= 1
+  # 159 bytes, always ends, up to 64 bytes of stack
+
+fn small(h) -> f32
+  # 78 bytes, always ends
+
+fn plain4(w: read u8[144], y: write f32[256])
+  # 436 bytes, always ends, up to 48 bytes of stack
+
+fn plain6(w: read u8[210], y: write f32[256])
+  # 287 bytes, always ends, up to 48 bytes of stack
+
+fn lamp_plain(w: read u8[a], a, y: write f32[n], n) -> u64
+  gives result <= 1
+  # 302 bytes, always ends, up to 112 bytes of stack
+
+fn lamp_best(l: write f32[n], n) -> u64
+  # 82 bytes, always ends
+
+fn largest(l: read f32[n], n) -> u64
+  # 56 bytes, always ends
+
+fn drawn(share: write f64[20], which: read u64[20], r) -> u64
+  # 385 bytes, always ends, up to 64 bytes of stack
+
+fn one_more(l: write f32[n], n, share: write f64[20], which: write u64[20], i) -> u64
+  gives result <= 1
+  # 115 bytes, always ends, up to 48 bytes of stack
+
+fn lamp_draw(l: write f32[n], n, r) -> u64
+  # 148 bytes, always ends, up to 448 bytes of stack
+
+# constant table 0: 64 of 4 bytes each

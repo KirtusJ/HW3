@@ -1,0 +1,1 @@
+PASS 1310730 credit decisions, all TX occupancies, both pause states, five lengths

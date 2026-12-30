@@ -1,0 +1,43 @@
+# Nearest-rank summary of curl transfer records. Times are decimal seconds.
+fn micros(b) {
+    dot_ = find(b,46,0)
+    if dot_ == 0 or dot_+7 != len(b) { return -1 }
+    return number(b[0:dot_])*1000000+number(b[dot_+1:len(b)])
+}
+fn add_(a,n,x) {
+    i = n
+    while i > 0 and a[i-1] > x { a[i] = a[i-1] i -= 1 }
+    a[i] = x
+}
+fn show_(name_,a,n) {
+    put(name_," microseconds  p50 ",decimal(a[(50*n+99)/100-1]),"  p95 ",decimal(a[(95*n+99)/100-1]),"  p99 ",decimal(a[(99*n+99)/100-1]),"  max ",decimal(a[n-1]),"\n")
+}
+fn main(b,amount) {
+    n = number(amount)
+    if n < 1 or n > 1200 { return 1 }
+    start = list(n) finish_ = list(n)
+    at = 0 row = 0
+    while at < len(b) {
+        end = find(b,10,at)
+        if end == at { at += 1 continue }
+        if row >= n { return 1 }
+        line = b[at:end]
+        fields = list(7)
+        offset = 0
+        for j in 0 .. 7 {
+            if offset >= len(line) { return 1 }
+            k = find(line,32,offset)
+            fields[j] = line[offset:k]
+            offset = k+1
+        }
+        a = micros(fields[2]) z = micros(fields[3])
+        if fields[1] != "200" or fields[6] != "0" or number(fields[4]) <= 0 or a < 0 or z < a {
+            put("FAIL ",line,"\n") return 1
+        }
+        add_(start,row,a) add_(finish_,row,z)
+        at = end+1 row += 1
+    }
+    if row != n { put("FAIL records ",decimal(row),"\n") return 1 }
+    put("PASS ",decimal(n)," HTTP 200, curl exit 0, nonempty transfers\n")
+    show_("First byte",start,n) show_("Total",finish_,n)
+}

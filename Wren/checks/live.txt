@@ -1,0 +1,69 @@
+# Black-box client test. A stock curl executable supplies TCP on the Linux test host.
+# Run against a newly booted Wren machine, with no earlier HTTP requests.
+fn expect(s, title, ok) {
+    s[0] += 1
+    if ok { put("PASS ") } else { put("FAIL ") s[1] += 1 }
+    put(title,"\n")
+}
+fn has_(b,x) {
+    if len(b) < len(x) { return 0 }
+    for i in 0 .. len(b)-len(x)+1 { if b[i:i+len(x)] == x { return 1 } }
+    return 0
+}
+fn get_(args,payload) {
+    b = command(join("/usr/bin/curl\0-q\0--noproxy\0*\0-sS\0--http1.1\0--max-time\06\0",args),payload)
+    if kind(b) != 2 or len(b) == 0 or b[len(b)-1] != 0 { return "<client error>" }
+    return b[0:len(b)-1]
+}
+fn main() {
+    p = "http://127.0.0.1:18800"
+    c = "http://127.0.0.1:18801"
+    s = list(2) s[0] = 0 s[1] = 0
+    b = get_(join(p,"/who?x=a%20b\0",p,"/who?y=2"),"")
+    expect(s,"two HTTP messages on one socket, raw query preserved",b == "connection=1 request=1 query=x=a%20b\nconnection=1 request=2 query=y=2\n")
+    b = get_(join("-I\0",p,"/who"),"")
+    expect(s,"HEAD metadata",has_(b,"HTTP/1.1 200 OK") and has_(b,"Content-Length: 30\r\n"))
+    b = get_(join("-i\0",p,"/echo"),"")
+    expect(s,"method discovery POST only",has_(b,"405 Method Not Allowed") and has_(b,"Allow: POST\r\n"))
+    b = get_(join("-i\0-d\0x\0",p,"/who"),"")
+    expect(s,"method discovery GET and HEAD",has_(b,"405 Method Not Allowed") and has_(b,"Allow: GET, HEAD\r\n"))
+    b = get_(join("-i\0",p,"/absent"),"")
+    expect(s,"unknown route",has_(b,"HTTP/1.1 404 Not Found"))
+    b = get_(join("-i\0-H\0Connection: close\0",p,"/"),"")
+    expect(s,"explicit close",has_(b,"Connection: close\r\n"))
+    raw = bytes(4096)
+    for i in 0 .. len(raw) { raw[i] = i % 256 }
+    for i in 0 .. 6 {
+        n = 0
+        if i == 1 { n = 1 }
+        if i == 2 { n = 255 }
+        if i == 3 { n = 1536 }
+        if i == 4 { n = 4095 }
+        if i == 5 { n = 4096 }
+        data_ = raw[0:n]
+        b = get_(join("--data-binary\0@-\0",p,"/echo"),data_)
+        expect(s,join("binary echo ",decimal(n)," bytes"),b == data_)
+    }
+    b = get_(join("-i\0--data-binary\0@-\0",p,"/echo"),join(raw,"x"))
+    expect(s,"4097-byte refusal",has_(b,"HTTP/1.1 413 "))
+    b = get_(join("-H\0Transfer-Encoding: chunked\0--data-binary\0@-\0",p,"/echo"),raw)
+    expect(s,"chunked upload decoded into exact 4096-byte body",b == raw)
+    b = get_(join("-i\0-H\0Expect: 100-continue\0--data-binary\0@-\0",p,"/echo"),"then")
+    expect(s,"interim 100 then final 200 with body",has_(b,"HTTP/1.1 100 Continue") and has_(b,"HTTP/1.1 200 OK") and has_(b,"\r\n\r\nthen"))
+    b = get_(join("-H\0Transfer-Encoding: chunked\0--data-binary\0@-\0",p,"/echo\0",p,"/echo"),"roundtrip")
+    expect(s,"two chunked request bodies",b == "roundtriproundtrip")
+    b = get_(join(p,"/pulse\0",p,"/who?after"),"")
+    expect(s,"six decoded chunks then next request",has_(b,"id: 1\n") and has_(b,"id: 6\n") and has_(b,"request=2 query=after"))
+    b = get_(join(c,"/"),"")
+    expect(s,"independent second app starts at zero",b == "{\"count\":0}\n")
+    b = get_(join("-d\0x\0",c,"/advance\0",c,"/advance"),"")
+    expect(s,"two counter writes",b == "{\"count\":1}\n{\"count\":2}\n")
+    b = get_(join(c,"/"),"")
+    expect(s,"count survives a fresh client",b == "{\"count\":2}\n")
+    argv = ""
+    for k in 0 .. 17 { argv = join(argv,p,"/who?i=",decimal(k),"\0") }
+    b = get_(argv[0:len(argv)-1],"")
+    expect(s,"roll over on request 16",has_(b,"request=16 query=i=15\n") and has_(b,"request=1 query=i=16\n"))
+    put(decimal(s[0])," checks, ",decimal(s[1])," failures\n")
+    if s[1] > 0 { return 1 }
+}

@@ -1,0 +1,4 @@
+e212b6ddca29b2a697bf09b61d2d73b8d281c6c3855f54bace53735d5c9c0cd6  ../v2/Wren.iso
+76a43a850ca177eeb983a3579ee1971b37e5df15f879c5fa01679fe79670d3e1  ../v2/src/wren.txt
+1dd6ddeab3fa0befd1f8668c2e7ae689536519232d99ae05d3d1ccbdfdad231e  ../v2/src/pulse.txt
+cde999544aaccb007eb442c09452c4154792e702b4ceda62f20089c70080b4bb  ../v2/os/programs/net.txt

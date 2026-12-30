@@ -1,0 +1,31 @@
+# Assemble the two guest apps and a reader test using the actual Wren implementation.
+# The optional argument =guest also stages the two apps in the supplied OS work tree.
+fn save(path, data_) {
+    if kind(write(path,data_)) == 0 { put("Cannot write ",path,"\n") return 1 }
+    put(path,"   ",decimal(len(data_))," bytes\n")
+    return 0
+}
+fn main(mode,source) {
+    w = read("src/wren.txt")
+    a = read("src/pulse.txt")
+    if kind(source) == 2 { a = read(source) }
+    b = read("src/counter.txt")
+    tests = read("checks/reader.txt")
+    if kind(source) == 2 and source == "examples/tally.txt" { tests = read("checks/tally.txt") }
+    if kind(w) != 2 or kind(a) != 2 or kind(b) != 2 or kind(tests) != 2 { put("Run from the Wren folder.\n") return 1 }
+    pulse = join(w,a)
+    other = join(w,b)
+    pos = 0
+    needle = "fn main() {"
+    while pos + len(needle) <= len(w) {
+        if w[pos:pos+len(needle)] == needle { break }
+        pos += 1
+    }
+    if pos + len(needle) > len(w) { return 1 }
+    if save("lib/pulse.txt",pulse) or save("lib/wcount.txt",other) { return 1 }
+    if save("lib/reader.txt",join(w[0:pos],a,tests)) { return 1 }
+    if kind(mode) == 2 and mode == "guest" {
+        if save("os/programs/pulse.txt",pulse) or save("os/programs/wcount.txt",other) { return 1 }
+    }
+    return 0
+}

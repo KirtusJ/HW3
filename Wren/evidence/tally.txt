@@ -1,0 +1,28 @@
+lib/pulse.txt   11975 bytes
+lib/wcount.txt   11655 bytes
+lib/reader.txt   11196 bytes
+os/programs/pulse.txt   11975 bytes
+os/programs/wcount.txt   11655 bytes
+bodies=0 bytes=0
+{"bytes":10,"words":3}
+bodies=1 bytes=10
+PASS host application boundary
+d8771ea160143ec9afaeb13da258f0929f748a91a1f9f3b939f4bb5c89c04f9a  Wren.iso
+J[01;01HBdsDxe: loading Boot0001 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x2,0x0)
+BdsDxe: starting Boot0001 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x2,0x0)
+The gate is open.
+disk 0: virtio disk, 97 MiB
+A new shelf is made.
+network card 525400123456
+network address 10.0.2.15
+network: No internet. This network has no router, so it leads nowhere else.
+Wren ready 8000 Canary OK
+Wren ready 8001 Canary OK
+Booting Tailorbird. Look for two Wren ready lines in wren-serial.log.
+Pulse   http://127.0.0.1:18800/
+Counter http://127.0.0.1:18801/
+Ctrl+C stops the disposable guest.
+bodies=0 bytes=0
+{"bytes":10,"words":3}
+bodies=1 bytes=10
+{"count":0}

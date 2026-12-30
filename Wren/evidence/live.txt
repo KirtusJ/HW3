@@ -1,0 +1,22 @@
+PASS two HTTP messages on one socket, raw query preserved
+PASS HEAD metadata
+PASS method discovery POST only
+PASS method discovery GET and HEAD
+PASS unknown route
+PASS explicit close
+PASS binary echo 0 bytes
+PASS binary echo 1 bytes
+PASS binary echo 255 bytes
+PASS binary echo 1536 bytes
+PASS binary echo 4095 bytes
+PASS binary echo 4096 bytes
+PASS 4097-byte refusal
+PASS chunked upload decoded into exact 4096-byte body
+PASS interim 100 then final 200 with body
+PASS two chunked request bodies
+PASS six decoded chunks then next request
+PASS independent second app starts at zero
+PASS two counter writes
+PASS count survives a fresh client
+PASS roll over on request 16
+21 checks, 0 failures

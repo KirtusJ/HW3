@@ -1,0 +1,32 @@
+# Model two receives split at every byte. Check the same scanner, parser and
+# decoder linked into the server, including the start of the next message.
+fn trial(head, data_, expected) {
+    next = "GET / HTTP/1.1\r\nHost: bird\r\n\r\n"
+    wire = join(head,data_,next)
+    for split in 0 .. len(wire)+1 {
+        p = wire[0:split]
+        i = host(5,"wren_end",p)
+        if i == 0 {
+            base = larger_(0,split-3)
+            i = base + host(5,"wren_end",wire[base:len(wire)])
+        }
+        if i != len(head) { return 0 }
+        q = parse_head(wire[0:i])
+        if kind(q) != 3 or q[PATH] != "/echo" or q[QUERY] != "raw=x%20y" { return 0 }
+        done = 0
+        if split >= i { done = collect(q,p,i) }
+        if not done { done = collect(q,wire,i) }
+        if done != 1 or q[BODY] != expected or q[LENGTH] != len(expected) { return 0 }
+        if wire[q[AFTER]:len(wire)] != next { return 0 }
+    }
+    return len(wire)+1
+}
+fn main() {
+    front = "POST /echo?raw=x%20y HTTP/1.1\r\nHost: bird\r\n"
+    data_ = "Wren\0\r\n"
+    a = trial(join(front,"Content-Length: 7\r\n\r\n"),data_,data_)
+    b = trial(join(front,"Transfer-Encoding: chunked\r\n\r\n"),"2\r\nWr\r\n5\r\nen\0\r\n\r\n0\r\n\r\n",data_)
+    put("All two-part divisions with a pipelined successor. Fixed ",decimal(a),", chunked ",decimal(b),"\n")
+    if a == 0 or b == 0 { return 1 }
+    put("PASS raw query, NUL and CRLF body, exact successor offset\n")
+}

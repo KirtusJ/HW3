@@ -1,0 +1,22 @@
+# Tally replaces the application in the first guest slot. Supply raw bytes.
+const PORT = 8000
+fn app_start() { return two(0,0) }
+fn app_methods(path) {
+    if path == "/" { return "GET, HEAD" }
+    if path == "/tally" { return "POST" }
+    return ""
+}
+fn app_request(q,state) {
+    if q[PATH] == "/" { return text_reply(join("bodies=",decimal(state[0])," bytes=",decimal(state[1]),"\n")) }
+    body = q[BODY]
+    words_ = 0
+    inside = 0
+    for i in 0 .. len(body) {
+        if body[i] <= 32 { inside = 0 }
+        else if not inside { inside = 1 words_ += 1 }
+    }
+    state[0] += 1
+    state[1] += len(body)
+    return answer(200,"application/json",join("{\"bytes\":",decimal(len(body)),",\"words\":",decimal(words_),"}\n"))
+}
+fn app_next(cursor,state) { return nil }

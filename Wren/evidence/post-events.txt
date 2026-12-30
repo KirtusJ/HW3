@@ -1,0 +1,12 @@
+../postdata/event-2 200 1.519211
+../postdata/event-1 200 1.520302
+../postdata/event-12 200 2.523186
+../postdata/event-11 200 2.526893
+../postdata/event-9 200 2.733838
+../postdata/event-10 200 2.734925
+../postdata/event-3 200 2.940493
+../postdata/event-4 200 2.942616
+../postdata/event-8 200 3.352984
+../postdata/event-7 200 3.357358
+../postdata/event-5 200 4.192843
+../postdata/event-6 200 4.196928

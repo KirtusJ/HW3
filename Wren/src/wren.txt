@@ -1,0 +1,346 @@
+# Wren. A bounded HTTP/1.1 application runner for Tailorbird OS.
+use os, words, net
+const METHOD = 0
+const PATH = 1
+const QUERY = 2
+const BODY = 3
+const RAW_HEADERS = 4
+const SEQUENCE = 5
+const CLIENT = 6
+const LENGTH = 7
+const CLOSE = 8
+const CHUNKED = 9
+const EXPECTING = 10
+const AFTER = 11
+const MAX_HEAD = 8192
+const MAX_BODY = 4096
+const SLOTS = 12
+const REUSE = 16
+fn lowercase(b) {
+    a = bytes(len(b))
+    for i in 0 .. len(b) { a[i] = small_(b[i]) }
+    return a
+}
+fn group_has(b, name) {
+    i = 0
+    while i < len(b) {
+        e = find(b, ',', i)
+        if trim(b[i:e]) == name { return 1 }
+        i = e + 1
+    }
+    return 0
+}
+# The request scope is valid for this call. Keep raw query bytes separate.
+fn parse_head(h) {
+    e = find(h, 13, 0)
+    if e+1 >= len(h) or h[e+1] != 10 { return 400 }
+    a = find(h, 32, 0)
+    if a == 0 or a+1 >= e { return 400 }
+    b = find(h, 32, a+1)
+    if b >= e or h[a+1] != '/' { return 400 }
+    if h[b+1:e] != "HTTP/1.1" { return 505 }
+    for j in 0 .. b { if j != a and (h[j] < 33 or h[j] > 126) { return 400 } }
+    q = list(12) q[CHUNKED] = 0 q[EXPECTING] = 0 q[BODY] = "" q[AFTER] = len(h)
+    q[METHOD] = h[0:a]
+    target = h[a+1:b]
+    mark = find(target, '?', 0)
+    q[PATH] = target[0:mark]
+    q[QUERY] = ""
+    if mark < len(target) { q[QUERY] = target[mark+1:len(target)] }
+    q[RAW_HEADERS] = h[e+2:len(h)-2]
+    q[CLOSE] = 0
+    seen = 0
+    size = -1
+    i = e+2
+    while i < len(h)-2 {
+        z = find(h, 13, i)
+        if z+1 >= len(h) or h[z+1] != 10 { return 400 }
+        k = find(h, ':', i)
+        if k <= i or k >= z { return 400 }
+        for j in i .. z {
+            if j < k and h[j] <= 32 { return 400 }
+            if h[j] < 32 and h[j] != 9 { return 400 }
+        }
+        name = lowercase(h[i:k])
+        v = trim(h[k+1:z])
+        if name == "host" { if seen or len(v) == 0 { return 400 } seen = 1 }
+        if name == "connection" and group_has(lowercase(v), "close") { q[CLOSE] = 1 }
+        if name == "transfer-encoding" {
+            if lowercase(v) != "chunked" or q[CHUNKED] { return 501 }
+            q[CHUNKED] = 1
+        }
+        if name == "expect" {
+            if lowercase(v) != "100-continue" { return 417 }
+            q[EXPECTING] = 1
+        }
+        if name == "content-length" {
+            if size >= 0 or len(v) == 0 { return 400 }
+            size = 0
+            for j in 0 .. len(v) {
+                if v[j] < 48 or v[j] > 57 { return 400 }
+                size = size * 10 + v[j] - 48
+                if size > MAX_BODY { return 413 }
+            }
+        }
+        i = z+2
+    }
+    if not seen { return 400 }
+    if q[CHUNKED] and size >= 0 { return 400 }
+    q[LENGTH] = larger_(size,0)
+    return q
+}
+# Response tuple: status, MIME, body, stream cursor, allowed methods.
+fn answer(code, mime, body) {
+    r = list(5)
+    r[0] = code r[1] = mime r[2] = body r[3] = nil r[4] = ""
+    return r
+}
+fn text_reply(body) { return answer(200, "text/plain; charset=utf-8", body) }
+fn stream_reply(mime, cursor) {
+    r = answer(200,mime,"")
+    r[3] = cursor
+    return r
+}
+fn reason(n) {
+    if n == 200 { return "OK" }
+    if n == 201 { return "Created" }
+    if n == 400 { return "Bad Request" }
+    if n == 404 { return "Not Found" }
+    if n == 405 { return "Method Not Allowed" }
+    if n == 408 { return "Request Timeout" }
+    if n == 413 { return "Content Too Large" }
+    if n == 417 { return "Expectation Failed" }
+    if n == 431 { return "Request Header Fields Too Large" }
+    if n == 501 { return "Not Implemented" }
+    if n == 505 { return "HTTP Version Not Supported" }
+    return "Internal Server Error"
+}
+fn failure(code) { return answer(code,"text/plain",join(decimal(code)," ",reason(code),"\n")) }
+fn header(r,close_) {
+    line = join("HTTP/1.1 ",decimal(r[0])," ",reason(r[0]),"\r\n")
+    length = join("Content-Length: ",decimal(len(r[2])),"\r\n")
+    if kind(r[3]) != 0 { length = "Transfer-Encoding: chunked\r\n" }
+    extra = ""
+    if close_ { extra = "Connection: close\r\n" }
+    if len(r[4]) > 0 { extra = join(extra,"Allow: ",r[4],"\r\n") }
+    return join(line,"Server: Wren/0.2\r\nContent-Type: ",r[1],"\r\n",length,extra,"\r\n")
+}
+# Hold a single frame until every byte is accepted. No application callbacks
+# while draining. DONE completes a response, MORE continues reading or producing.
+const OUTBOX = 11
+const OFFSET = 12
+const ACTION = 13
+const PAUSED = 14
+const EXPIRES = 15
+const RETRY_AT = 16
+const STOPS = 17
+const SENT = 18
+const PARTIALS = 19
+const MORE = 0
+const DONE = 1
+const DROP = 2
+fn stage(s,b,action) {
+    if len(b) > 73728 or len(s[OUTBOX]) != 0 { return 0 }
+    s[OUTBOX] = b s[OFFSET] = 0 s[ACTION] = action
+    s[EXPIRES] = now()+6*SECOND s[RETRY_AT] = 0
+    return 1
+}
+fn trace_tx(s,label) {
+    log(join("Wren ",label," port=",decimal(PORT)," id=",decimal(s[4])," tx=",decimal(s[SENT])," pauses=",decimal(s[STOPS])," partial=",decimal(s[PARTIALS])," time=",decimal(now()),"\n"))
+}
+fn drain(s) {
+    t = now()
+    if t >= s[EXPIRES] { trace_tx(s,"expired") return 0 }
+    if t < s[RETRY_AT] { return 1 }
+    b = s[OUTBOX]
+    i = s[OFFSET]
+    end = least_of(i+8192,len(b))
+    n = ask(NET | TRY_SEND << 8,s[0],b[i:end],s[PAUSED])
+    if kind(n) != 1 or n < 0 or n > end-i { return 0 }
+    if n == 0 {
+        if not s[PAUSED] {
+            s[PAUSED] = 1 s[STOPS] += 1
+            if s[STOPS] <= 2 { trace_tx(s,"pause") }
+        }
+        s[RETRY_AT] = now()+3000000
+        return 1
+    }
+    if s[PAUSED] and s[STOPS] <= 2 { trace_tx(s,"resume") }
+    if n < end-i { s[PARTIALS] += 1 }
+    s[PAUSED] = 0 s[SENT] += n s[OFFSET] += n
+    s[EXPIRES] = now()+6*SECOND
+    if s[OFFSET] < len(b) { return 1 }
+    s[OUTBOX] = ""
+    if s[ACTION] == DROP { return 0 }
+    if s[ACTION] == DONE { return finish(s) }
+    return 1
+}
+fn reject(s,n) {
+    r = failure(n)
+    return stage(s,join(header(r,1),r[2]),DROP)
+}
+# One response start per request. Only the server writes HTTP, even for streams.
+fn invoke(q, app) {
+    allowed = app_methods(q[PATH])
+    if len(allowed) == 0 { return failure(404) }
+    if not group_has(allowed,q[METHOD]) {
+        r = failure(405)
+        r[4] = allowed
+        return r
+    }
+    r = app_request(q, app)
+    if kind(r) != 3 or len(r) != 5 { return failure(500) }
+    return r
+}
+# Slot fields: socket, pending bytes, deadline, count, serial, cursor, closing,
+# next tick, parsed head, header size, scan offset.
+fn fresh(socket,serial) {
+    s = list(20)
+    s[0] = socket s[1] = "" s[2] = now()+5*SECOND s[3] = 0 s[4] = serial
+    s[5] = nil s[6] = 0 s[7] = 0 s[8] = nil s[9] = 0 s[10] = 0
+    s[OUTBOX] = "" s[PAUSED] = 0 s[STOPS] = 0 s[SENT] = 0 s[PARTIALS] = 0
+    return s
+}
+fn finish(s) {
+    if s[STOPS] > 0 { trace_tx(s,"drained") s[STOPS] = 0 }
+    s[5] = nil
+    s[2] = now()+5*SECOND
+    return not s[6]
+}
+fn pump(s,app) {
+    if now() < s[7] { return 1 }
+    item = app_next(s[5],app)
+    if kind(item) == 0 {
+        return stage(s,"0\r\n\r\n",DONE)
+    }
+    if len(item[0]) == 0 or len(item[0]) > 65535 { return 0 }
+    s[7] = now()+item[1]
+    return stage(s,join(hex_text(len(item[0]),4),"\r\n",item[0],"\r\n"),MORE)
+}
+# Consume complete chunks only. Preserve the cursor and decoded body across reads.
+# Return 0 for more bytes, 1 on success or an HTTP error.
+fn collect(q,b,start) {
+    if not q[CHUNKED] {
+        if len(b) < start+q[LENGTH] { return 0 }
+        q[BODY] = b[start:start+q[LENGTH]]
+        q[AFTER] = start+q[LENGTH]
+        return 1
+    }
+    loop {
+        i = q[AFTER]
+        e = find(b,13,i)
+        if e-i > 8 { return 400 }
+        if e+1 >= len(b) { return 0 }
+        if e == i or b[e+1] != 10 { return 400 }
+        n = 0
+        for j in i .. e {
+            f = small_(b[j])
+            if f >= 48 and f <= 57 { n = n*16 + f-48 }
+            else if f >= 97 and f <= 102 { n = n*16 + f-87 }
+            else { return 400 }
+            if n+len(q[BODY]) > MAX_BODY { return 413 }
+        }
+        end = e+2+n
+        if end+2 > len(b) { return 0 }
+        if b[end:end+2] != "\r\n" { return 400 }
+        q[AFTER] = end+2
+        if n == 0 { q[LENGTH] = len(q[BODY]) return 1 }
+        q[BODY] = join(q[BODY],b[e+2:end])
+    }
+}
+fn tick(s,app) {
+    if len(s[OUTBOX]) != 0 { return drain(s) }
+    if kind(s[5]) != 0 { return pump(s,app) }
+    if now() >= s[2] {
+        if len(s[1]) != 0 { return reject(s,408) }
+        return 0
+    }
+    if kind(s[8]) == 0 {
+        b = s[1]
+        if len(b) > s[10] {
+            k = host(5,"wren_end",b[s[10]:len(b)])
+            if k == 0 {
+                if len(b) >= MAX_HEAD { return reject(s,431) }
+                s[10] = larger_(0,len(b)-3)
+            } else {
+                k += s[10]
+                if k > MAX_HEAD { return reject(s,431) }
+                q = parse_head(b[0:k])
+                if kind(q) == 1 { return reject(s,q) }
+                s[8] = q s[9] = k
+            }
+        }
+    }
+    ready = 0
+    if kind(s[8]) == 3 {
+        q = s[8]
+        ready = collect(q,s[1],s[9])
+        if ready > 1 { return reject(s,ready) }
+        if not ready and q[EXPECTING] {
+            q[EXPECTING] = 0
+            return stage(s,"HTTP/1.1 100 Continue\r\n\r\n",MORE)
+        }
+    }
+    if ready {
+        q = s[8]
+        b = s[1]
+        s[1] = b[q[AFTER]:len(b)]
+        s[8] = nil s[10] = 0
+        s[3] += 1
+        q[SEQUENCE] = s[3] q[CLIENT] = s[4]
+        s[6] = q[CLOSE] or s[3] >= REUSE
+        r = invoke(q,app)
+        h = header(r,s[6])
+        if q[METHOD] == "HEAD" {
+            return stage(s,h,DONE)
+        }
+        if kind(r[3]) != 0 {
+            s[5] = r[3] s[7] = 0
+            return stage(s,h,MORE)
+        }
+        return stage(s,join(h,r[2]),DONE)
+    }
+    p = receive(s[0],0)
+    if kind(p) == 0 { return 1 }
+    if len(p) == 0 { return 0 }
+    if len(s[1])+len(p) > 77824 { return reject(s,413) }
+    s[1] = join(s[1],p)
+    return 1
+}
+fn main() {
+    tries = 0
+    loop {
+        n = ask(NET | STATE << 8,nil,nil,nil)
+        if kind(n) == 2 and len(n) >= 10 and get4(n,6) != 0 { break }
+        tries += 1
+        if tries == 450 { return 1 }
+        sleep(100000000)
+    }
+    if host(5,"wren_end","a\r\n\r\n") != 5 { return 1 }
+    if host(5,"wren_credit",32768,1,0) != 0 { return 1 }
+    listener = ask(NET | LISTEN << 8,PORT,nil,nil)
+    if kind(listener) != 1 { log("Wren listen failed\n") return 1 }
+    app = app_start()
+    log(join("Wren ready ",decimal(PORT)," Canary OK\n"))
+    slots = list(SLOTS)
+    serial = 0
+    peak = 0
+    loop {
+        free = -1
+        live = 0
+        for i in 0 .. SLOTS {
+            if kind(slots[i]) == 3 {
+                if not tick(slots[i],app) { hang_up(slots[i][0]) slots[i] = nil }
+            }
+            if kind(slots[i]) == 0 { free = i } else { live += 1 }
+        }
+        if live > peak { peak = live log(join("Wren active port=",decimal(PORT)," peak=",decimal(peak)," time=",decimal(now()),"\n")) }
+        if free >= 0 {
+            until = now()-1
+            if live == 0 { until = now()+SECOND }
+            c = ask(NET | ACCEPT << 8,listener,until,nil)
+            if kind(c) == 1 { serial += 1 slots[free] = fresh(c,serial) }
+        }
+        if live > 0 { sleep(500000) }
+    }
+}

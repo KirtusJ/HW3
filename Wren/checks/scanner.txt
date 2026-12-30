@@ -1,0 +1,21 @@
+fn oracle(b) {
+    for i in 0 .. len(b) {
+        if i+4 <= len(b) and b[i:i+4] == "\r\n\r\n" { return i+4 }
+    }
+    return 0
+}
+fn main() {
+    n = 0
+    for count_ in 0 .. 9 {
+        limit = 1
+        for i in 0 .. count_ { limit = limit * 3 }
+        for k in 0 .. limit {
+            b = bytes(count_)
+            x = k
+            for j in 0 .. count_ { b[j] = "\r\nx"[x % 3] x = x / 3 }
+            if host(5, "wren_end", b) != oracle(b) { put("FAIL ", decimal(k)) return 1 }
+            n += 1
+        }
+    }
+    put("PASS ", decimal(n), " prefixes from length 0 through 8\n")
+}

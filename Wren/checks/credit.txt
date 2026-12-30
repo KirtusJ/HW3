@@ -1,0 +1,23 @@
+# Compare admission to an independent clamp for every valid occupancy.
+fn main() {
+    n = 0
+    for q in 0 .. 131073 {
+        for p in 0 .. 2 {
+            for i in 0 .. 5 {
+                size = 0
+                if i == 1 { size = 1 }
+                if i == 2 { size = 4097 }
+                if i == 3 { size = 8192 }
+                if i == 4 { size = 65535 }
+                expected = size
+                if expected > 8192 { expected = 8192 }
+                if expected+q > 32768 { expected = 32768-q }
+                if expected < 0 or p and q > 8192 { expected = 0 }
+                actual = host(5,"wren_credit",q,size,p)
+                if actual != expected { put("FAIL occupancy ",decimal(q)," pending ",decimal(size)," paused ",decimal(p),"\n") return 1 }
+                n += 1
+            }
+        }
+    }
+    put("PASS ",decimal(n)," credit decisions, all TX occupancies, both pause states, five lengths\n")
+}

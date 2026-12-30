@@ -1,0 +1,35 @@
+# Index immediately after CR LF CR LF. Zero means the prefix is incomplete.
+# current is a four-byte window. The caller can resume with a three-byte overlap.
+fn wren_end(b: read u8[n], n) -> u64
+    i = 0
+    current: u32 = 0
+  link scan
+    if i >= n -> missing
+    x: u32 = b[i]
+    current = current << 8
+    current |= x
+    i += 1
+    if current == 218762506 -> found
+    -> scan
+  link found
+    return i
+  link missing
+    return 0
+
+# NET admission per scheduler turn. High 32 KiB, low 8 KiB.
+fn wren_credit(queued, pending, paused) -> u64
+    if queued >= 32768 -> wait_more
+    if paused == 0 -> grant
+    if queued > 8192 -> wait_more
+  link grant
+    room = 32768
+    room -= queued
+    if room <= 8192 -> fit
+    room = 8192
+  link fit
+    if room < pending -> partial
+    return pending
+  link partial
+    return room
+  link wait_more
+    return 0

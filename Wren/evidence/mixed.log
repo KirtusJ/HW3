@@ -1,0 +1,33 @@
+J[01;01HBdsDxe: loading Boot0001 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x2,0x0)
+BdsDxe: starting Boot0001 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x2,0x0)
+The gate is open.
+disk 0: virtio disk, 97 MiB
+A new shelf is made.
+network card 525400123456
+network address 10.0.2.15
+network: No internet. This network has no router, so it leads nowhere else.
+Wren ready 8000 Canary OK
+Wren ready 8001 Canary OK
+Booting Tailorbird. Look for two Wren ready lines in extra-serial.log.
+Pulse   http://127.0.0.1:19000/
+Counter http://127.0.0.1:19001/
+Ctrl+C stops the disposable guest.
+before peers
+Wren pause port=8000 id=2 tx=4473509 pauses=1 partial=1 time=5367561428
+Wren pause port=8000 id=1 tx=4491785 pauses=1 partial=1 time=5372992561
+connection=8 request=1 query=tap
+peer 200 1.025879
+connection=12 request=1 query=tap
+peer 200 0.005359
+connection=13 request=1 query=tap
+peer 200 0.033710
+connection=14 request=1 query=tap
+peer 200 0.008168
+connection=15 request=1 query=tap
+peer 200 0.009241
+PASS streams 8 ordered events 48 distinct guest connection IDs 8 maximum streams per ID 1
+bulk 2 exit 0
+bulk 1 exit 0
+PASS 1024 numbered blocks, every byte in order, 16777216 bytes
+PASS 1024 numbered blocks, every byte in order, 16777216 bytes
+connection=16 request=1 query=after

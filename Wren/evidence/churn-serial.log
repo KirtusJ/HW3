@@ -1,0 +1,24 @@
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x2,0x0)
+BdsDxe: starting Boot0001 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x2,0x0)
+The gate is open.
+disk 0: virtio disk, 97 MiB
+A new shelf is made.
+network card 525400123456
+network address 10.0.2.15
+network: No internet. This network has no router, so it leads nowhere else.
+Wren ready 8000 Canary OK
+Wren ready 8001 Canary OK
+Wren active port=8000 peak=1 time=3831754129
+Wren active port=8000 peak=2 time=3840935177
+ready after 4062 ms
+Wren active port=8000 peak=3 time=4822620091
+Wren active port=8000 peak=4 time=4823846094
+Wren active port=8000 peak=5 time=4826199403
+Wren active port=8000 peak=6 time=4828254190
+Wren active port=8000 peak=7 time=5027209127
+Wren active port=8000 peak=8 time=5028259387
+Wren active port=8000 peak=9 time=5239216708
+Wren active port=8000 peak=10 time=5240298117
+Wren active port=8000 peak=11 time=5679239254
+Wren active port=8000 peak=12 time=5680172718
+Wren peer port=8000 id=13 time=10798129175

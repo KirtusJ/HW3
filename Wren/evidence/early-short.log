@@ -1,0 +1,61 @@
+J[01;01HBdsDxe: loading Boot0001 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x2,0x0)
+BdsDxe: starting Boot0001 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x2,0x0)
+The gate is open.
+disk 0: virtio disk, 97 MiB
+A new shelf is made.
+network card 525400123456
+network address 10.0.2.15
+network: No internet. This network has no router, so it leads nowhere else.
+Wren ready 8000 Canary OK
+Wren ready 8001 Canary OK
+Booting Tailorbird. Look for two Wren ready lines in wren-serial.log.
+Pulse   http://127.0.0.1:18800/
+Counter http://127.0.0.1:18801/
+Ctrl+C stops the disposable guest.
+PASS two HTTP messages on one socket, raw query preserved
+PASS HEAD metadata
+PASS method discovery POST only
+PASS method discovery GET and HEAD
+PASS unknown route
+PASS explicit close
+PASS binary echo 0 bytes
+PASS binary echo 1 bytes
+PASS binary echo 255 bytes
+PASS binary echo 1536 bytes
+PASS binary echo 4095 bytes
+PASS binary echo 4096 bytes
+PASS 4097-byte refusal
+PASS chunked upload decoded into exact 4096-byte body
+PASS interim 100 then final 200 with body
+PASS two chunked request bodies
+PASS six decoded chunks then next request
+PASS independent second app starts at zero
+PASS two counter writes
+PASS count survives a fresh client
+PASS roll over on request 16
+21 checks, 0 failures
+Wed Dec 30 00:50:44 UTC 2026
+connection=21 request=1 query=tap
+0.006558
+connection=22 request=1 query=tap
+0.006626
+connection=23 request=1 query=tap
+0.006369
+connection=24 request=1 query=tap
+0.005406
+connection=25 request=1 query=tap
+0.006079
+connection=26 request=1 query=tap
+0.004665
+16777216 ../result
+ready after 3730 ms
+Wren peer port=8000 id=21 tx=0 pauses=0 time=5978851239
+Wren peer port=8000 id=22 tx=0 pauses=0 time=6478203179
+Wren pause port=8000 id=20 tx=4245993 pauses=1 time=6948449940
+Wren peer port=8000 id=23 tx=0 pauses=0 time=6974132219
+Wren peer port=8000 id=24 tx=0 pauses=0 time=7473354330
+Wren peer port=8000 id=25 tx=0 pauses=0 time=7972753079
+Wren peer port=8000 id=26 tx=0 pauses=0 time=8468351225
+Wren resume port=8000 id=20 tx=4245993 pauses=1 time=9957341703
+Wren drained port=8000 id=20 tx=16785518 pauses=1 time=16140398329
+Wed Dec 30 00:50:55 UTC 2026

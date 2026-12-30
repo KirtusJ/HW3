@@ -1,0 +1,13 @@
+# Example 2. A fresh, independent app on the same server implementation.
+const PORT = 8001
+fn app_start() { return two(0,0) }
+fn app_methods(path) {
+    if path == "/" { return "GET, HEAD" }
+    if path == "/advance" { return "POST" }
+    return ""
+}
+fn app_request(q,state) {
+    if q[PATH] == "/advance" { state[0] += 1 }
+    return answer(200,"application/json",join("{\"count\":",decimal(state[0]),"}\n"))
+}
+fn app_next(cursor,state) { return nil }

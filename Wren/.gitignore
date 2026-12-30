@@ -1,0 +1,12 @@
+/bin/
+/os/
+/deps/
+/*.iso
+/*.log
+/*.pcap
+/*.sqlite*
+/lib/pulse.txt
+/lib/wcount.txt
+/lib/reader.txt
+/streams/
+/fresh/

@@ -1,0 +1,19 @@
+accepted
+accepted, for x86-64
+
+fn wren_end(b: read u8[n], n) -> u64
+  # 52 bytes, always ends
+
+fn wren_credit(queued, pending, paused) -> u64
+  # 81 bytes, always ends
+accepted
+PASS kernel unchanged from Wren 0.1, Canary objects and Hall rebuilt identical
+PASS repeat ISO identical
+e212b6ddca29b2a697bf09b61d2d73b8d281c6c3855f54bace53735d5c9c0cd6  Wren.iso
+e212b6ddca29b2a697bf09b61d2d73b8d281c6c3855f54bace53735d5c9c0cd6  ../rebuilt.iso
+cbe3317f1a165371f5e2e5a55aed8edb7abad4cf4de0f256d80690a2eaf6f2dd  os/kernel.canary
+e3a707b165b18f84d52c551d034809c7eee136704328773919b0897b0f8324fe  os/hall.humboldt
+322b280998f8b5331caff9ccba29c7c597c64e09868cccd55fda6c4ed2e15210  bin/wren.canary
+11498be0718bb1a310c6504551bfe06c9f3f018e9a8052422949696540ab4ae4  bin/hall-wren.canary
+3ecc11c590f501a3e3ac353ed765cb740bb9ca94aff9e46259d759bf9caa9fd7  bin/pulse.hb
+2dbca759b2765c6714af8d1e553ecee5454a8441a85215fb4b41ce3d20defddb  bin/wcount.hb

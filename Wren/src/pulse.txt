@@ -1,0 +1,34 @@
+# Example 1. Six beats on one socket while other requests run.
+const PORT = 8000
+fn app_start() { return two(0,bytes(16384)) }
+fn app_methods(path) {
+    if path == "/echo" { return "POST" }
+    if path == "/" or path == "/pulse" or path == "/who" or path == "/bulk" or path == "/river" { return "GET, HEAD" }
+    return ""
+}
+fn app_request(q, state) {
+    state[0] += 1
+    if q[PATH] == "/echo" { return answer(200,"application/octet-stream",q[BODY]) }
+    if q[PATH] == "/who" {
+        if q[QUERY] == "tap" { log(join("Wren peer port=",decimal(PORT)," id=",decimal(q[CLIENT])," time=",decimal(now()),"\n")) }
+        return text_reply(join("connection=",decimal(q[CLIENT])," request=",decimal(q[SEQUENCE])," query=",q[QUERY],"\n"))
+    }
+    if q[PATH] == "/bulk" { return stream_reply("application/octet-stream",two(0,-1)) }
+    if q[PATH] == "/river" { return stream_reply("application/octet-stream",two(0,-4)) }
+    if q[PATH] == "/pulse" {
+        return stream_reply("text/event-stream",two(0,q[CLIENT]))
+    }
+    return text_reply("Wren / Tailorbird OS 2.0\nGET /river   16 MiB numbered blocks\nGET /bulk    4 MiB numbered blocks\nGET /pulse   six live events\nGET /who     connection and sequence\nPOST /echo   raw bytes\n")
+}
+fn app_next(cursor, state) {
+    if cursor[1] < 0 {
+        if cursor[0] >= 0-256*cursor[1] { return nil }
+        set8(state[1],0,cursor[0])
+        cursor[0] += 1
+        return two(state[1],0)
+    }
+    if cursor[0] >= 6 { return nil }
+    cursor[0] += 1
+    b = join("id: ",decimal(cursor[0]),"\ndata: connection=",decimal(cursor[1])," handled=",decimal(state[0]),"\n\n")
+    return two(b,250000000)
+}

@@ -1,0 +1,3 @@
+PASS 1200 HTTP 200, curl exit 0, nonempty transfers
+First byte microseconds  p50 5175  p95 20983  p99 45446  max 1040754
+Total microseconds  p50 1518836  p95 1559998  p99 1614292  max 2568964
